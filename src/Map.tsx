@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import L from 'leaflet'
+import outline from './germany.json'
 import 'leaflet/dist/leaflet.css'
 import { fleet } from './convoy'
 import { pathOf, mode, sections, type Ride, type Point } from './model'
@@ -78,31 +79,7 @@ export default function Atlas({
       layer.on('tileerror', () => {
         if (map.current === m) setTiles(false)
       })
-    } else if (!ride)
-      L.polygon(
-        [
-          [54.9, 8.5],
-          [54.8, 9.9],
-          [54, 11],
-          [54.6, 13.5],
-          [53.5, 14.4],
-          [52, 14.7],
-          [51, 15],
-          [50.3, 12.3],
-          [48.7, 13.8],
-          [48.1, 12.8],
-          [47.5, 13],
-          [47.7, 10],
-          [47.5, 7.6],
-          [49, 8.1],
-          [49.5, 6.4],
-          [51, 6],
-          [52.3, 7],
-          [53.5, 7],
-          [53.7, 8.7],
-        ],
-        { color: '#6387aa', weight: 2 },
-      ).addTo(m)
+    } else drawBasemap(m)
     if (route && ride) {
       // Straßengenaue Abschnitte durchgezogen, Luftlinien und Importe gestrichelt (ungeprüft).
       sections(route).forEach(({ path, kind }) => {
@@ -258,17 +235,107 @@ export default function Atlas({
         </button>
       )}
       <div className="legend">
-        {!tiles && 'Lokal · '}
+        {!tiles && 'Offline-Karte · '}
         {route
           ? 'Demo · ' +
             mode(route) +
             (mode(route) !== 'Straßenverlauf' ? ' · gestrichelt = ungeprüft' : '') +
             (tracking ? ' · ▲ Spitze / ● Schluss' : '')
           : 'Demo · Grün = Live'}
-        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
-          © OpenStreetMap-Mitwirkende
-        </a>
+        {tiles ? (
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
+            © OpenStreetMap-Mitwirkende
+          </a>
+        ) : (
+          <a href="https://www.naturalearthdata.com/" target="_blank" rel="noreferrer">
+            Grundkarte: Natural Earth (gemeinfrei, generalisiert) · Route: lokaler OSRM-Verlauf auf
+            OSM-Basis
+          </a>
+        )}
       </div>
     </section>
   )
+}
+
+type Basemap = {
+  rivers: [number, number][][]
+  lakes: [number, number][][]
+  urban: [number, number][][]
+  roads: { t: number; p: [number, number][] }[]
+  places: [number, number, string, number][]
+}
+/**
+ * Offline-Grundkarte aus Natural Earth (gemeinfrei, Maßstab 1:10 Mio.): Landesgrenze, Flüsse, Seen,
+ * Siedlungsflächen, Fernstraßen und Orte. Grob generalisiert, dient nur der Orientierung, wenn keine
+ * Kartenkacheln verfügbar sind. Es werden keine Kacheln vorab geladen.
+ */
+function drawBasemap(m: L.Map) {
+  const canvas = L.canvas({ padding: 0.2 })
+  const group = L.layerGroup().addTo(m)
+  ;(outline as [number, number][][]).forEach((ring) =>
+    L.polygon(ring, {
+      renderer: canvas,
+      color: '#6387aa',
+      weight: 1.5,
+      fillColor: '#0d1a2b',
+      fillOpacity: 0.55,
+      interactive: false,
+    }).addTo(group),
+  )
+  import('./basemap.json').then(({ default: raw }) => {
+    if (!m.getContainer().isConnected) return
+    const d = raw as unknown as Basemap
+    const line = (p: [number, number][], color: string, weight: number, opacity = 1) =>
+      L.polyline(p, { renderer: canvas, color, weight, opacity, interactive: false }).addTo(group)
+    d.urban.forEach((r) =>
+      L.polygon(r, {
+        renderer: canvas,
+        stroke: false,
+        fillColor: '#2a3a52',
+        fillOpacity: 0.7,
+        interactive: false,
+      }).addTo(group),
+    )
+    d.lakes.forEach((r) =>
+      L.polygon(r, {
+        renderer: canvas,
+        color: '#2f5f8a',
+        weight: 1,
+        fillColor: '#1d3b5c',
+        fillOpacity: 0.9,
+        interactive: false,
+      }).addTo(group),
+    )
+    d.rivers.forEach((r) => line(r, '#3b6f9e', 1.6))
+    d.roads.forEach(({ t, p }) => line(p, t === 1 ? '#7d8ca3' : '#55657d', t === 1 ? 1.6 : 1, 0.8))
+    ;(outline as [number, number][][]).forEach((ring) =>
+      L.polygon(ring, {
+        renderer: canvas,
+        color: '#8fb0d4',
+        weight: 1.6,
+        fill: false,
+        interactive: false,
+      }).addTo(group),
+    )
+    const labels = L.layerGroup().addTo(group)
+    const place = () => {
+      labels.clearLayers()
+      const z = m.getZoom()
+      d.places
+        .filter(([, , , rank]) => rank <= (z < 7 ? 2 : z < 9 ? 5 : 10))
+        .forEach(([lat, lng, name]) =>
+          L.marker([lat, lng], {
+            interactive: false,
+            keyboard: false,
+            icon: L.divIcon({
+              className: 'basemap-place',
+              html: '<span>' + name + '</span>',
+              iconSize: [0, 0],
+            }),
+          }).addTo(labels),
+        )
+    }
+    place()
+    m.on('zoomend', place)
+  })
 }

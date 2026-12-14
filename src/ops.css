@@ -848,3 +848,15 @@ p.need {
     margin-left: 0;
   }
 }
+
+/* ---------- Offline-Grundkarte ---------- */
+.basemap-place span {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 600;
+  color: #b8c4d6;
+  text-shadow: 0 0 3px #050a12, 0 0 3px #050a12;
+  pointer-events: none;
+}
