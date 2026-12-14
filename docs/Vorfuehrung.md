@@ -15,3 +15,7 @@ Vor dem Termin die Seite einmal online laden, dann in einem separaten Browserpro
 Bei der manuellen Alternative unter Veranstaltungen nach 28790 suchen. Nach Einreichen über „Zum Veranstalter“ bestätigen. Im Pass „Demo-Check-in“ wählen. Unter Demo → Einsatzleitung live starten. Über Teilnehmer → Meine Anmeldungen den Pass öffnen und ein Problem melden. In der Leitstelle übernehmen, +5 min wählen und öffentlich informieren. Unter Zuschauer die Veranstaltung erneut öffnen.
 
 Die Führung springt zur Demonstration zeitlich vor. Die Karten sind schematisch. Es werden keine echten Standorte, Notrufe, Nachrichten oder Zahlungen verarbeitet.
+
+## Hinweise für 0.2.0
+
+Die Kopfzeile nennt die aktuelle Rolle und den Nutzen des Schritts. Die goldene Taste führt die nächste Handlung aus. Beim Erklären der Panne hält das Szenario den Konvoi im vorgesehenen Abschnitt. Schritt 17 zeigt die neue Ankunftszeit. Die zusätzliche Wartezeit bleibt beim Fortsetzen in der Uhrzeit enthalten. Für eine unabhängige Vorführung zuerst am Veranstaltungsort laden, dann den Offline-Modus mit deaktivierter Netzwerkverbindung testen. Ohne Verbindung werden die gespeicherten Strecken auf einem Raster gezeigt.
