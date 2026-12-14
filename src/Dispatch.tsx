@@ -1,4 +1,5 @@
 import { clockStamp, clockTime, nowMs } from './clock'
+import { VehicleIcon } from './Brand'
 import { useEffect, useState, lazy, type ReactNode } from 'react'
 import {
   Radio,
@@ -360,13 +361,75 @@ export function Messages({ w, publicOnly = false }: { w: Work; publicOnly?: bool
     </div>
   )
 }
-export function CaseExtras({ a, w }: { a: Issue; w: Work }) {
+export function CaseExtras({ a, w, locate }: { a: Issue; w: Work; locate?: (group: string) => void }) {
+  const car = w.e.entries.find((x) => x.id === a.vehicle)
+  const minutes = Math.floor(((a.closed ?? nowMs()) - (a.opened ?? nowMs())) / 60000)
   return (
-    <div>
-      <small>
-        {a.opened ? clockStamp(a.opened) : 'Altbestand'} · Dauer{' '}
-        {Math.floor(((a.closed ?? nowMs()) - (a.opened ?? nowMs())) / 60000)} min
-      </small>
+    <div className="case-detail">
+      <dl className="case-facts">
+        <div>
+          <dt>Eröffnet</dt>
+          <dd>{a.opened ? clockStamp(a.opened) : 'Altbestand'}</dd>
+        </div>
+        <div>
+          <dt>{a.closed ? 'Dauer' : 'Offen seit'}</dt>
+          <dd>{minutes} min</dd>
+        </div>
+        <div>
+          <dt>Bearbeitung</dt>
+          <dd>{a.owner}</dd>
+        </div>
+        <div>
+          <dt>Ort</dt>
+          <dd>{a.place}</dd>
+        </div>
+      </dl>
+      <div className="case-vehicle">
+        {car ? (
+          <>
+            <VehicleIcon type={car.type} size={28} />
+            <span>
+              <b>
+                #{numberOf(car)} · {carName(w.db, car)}
+              </b>
+              <small>
+                {driver(car)} · Gruppe {car.group}
+                {w.e.groups.find((g) => g.name === car.group)?.leader === car.id
+                  ? ' · Gruppenleitung'
+                  : ''}
+              </small>
+            </span>
+            {locate && <button onClick={() => locate(car.group)}>Gruppe auf Karte</button>}
+          </>
+        ) : (
+          <small>Kein Fahrzeug zugeordnet</small>
+        )}
+        <label>
+          Fahrzeug zuordnen
+          <select
+            value={a.vehicle || ''}
+            onChange={(x) => {
+              a.vehicle = x.target.value || undefined
+              const c = w.e.entries.find((y) => y.id === a.vehicle)
+              a.history.push(
+                clockTime() +
+                  ' · ' +
+                  (c
+                    ? 'Fahrzeug #' + numberOf(c) + ' (Gruppe ' + c.group + ') zugeordnet'
+                    : 'Fahrzeugzuordnung entfernt'),
+              )
+              w.save()
+            }}
+          >
+            <option value="">Kein Fahrzeug</option>
+            {placed(w.e).map((c) => (
+              <option key={c.id} value={c.id}>
+                #{numberOf(c)} · {driver(c)} · Gruppe {c.group}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
       <label>
         Team
         <select
@@ -385,21 +448,25 @@ export function CaseExtras({ a, w }: { a: Issue; w: Work }) {
         </select>
       </label>
       {a.image && <img src={a.image} className="attachment" alt="Lokaler Demo-Anhang" />}
+      <h4>Chronik</h4>
+      <ol className="case-timeline">
+        {a.history.map((s, j) => {
+          const [time, ...rest] = s.split(' · ')
+          return (
+            <li key={j} className={j === a.history.length - 1 ? 'latest' : ''}>
+              <time>{time}</time>
+              <span>{rest.join(' · ') || 'Erfasst'}</span>
+            </li>
+          )
+        })}
+      </ol>
       <form
         className="stack"
         onSubmit={(x) => {
           x.preventDefault()
           const v = data(x.currentTarget)
           if (v.kind === 'Abschlussbericht') a.resolution = v.note
-          a.history.push(
-            clockTime() +
-              ' · ' +
-              profiles[w.db.person] +
-              ' · ' +
-              v.kind +
-              ' · ' +
-              v.note,
-          )
+          a.history.push(clockTime() + ' · ' + profiles[w.db.person] + ' · ' + v.kind + ' · ' + v.note)
           x.currentTarget.reset()
           w.save('Intern gesichert')
         }}
@@ -438,7 +505,8 @@ export function Dispatch({
 }) {
   const { db, e, go, save } = w,
     [tab, show] = useState(0),
-    [full, zoom] = useState(false)
+    [full, zoom] = useState(false),
+    [view, setView] = useState('Gesamt')
   const line = timeline(e.route, e.pace),
     slots = fleet(e),
     head = slots[0],
@@ -459,8 +527,22 @@ export function Dispatch({
     return () => document.removeEventListener('fullscreenchange', exit)
   }, [])
   const current = tab
+  function fullscreen() {
+    zoom(!full)
+    if (document.fullscreenElement) document.exitFullscreen()
+    else if (!full) document.documentElement.requestFullscreen?.().catch(() => {})
+  }
+  const views = ['Gesamt', 'Karte', 'Fahrzeug', 'Vorfall', 'Posten', 'Vollbild'] as const
+  function pickView(v: (typeof views)[number]) {
+    if (v === 'Vollbild') return fullscreen()
+    setView(v)
+    if (v === 'Vorfall') show(0)
+    if (v === 'Posten') show(2)
+    if (v === 'Fahrzeug') show(3)
+  }
+  const focusSlot = focus <= -2 ? slots[-2 - focus] : undefined
   return (
-    <section className={'dispatch ' + (full ? 'expanded' : '')}>
+    <section className={'dispatch view-' + view.toLowerCase() + (full ? ' expanded' : '')}>
       <div className="commandbar">
         <h2>
           <Radio /> Leitstelle
@@ -477,16 +559,20 @@ export function Dispatch({
           · Demo
         </span>
         <button onClick={() => go('portal')}>Portal</button>
-        <button
-          aria-label="Leitstelle Vollbild"
-          onClick={() => {
-            zoom(!full)
-            if (document.fullscreenElement) document.exitFullscreen()
-            else if (!full) document.documentElement.requestFullscreen?.().catch(() => {})
-          }}
-        >
+        <button aria-label="Leitstelle Vollbild" onClick={fullscreen}>
           {full ? <Minimize /> : <Maximize />}
         </button>
+      </div>
+      <div className="seg view-switch" role="group" aria-label="Ansicht der Leitstelle">
+        {views.map((v) => (
+          <button
+            key={v}
+            aria-pressed={v === 'Vollbild' ? full : view === v}
+            onClick={() => pickView(v)}
+          >
+            {v}
+          </button>
+        ))}
       </div>
       <div className="telemetry">
         {[
@@ -566,6 +652,35 @@ export function Dispatch({
               </button>
             ))}
           </div>
+          {view === 'Fahrzeug' && (
+            <div className="panel slot-detail" role="region" aria-label="Fahrzeugdetail">
+              {focusSlot ? (
+                <>
+                  <h3>{focusSlot.title}</h3>
+                  <dl className="case-facts">
+                    <div>
+                      <dt>Position</dt>
+                      <dd>{focusSlot.pos.km.toFixed(2)} km ab Start</dd>
+                    </div>
+                    <div>
+                      <dt>Tempo</dt>
+                      <dd>{focusSlot.velocity} km/h</dd>
+                    </div>
+                    <div>
+                      <dt>Fahrzeuge</dt>
+                      <dd>{focusSlot.items || '–'}</dd>
+                    </div>
+                    <div>
+                      <dt>Datenquelle</dt>
+                      <dd>Simulation</dd>
+                    </div>
+                  </dl>
+                </>
+              ) : (
+                <p>Spitze, Gruppe oder Schluss oben auswählen, um die Position zu verfolgen.</p>
+              )}
+            </div>
+          )}
         </section>
         <section className="console">
           <div className="switches">

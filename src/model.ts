@@ -71,6 +71,7 @@ export type Issue = {
   image?: string
   resolution?: string
   point?: number
+  vehicle?: string
 }
 export type Entry = {
   guest?: string

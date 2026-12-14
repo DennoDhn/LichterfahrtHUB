@@ -857,6 +857,154 @@ p.need {
   font-size: 11px;
   font-weight: 600;
   color: #b8c4d6;
-  text-shadow: 0 0 3px #050a12, 0 0 3px #050a12;
+  text-shadow:
+    0 0 3px #050a12,
+    0 0 3px #050a12;
   pointer-events: none;
+}
+
+/* ---------- Leitstelle: Ansichtsmodi ---------- */
+.view-switch {
+  margin: var(--s3) 0;
+  max-width: 100%;
+}
+.dispatch.view-karte .commandgrid {
+  grid-template-columns: 1fr;
+}
+.dispatch.view-karte .console {
+  display: none;
+}
+.dispatch.view-karte .atlas {
+  height: min(72vh, 760px);
+}
+.dispatch.view-vorfall .commandgrid,
+.dispatch.view-posten .commandgrid {
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+}
+.dispatch.view-vorfall .tracks,
+.dispatch.view-posten .tracks {
+  display: none;
+}
+.dispatch.view-fahrzeug .tracks button {
+  min-height: 56px;
+}
+.slot-detail {
+  margin-top: var(--s3);
+}
+.slot-detail h3 {
+  margin-top: 0;
+}
+@media (max-width: 1100px) {
+  .dispatch.view-vorfall .commandgrid,
+  .dispatch.view-posten .commandgrid {
+    grid-template-columns: 1fr;
+  }
+  .dispatch.view-vorfall .commandgrid > section:first-child,
+  .dispatch.view-posten .commandgrid > section:first-child {
+    order: 2;
+  }
+}
+
+/* ---------- Vorfall-Detail ---------- */
+.case-detail {
+  display: grid;
+  gap: var(--s3);
+  margin-top: var(--s3);
+}
+.case-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--s2);
+  margin: 0;
+}
+.case-facts div {
+  padding: var(--s2) var(--s3);
+  border-radius: var(--r-sm);
+  background: var(--mg-black);
+}
+.case-facts dt {
+  color: var(--mg-silver);
+  font-size: var(--t-xs);
+}
+.case-facts dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.case-vehicle {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--s2) var(--s3);
+  align-items: center;
+  padding: var(--s3);
+  border-radius: var(--r-md);
+  background: var(--mg-surface);
+  color: var(--mg-champagne);
+}
+.case-vehicle span {
+  display: grid;
+  color: var(--mg-white);
+  min-width: 0;
+}
+.case-vehicle small {
+  color: var(--mg-silver);
+}
+.case-vehicle > small {
+  grid-column: 1 / -1;
+}
+.case-vehicle label {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 4px;
+  color: var(--mg-silver);
+  font-size: var(--t-sm);
+}
+.case-detail h4 {
+  margin: var(--s2) 0 0;
+}
+.case-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 var(--s3);
+  border-left: 2px solid var(--mg-line-strong);
+  display: grid;
+  gap: var(--s2);
+}
+.case-timeline li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: var(--s2);
+  font-size: var(--t-sm);
+}
+.case-timeline li::before {
+  content: '';
+  position: absolute;
+  left: calc(-1 * var(--s3) - 6px);
+  top: 5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--mg-elevated);
+  border: 2px solid var(--mg-silver);
+}
+.case-timeline li.latest::before {
+  border-color: var(--mg-gold);
+  background: var(--mg-gold);
+}
+.case-timeline time {
+  color: var(--mg-champagne);
+  font-variant-numeric: tabular-nums;
+}
+.case-timeline span {
+  color: var(--mg-silver);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 560px) {
+  .case-vehicle {
+    grid-template-columns: auto 1fr;
+  }
+  .case-vehicle button {
+    grid-column: 1 / -1;
+  }
 }

@@ -50,7 +50,7 @@ export function attention(db: Store, e: Ride): Need[] {
   if (open.length)
     list.push({
       id: 'issues',
-      level: open.some((a) => a.priority === 'Hoch') ? 'bad' : 'warn',
+      level: open.some((a) => ['Dringend', 'Kritisch'].includes(a.priority)) ? 'bad' : 'warn',
       area: 'Leitstelle',
       title: open.length + ' offene Vorfälle',
       detail: open.map((a) => a.category).join(', '),

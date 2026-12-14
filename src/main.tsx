@@ -2,7 +2,7 @@ import { Office, officePages, Dashboard, Admin, Members, Schedule, PartnersPanel
 import { Lineup, Roster } from './Roster'
 import { Dispatch, Field, Messages, Posts, CaseExtras } from './Dispatch'
 import { scenes, SceneBar } from './Scenes'
-import { profiles, driver, numberOf } from './organization'
+import { profiles, driver, numberOf, placed } from './organization'
 import { Tours, activate } from './Tours'
 import { mail, switchPerson, memberPages } from './work'
 import { available, accepted, admit, checkIn } from './participation'
@@ -58,6 +58,7 @@ import './signature.css'
 import './ops.css'
 import { TimeControl } from './TimeControl'
 import { Wizard } from './Wizard'
+import { fleet } from './convoy'
 import { bindClock, advance as advanceClock, clockTime, clockStamp, nowMs } from './clock'
 import {
   restore,
@@ -1254,8 +1255,10 @@ function App() {
     priority = 'Dringend',
     image = '',
     pointIndex = e.route.findIndex((p) => p.name === place),
+    vehicle = '',
   ) {
     e.issues.unshift({
+      vehicle: vehicle || undefined,
       id: e.issues.length + 1,
       opened: nowMs(),
       image,
@@ -1320,10 +1323,21 @@ function App() {
           ))}
         </select>
       </label>
+      <label>
+        Fahrzeug (optional)
+        <select name="vehicle" defaultValue="">
+          <option value="">Kein Fahrzeug</option>
+          {placed(e).map((a) => (
+            <option key={a.id} value={a.id}>
+              #{numberOf(a)} · {driver(a)} · Gruppe {a.group}
+            </option>
+          ))}
+        </select>
+      </label>
       {field('Beschreibung', 'note', 'Motor ausgefallen')}
     </>,
     'Intern melden',
-    (v) => report(v.category, v.note, line[+v.place].name, v.priority, v.image, +v.place),
+    (v) => report(v.category, v.note, line[+v.place].name, v.priority, v.image, +v.place, v.vehicle),
   )
   const incidents = (
     <div className="box cases">
@@ -1365,10 +1379,24 @@ function App() {
                   H(a.point!)
                   document.querySelector('.atlas')?.scrollIntoView({ block: 'center' })
                 })}
-              <CaseExtras a={a} w={w} />
-              {a.history.map((s, j) => (
-                <small key={j}>{s}</small>
-              ))}
+              <CaseExtras
+                a={a}
+                w={w}
+                locate={
+                  e.status === 1
+                    ? (g) => {
+                        H(
+                          -2 -
+                            Math.max(
+                              0,
+                              fleet(e).findIndex((s) => s.title === 'Gruppe ' + g),
+                            ),
+                        )
+                        document.querySelector('.atlas')?.scrollIntoView({ block: 'center' })
+                      }
+                    : undefined
+                }
+              />
             </>
           )}
         </section>
@@ -1431,6 +1459,9 @@ function App() {
         'Motor ausgefallen · Fahrzeug steht am Fahrbahnrand',
         current.name,
         'Dringend',
+        '',
+        e.route.findIndex((p) => p.name === current.name),
+        placed(e).find((x) => x.group === 'B')?.id,
       )
     }
     if (k === 1 && a) assign(a, 'Wahrgenommen')
@@ -1983,6 +2014,7 @@ function App() {
         category: 'Fahrzeugpanne',
         note: 'Motor ausgefallen',
         place: position(r.route, r.elapsed).name,
+        vehicle: placed(r).find((x) => x.group === 'B')?.id,
         priority: 'Dringend',
         status: 'Offen',
         owner: 'Nicht zugewiesen',
@@ -2095,6 +2127,7 @@ function App() {
           priority: 'Dringend',
           owner: 'Nicht zugewiesen',
           place: r.route[1].name,
+          vehicle: placed(r).find((x) => x.group === 'B')?.id,
           status: 'Offen',
           opened: nowMs(),
           history: [now() + ' · Teilnehmer'],
