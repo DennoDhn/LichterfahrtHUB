@@ -187,11 +187,25 @@ export function Field({ w, report, children }: { w: Work; report: () => void; ch
           <span>{p.state}</span>
         </div>
         <div className="duty">
-          {dutyStates.slice(1).map((s) => (
-            <button key={s} aria-pressed={p.state === s} onClick={() => mark(s)}>
-              {s}
-            </button>
-          ))}
+          {dutyStates.slice(1).map((s) => {
+            const nextState =
+              dutyStates[Math.min(dutyStates.indexOf(p.state) + 1, 5)] === s &&
+              p.state !== 'Unterstützung erforderlich'
+            return (
+              <button
+                key={s}
+                className={nextState ? 'gold next-state' : ''}
+                aria-pressed={p.state === s}
+                aria-describedby={nextState ? 'next-hint' : undefined}
+                onClick={() => mark(s)}
+              >
+                {s}
+              </button>
+            )
+          })}
+          <span id="next-hint" className="sr-only">
+            Nächster vorgesehener Schritt
+          </span>
           <button className="danger" onClick={report}>
             <Siren /> Problem melden
           </button>
