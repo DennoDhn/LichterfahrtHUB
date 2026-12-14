@@ -1,16 +1,18 @@
 # LichterfahrtHUB Deutschland
 
-**0.4.0 · Signature Edition** — Entdecken. Teilnehmen. Organisieren. Live erleben.
+**0.5.0 · Professional Operations Edition** — Entdecken. Teilnehmen. Organisieren. Live erleben.
 
 Eine lokale Vorführanwendung für Lichterfahrten in allen 16 Bundesländern. Veranstalter können den Weg vom ersten Interesse bis zur Einsatzleitung aus sechs Perspektiven zeigen. Alle Personen, Termine und Unterstützer sind Beispiele. Für die Vorführung ausschließlich fiktive Angaben eingeben.
 
-[Website](https://dennodhn.github.io/LichterfahrtHUB/) · [Präsentationsstudio](https://dennodhn.github.io/LichterfahrtHUB/#studio/0) · [Vorführung](docs/Vorfuehrung.md) · [Release 0.4.0 mit Vorher-Nachher](docs/Release-0.4.md) · [Changelog](CHANGELOG.md) · [Release 0.3.0](docs/Release.md) · [Architektur](docs/Architektur.md) · [Umfang und offene Punkte](docs/Matrix.md)
+[Website](https://dennodhn.github.io/LichterfahrtHUB/) · [Präsentationsstudio](https://dennodhn.github.io/LichterfahrtHUB/#studio/0) · [Vorführung](docs/Vorfuehrung.md) · [Release 0.5.0 mit Vorher-Nachher und Testbericht](docs/Release-0.5.md) · [Release 0.4.0](docs/Release-0.4.md) · [Changelog](CHANGELOG.md) · [Release 0.3.0](docs/Release.md) · [Architektur](docs/Architektur.md) · [Umfang und offene Punkte](docs/Matrix.md)
 
 ## Einstieg für die Vorführung
 
-Das **Präsentationsstudio** (`#studio/0`, auch über Demo oder den Footer erreichbar) bietet vier Modi: Kurzvorstellung (≈ 3 Min., 9 Stationen), Standardvorstellung (≈ 10 Min., 20 Schritte), Ausführliche Vorführung (≈ 30 Min., Standard plus alle Vertiefungen) und Freie Erkundung. Dazu kommen neun einzeln startbare Szenarien. In der Leitstelle spielt der Simulator zusätzlich eine neunstufige Pannenkette ab. Jeder bestätigte Neustart ersetzt die aktuellen lokalen Daten. Ein separates Browserprofil ist für die Vorführung sinnvoll.
+Das **Präsentationsstudio** (`#studio/0`, auch über Demo oder den Footer erreichbar) bietet vier Modi: Kurzvorstellung (≈ 3 Min., 9 Stationen), Standardvorstellung (≈ 10 Min., 20 Schritte), Ausführliche Vorführung (≈ 30 Min., Standard plus alle Vertiefungen) und Freie Erkundung. Dazu kommen 17 einzeln startbare Szenarien. Die Demo-Zeit beginnt nach jedem Zurücksetzen am 14.12.2026 um 17:10 Uhr und lässt sich im Studio verstellen. In der Leitstelle spielt der Simulator zusätzlich eine neunstufige Pannenkette ab. Jeder bestätigte Neustart ersetzt die aktuellen lokalen Daten. Ein separates Browserprofil ist für die Vorführung sinnvoll.
 
-* [Veranstalterportal](https://dennodhn.github.io/LichterfahrtHUB/#portal/0) mit Veranstaltungswechsel, Vorbereitung und Schnellzugriffen
+* [Veranstalterportal](https://dennodhn.github.io/LichterfahrtHUB/#portal/0) mit Handlungsbedarf, Veranstaltungswechsel, Vorbereitung und Schnellzugriffen
+* [Veranstaltung erstellen](https://dennodhn.github.io/LichterfahrtHUB/#create/0) in 15 Schritten mit Entwürfen
+* [Plattformadministration](https://dennodhn.github.io/LichterfahrtHUB/#admin/0)
 * [Teilnehmerliste](https://dennodhn.github.io/LichterfahrtHUB/#registry/0) und [Aufstellung](https://dennodhn.github.io/LichterfahrtHUB/#convoy/0) für Schwanewede
 * [Leitstelle Hamburg](https://dennodhn.github.io/LichterfahrtHUB/#control/1) mit [Zuschaueransicht](https://dennodhn.github.io/LichterfahrtHUB/#ride/1)
 
@@ -41,12 +43,13 @@ export URL=http://localhost:4173/
 npm run e2e
 npm run e2e:org
 npm run e2e:signature
+npm run e2e:workflows
 npm run visual
 ```
 
 Der zweite Lauf prüft im Offline-Modus unter anderem Organisations- und Profilwechsel, Mehrfachauswahl, Sortierung der Kolonne per Drag-and-drop und Taste, Schicht, Lesebestätigung, Rollenvorschau, GPX und GeoJSON, Radar, GPS, Vorfall und sieben Szenarien. Der Bildlauf schreibt nach /tmp/hub-screens und verwendet /usr/bin/chromium.
 
-Für die beiden E2E-Läufe lässt sich der Pfad zu Chromium über die Umgebungsvariable CHROME einstellen. URL überschreibt den Testserver. Ein frischer Browserkontext verarbeitet nur Testdaten. Screenshots landen in /tmp. Der Build ruft den strikten Typecheck vor Vite auf. Vitest prüft Trennung, Bewegungsberechnung, Halt und Signalverlust. Der Browserlauf prüft acht Startseitenbreiten, weitere Ansichten bei vier Breiten, Suche, Favorit, Garage, Freigabe, Pass, Check-in, Route, Posten, Panne, Freitextmeldung, neue Veranstaltung, Offline-Reload und die Führung. Die QR-Kamera und die Installation müssen separat auf Zielgeräten getestet werden.
+Für die beiden E2E-Läufe lässt sich der Pfad zu Chromium über die Umgebungsvariable CHROME einstellen. URL überschreibt den Testserver. Ein frischer Browserkontext verarbeitet nur Testdaten. Screenshots landen in /tmp. Der Build ruft den strikten Typecheck vor Vite auf. Vitest prüft Trennung, Bewegungsberechnung, Halt und Signalverlust. Der Browserlauf prüft acht Startseitenbreiten, weitere Ansichten bei vier Breiten, Suche, Favorit, Garage, Freigabe, Pass, Check-in, Route, Posten, Panne, Freitextmeldung, neue Veranstaltung, Offline-Reload und die Führung. `e2e:workflows` prüft 22 Arbeitsabläufe der 0.5.0, Mobilbreiten und Barrierefreiheit mit axe-core. Für alle acht Breiten im Bildlauf `WIDTHS=320,375,390,430,768,1024,1440,1920` setzen. Die QR-Kamera und die Installation müssen separat auf Zielgeräten getestet werden.
 
 ## Veröffentlichung
 
@@ -67,7 +70,7 @@ Der Workflow prüft bei Push und Pull Request Lint, Tests und Build und bereitet
 
 ## Karten und Datenschutz
 
-Die Detailkarten laden bei verfügbarer Verbindung Standardkarten von tile.openstreetmap.org in Leaflet und färben sie lokal dunkel. Dabei werden IP-Adresse, Referrer und der angefragte Kartenausschnitt an den Kartenanbieter übertragen. Keine Geräteortung. Der Ebenenschalter wechselt zur lokalen Ansicht. Der Service Worker lädt ausschließlich eigene Dateien vor. Die Kartenkacheln werden weder vorab heruntergeladen noch in den Offlinebestand kopiert. Für größere Veranstaltungen einen passenden Kartenanbieter oder eine eigene Infrastruktur einplanen.
+Die Detailkarten laden bei verfügbarer Verbindung Standardkarten von tile.openstreetmap.org in Leaflet und färben sie lokal dunkel. Dabei werden IP-Adresse, Referrer und der angefragte Kartenausschnitt an den Kartenanbieter übertragen. Keine Geräteortung. Der Ebenenschalter wechselt zur Offline-Grundkarte aus [Natural Earth](https://www.naturalearthdata.com/) (gemeinfrei, 1:10 Mio., src/basemap.json): Grenze, Flüsse, Seen, Siedlungsflächen, Fernstraßen und Orte. Sie ist grob generalisiert und ersetzt keine Straßenkarte. Der Service Worker lädt ausschließlich eigene Dateien vor. Die Kartenkacheln werden weder vorab heruntergeladen noch in den Offlinebestand kopiert. Für größere Veranstaltungen einen passenden Kartenanbieter oder eine eigene Infrastruktur einplanen.
 
 Kartendaten und Streckenauszüge © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Die Datei src/roads.json enthält vier verarbeitete Auszüge unter ODbL. Berechnung einmalig mit [OSRM](https://project-osrm.org/), Profil driving. Keine Eignungsprüfung für Konvois oder Großfahrzeuge. [Kachelrichtlinie](https://operations.osmfoundation.org/policies/tiles/).
 
@@ -75,7 +78,7 @@ Kartendaten und Streckenauszüge © [OpenStreetMap-Mitwirkende](https://www.open
 
 Für den Bildlauf URL auf die zu prüfende Instanz mit abschließendem Schrägstrich setzen und `node tests/visual.js bilder` ausführen. Die Aufnahmen stehen unter /tmp/bilder. Für den lokalen Vergleich die Ausgabe dist unter /LichterfahrtHUB/ ausliefern. Ein neuer Browserkontext schützt die eigenen Beispieldaten.
 
-Der Tag v0.3.0 verweist auf e3abaf0, v0.2.0 auf cda5f9c. Bei Bedarf einen neuen Branch auf dem aktuellen main anlegen, mit `git restore --source=v0.3.0 --staged --worktree -- .` (oder v0.2.0) in einem **sauberen, separaten Checkout** den Stand übernehmen, prüfen und als neuen Commit über main ausliefern. Die Historie bleibt erhalten. Das betrifft den Code. Vor einem Versionswechsel die Demo-Daten separat exportieren. Für die ältere Version ein sauberes Browserprofil verwenden. Der Browser kann beim ersten Aufruf noch eine bereits installierte PWA-Version zeigen. Nach dem Update erneut laden.
+Der Tag v0.3.0 verweist auf e3abaf0, v0.2.0 auf cda5f9c. v0.4.0 gehört zu bfa49df; dieser Tag liegt bisher nur lokal vor und muss noch übertragen werden (siehe Release 0.5.0). Bei Bedarf einen neuen Branch auf dem aktuellen main anlegen, mit `git restore --source=v0.3.0 --staged --worktree -- .` (oder v0.2.0) in einem **sauberen, separaten Checkout** den Stand übernehmen, prüfen und als neuen Commit über main ausliefern. Die Historie bleibt erhalten. Das betrifft den Code. Vor einem Versionswechsel die Demo-Daten separat exportieren. Für die ältere Version ein sauberes Browserprofil verwenden. Der Browser kann beim ersten Aufruf noch eine bereits installierte PWA-Version zeigen. Nach dem Update erneut laden.
 
 ## Ausbau zum Produkt
 

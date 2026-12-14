@@ -6,9 +6,10 @@ mkdirSync(out, { recursive: true })
 const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/chromium', args: ['--no-sandbox'] })
 let bad = 0
 try {
-  for (const width of [390, 820, 1440]) {
+  const widths = (process.env.WIDTHS || '390,820,1440').split(',').map(Number)
+  for (const width of widths) {
     const p = await browser.newPage({
-      viewport: { width, height: width === 390 ? 844 : 980 },
+      viewport: { width, height: width < 600 ? 844 : 980 },
       reducedMotion: 'reduce',
     })
     p.on('pageerror', (e) => {
@@ -17,7 +18,7 @@ try {
     })
     await p.goto(root)
     await p.waitForSelector('h1', { timeout: 10000 })
-    for (const view of 'home events live map calendar ride join garage profile portal registry convoy organization schedule settings files partners crew inbox control editor post news favorites archive help admin studio pass'.split(
+    for (const view of 'home events live map calendar ride join garage profile portal registry convoy organization schedule settings files partners crew inbox control editor post news favorites archive help admin studio create pass'.split(
       ' ',
     )) {
       if (view === 'pass') {

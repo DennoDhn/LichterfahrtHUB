@@ -1,4 +1,4 @@
-# Architektur der Professional Experience & Organization Edition
+# Architektur · 0.5.0 Professional Operations Edition
 
 ## Datenfluss
 
@@ -18,10 +18,28 @@ Der statische Vite-Build startet React mit dem Hash-Pfad und einem lokalen Store
 | `src/Home.tsx`, `src/Studio.tsx` | Öffentliche Startseite und Präsentationsstudio mit Vorführmodi |
 | `src/Brand.tsx`, `src/germany.json` | Fahrzeugsymbole, Deutschlandkarte, Projektion |
 | `src/signature.css` | Designsystem 2.0: Tokens und Signature-Komponenten |
+| `src/clock.ts`, `src/TimeControl.tsx` | Demo-Zeitbasis: Anker, Fortschreibung, Formatierung, Steuerung im Studio |
+| `src/ops.ts`, `src/Command.tsx` | Handlungsbedarf, Schichtüberschneidungen, unbesetzte Posten, Konvoilänge |
+| `src/drafts.ts`, `src/Wizard.tsx` | Assistent: Schritte, Pflichtfelder, Veröffentlichung (Logik) und Oberfläche |
+| `src/OfficePages.tsx` | Dashboard, Mitglieder, Kalender, Unterstützer (nachgeladen) |
+| `src/Control.tsx` | Leitstelle mit Ansichtsmodi (nachgeladen) |
+| `src/Crew.tsx` | Schichtplan (nachgeladen) |
+| `src/Platform.tsx` | Plattformadministration (nachgeladen) |
+| `src/tours.ts` | Vorführmodi des Studios |
+| `src/basemap.json` | Offline-Grundkarte aus Natural Earth (nachgeladen, nur ohne Kacheln) |
+| `src/ops.css` | Komponenten der Operations Edition, nur Tokens aus `signature.css` |
 
 Die Garage gehört einem Profil. Ein Eintrag verbindet eine Fahrt mit Fahrzeug und Fahrer. Die Ausweis-ID bleibt bei einer Änderung der Startnummer erhalten. Fiktive Listenfahrer werden direkt in den Einträgen verwaltet. Die Reihenfolge folgt zunächst der Gruppenreihenfolge und dann den Einträgen der jeweiligen Gruppe. Das Verschieben in eine andere Gruppe ändert die Gruppenzuordnung. Die Tabelle kann unabhängig davon sortiert werden.
 
 Jedes Profil hat eigene Einstellungen, Favoriten und Radarziele. Der Nachrichtenverlauf unterscheidet Veranstaltungs- und Organisationskontext. Die öffentliche Detailseite zeigt ausschließlich öffentliche Meldungen. Bei der Vorfallbearbeitung öffnet die Veröffentlichung einen getrennten Textentwurf ohne Übernahme interner Kommentare. Der Rollenwechsel im Studio ist frei. Die zusätzliche Rollenvorschau prüft die Mitgliedschaft für Veranstalterseiten und Leitstelle. Die Leitung kann alle Bereiche der Organisation öffnen, weitere Rollen erhalten entsprechend ihrer Aufgabe Teilbereiche. Die gesamte Datenbank bleibt für den Browser einsehbar.
+
+## Demo-Zeit
+
+`src/clock.ts` liefert mit `nowMs()` die einzige Zeitquelle der Anwendung. Im Modus `demo` steht die Uhr nach jedem Zurücksetzen auf dem Anker 14.12.2026, 17:10 Uhr MEZ. Der Zeitgeber der Simulation schreibt sie mit der real vergangenen Zeit fort, solange die Vorführung nicht pausiert ist. Im Modus `system` gilt die Gerätezeit. Countdowns, Anmeldefristen im Assistenten, Zeitstempel von Meldungen, Vorfällen, Freigaben und Entwürfen lesen ausschließlich diese Quelle. Die Fahrtsimulation selbst rechnet weiterhin in Minuten ab Startzeit der Fahrt und ist davon unabhängig.
+
+## Nachladen
+
+`main.tsx` lädt Veranstalter-Unterseiten, Teilnehmer und Konvoi, Assistent, Schichtplan, Leitstelle, Administration, Studio, QR-Generator und Leaflet über `React.lazy`. Das Veranstalterportal hat eine eigene Suspense-Grenze, damit die Seitenleiste beim Nachladen stehen bleibt. Der Service Worker speichert alle Chunks für den Offline-Betrieb.
 
 ## Simulation
 
@@ -37,7 +55,7 @@ Die vier vorberechneten OSRM-Verläufe in `src/roads.json` sind lokale OSM-Ausz�
 
 Für automatisches freies Routing wurde der öffentliche [OSRM-Dienst](https://routing.openstreetmap.de/about.html) geprüft. Die [Bedingungen des FOSSGIS](https://www.fossgis.de/arbeitsgruppen/osm-server/nutzungsbedingungen/) verlangen unter anderem einen erreichbaren Betreiberkontakt und höchstens eine Anfrage pro Sekunde. Für diese öffentliche Demo ist kein solcher Kontakt hinterlegt. Ein dauerhafter Betrieb ist nicht garantiert. Die Edition sendet deshalb keine Touren an diesen Dienst. Es entstehen keine Routing-API-Gebühren. Für einen späteren Dienst sind Betriebskosten, Lastgrenzen, Datenschutz und Lastwagenprofile vor der Auswahl zu prüfen.
 
-Der Service Worker speichert nur eigene Dateien einschließlich lokaler Kartenlogik. Externe Kacheln werden bei Bedarf online in Leaflet angezeigt. Nach erstmaliger Aktivierung bleiben die Kernabläufe auf dem lokalen Raster nutzbar. Es gibt keine automatische Nachlieferung von Offline-Änderungen an andere Geräte.
+Der Service Worker speichert nur eigene Dateien einschließlich lokaler Kartenlogik und der Offline-Grundkarte. Externe Kacheln werden bei Bedarf online in Leaflet angezeigt und nie vorab geladen. Ohne Kacheln zeichnet `Map.tsx` eine Grundkarte aus Natural Earth (Grenze, Flüsse, Seen, Siedlungsflächen, Fernstraßen, Orte). Sie ist grob generalisiert und dient nur der Orientierung. Straßengenau sind ausschließlich die OSRM-Korridore. Andere Abschnitte erscheinen gestrichelt als ungeprüfte Luftlinie oder Import. Es gibt keine automatische Nachlieferung von Offline-Änderungen an andere Geräte.
 
 ## Persistenz und Ausbau
 

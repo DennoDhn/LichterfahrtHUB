@@ -6,6 +6,8 @@ Die [Startseite](https://dennodhn.github.io/LichterfahrtHUB/) in einem separaten
 
 Im **Präsentationsstudio** (`#studio/0`) einen Modus wählen: Kurzvorstellung für etwa drei Minuten, Standardvorstellung für die folgenden zehn Minuten oder Ausführliche Vorführung mit anschließenden Vertiefungen. Die Rückfrage bestätigen. Jeder Start einer Führung oder eines einzelnen Szenarios ersetzt sämtliche Änderungen dieses Browserprofils. Bei Bedarf vorher unter Plattformadmin den Datenexport sichern. Eine Wiederaufnahme aus diesem Export ist nicht vorgesehen.
 
+Die **Demo-Zeit** steht nach jedem Start auf dem 14.12.2026 um 17:10 Uhr. Countdowns und Fristen sehen deshalb in jeder Vorführung gleich aus. Unter „Vorbereitung“ im Studio lässt sie sich vorstellen, etwa um einen Countdown kurz vor dem Start zu zeigen.
+
 Die goldene Taste im oberen Streifen führt den nächsten Schritt mit Beispieldaten aus. Mit Pause bleibt Zeit für Fragen. Das Kreuz beendet die Führung und erhält den aktuellen Stand. Bei manuellen Abzweigungen über Demo neu starten. Für den Rundgang im selben Tab bleiben.
 
 | Zeit | Schritte | Vorzeigen und erklären |
@@ -31,7 +33,7 @@ In `#control/1` unter **Simulator** „Pannenkette starten“ wählen und Schrit
 
 ## Vertiefung in etwa 25 Minuten
 
-Im Präsentationsstudio eines der neun Themen auswählen. Neu sind „Digitaler Teilnehmerausweis“ und „Ankunftsprognose für Zuschauer“. Die kurzen Abläufe stellen ihren jeweiligen Startzustand her. Nach „Frei erkunden“ die nachstehenden Schritte manuell ausprobieren.
+Im Präsentationsstudio eines der 17 Themen auswählen. Neu in 0.5.0 sind die acht Themen ab „Veranstaltung erstellen“. Jede Einrichtung ist wiederholbar: Ein zweiter Start veröffentlicht nichts doppelt. Die kurzen Abläufe stellen ihren jeweiligen Startzustand her. Nach „Frei erkunden“ die nachstehenden Schritte manuell ausprobieren.
 
 | Thema | Dauer | Geeignete Demonstration |
 |---|---|---|
@@ -41,7 +43,15 @@ Im Präsentationsstudio eines der neun Themen auswählen. Neu sind „Digitaler 
 | Tourenplanung | 4 Min. | Plantempo und Halt ändern. Als Tour sichern. Über die Varianten zur Hauptstrecke zurückkehren. Die zuletzt abgelöste Freigabe als Entwurf laden und GPX exportieren. |
 | Helfer & Streckenposten | 3 Min. | Schicht am zweiten Posten ändern. Einsatz öffnen und „Einsatzbereit“ melden. Im Bereich Posten der Leitstelle dieselbe Änderung zeigen. |
 | Vorfall & Leitstelle | 4 Min. | Einen Fall übernehmen, Team wählen, internen Kommentar dokumentieren, anschließend separat öffentlich informieren. Persönliche Nachricht an Nele Beispiel senden. Über das Demo-Profil wechseln und die Nachricht bestätigen. |
-| Plattformadministration | 3 Min. | Organisation verifizieren, nach Region filtern, einen geplanten Termin ausblenden und freigeben. Datenexport zeigen. |
+| Plattformadministration | 3 Min. | Unter Organisationen verifizieren, unter Moderation nach Region filtern, einen geplanten Termin ausblenden (Rückfrage) und freigeben. Diagnose und Datenexport zeigen. |
+| Veranstaltung erstellen | 4 Min. | Den Assistenten zeigen: Entwurf, Pflichtfelder je Schritt, Vorschau. Im letzten Schritt wird die Beispielfahrt genau einmal veröffentlicht und erscheint in der Liste. |
+| Teilnehmerverwaltung | 3 Min. | Eine Zeile öffnen, im Detailbereich zulassen oder anwesend melden, Anwesenheit je Gruppe zeigen. |
+| Konvoi-Designer | 3 Min. | Ein Fahrzeug auswählen und mit Umschalt + Pfeil verschieben. Gruppenabstand erhöhen und die neue Gesamtlänge erklären. |
+| Routenplanung mit Prüfstatus | 3 Min. | Durchgehende Linien sind straßengenau, gestrichelte ungeprüft. Einen Punkt auf der Karte setzen und den Status „Straße + Luftlinie“ zeigen. |
+| Einsatzplanung | 3 Min. | Schichtplan, dann Doppelbelegung und unbesetzten Posten zeigen. Im Portal erscheinen beide als Handlungsbedarf. |
+| Postenkoordination | 2 Min. | Große Statustasten am Posten, Rückmeldung in der Leitstelle. |
+| Leitstellenansichten | 2 Min. | Karte für den Lageüberblick, Vorfall mit Chronik, Fahrzeug und Gruppe. |
+| Deutschlandweite Struktur | 2 Min. | Karte aller Regionen, dann Anmeldungen je Bundesland in der Administration. |
 
 Für die Rollenprobe unter Demo die Rollenvorschau einschalten und **Mika Muster** in Schwanewede verwenden. Die Teilnehmerliste ist zugänglich, die Tourenplanung ist gesperrt. Mit **Alex Demo** lässt sich die Organisation leiten. Diese Vorschau ist rein lokal. Die Plattform verfügt über keine echte Zugriffssicherheit.
 

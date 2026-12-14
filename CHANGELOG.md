@@ -1,5 +1,41 @@
 # Changelog
 
+## 0.5.0 · Professional Operations Edition · 14.12.2026
+
+### Neu
+* **Demo-Zeitbasis** (`src/clock.ts`, `src/TimeControl.tsx`): Alle Countdowns, Fristen und Zeitstempel lesen eine gemeinsame Uhr. Sie startet nach jedem Zurücksetzen am 14.12.2026 um 17:10 Uhr (MEZ), läuft in Echtzeit weiter, lässt sich im Studio um 15 Min., 1 Std. oder 1 Tag vorstellen und auf den Anker zurücksetzen. Optional kann die Systemzeit gewählt werden; beide Quellen werden nie gemischt. Die Vorführung bleibt dadurch auch Monate später reproduzierbar.
+* **Handlungsbedarf** (`src/ops.ts`, `src/Command.tsx`): Das Veranstalter-Dashboard sammelt offene Vorfälle, unbesetzte Posten, Schichtüberschneidungen, ungeprüfte Anmeldungen, Luftlinienabschnitte, unveröffentlichte Routenentwürfe, fehlende interne Freigabe, Gruppen ohne Leitung, offene Aufgaben, fehlende Unterlagen und offene Entwürfe. Sortiert nach dringend, bald und Hinweis, jeweils mit direktem Sprung.
+* **Veranstaltung erstellen** (`#create/0`, `src/Wizard.tsx`, `src/drafts.ts`): Assistent in 15 Schritten mit automatisch gespeicherten Entwürfen, Fortsetzen nach Reload, Pflichtfeldanzeige je Schritt, Fristprüfung gegen Termin und Demo-Zeit, Vorschau und Veröffentlichung in den lokalen Datenbestand. Entwürfe lassen sich nach Rückfrage löschen.
+* **Konvoi-Designer**: maßstäbliche Fahrzeugkette mit eigenen Fahrzeugsymbolen, Gruppenmarken, Abständen und Gruppenabständen, Ziehen und Umschalt + Pfeiltaste, Ansage für Screenreader. Kennzahlen trennen angegebene von geschätzten Längen und nennen die Durchfahrtszeit an einem Punkt.
+* **Offline-Grundkarte** aus Natural Earth 1:10 Mio. (gemeinfrei): Landesgrenze, Flüsse, Seen, Siedlungsflächen, Fernstraßen und Orte mit deutschen Namen, 149 KB, nur bei Bedarf geladen. Für Schwanewede und Bremen-Nord zusätzlich die kleineren Flüsse der Region. Keine Kacheln werden vorab geladen.
+* **Leitstellenmodi** Gesamt, Karte, Fahrzeug, Vorfall, Posten und Vollbild.
+* **Vorfall-Detail** mit Kennzahlen, Fahrzeug- und Gruppenbezug, Zuordnung mit Protokolleintrag, Sprung zur Gruppe auf der Karte und chronologischer Zeitleiste.
+* **Schichtplan** für Helfer & Posten: Zeitleiste mit Meldezeit und Schicht, Besetzung je Posten, automatische Erkennung von Überschneidungen und unbesetzten Posten.
+* **Plattformadministration** als eigener Bereich mit Übersicht, Moderation, Organisationen, Nutzer und Mitgliedschaften, Modulnutzung, Support-Ansicht und lokaler Diagnose.
+* **Acht neue Studio-Szenen**: Veranstaltung erstellen, Teilnehmerverwaltung, Konvoi-Designer, Routenplanung mit Prüfstatus, Einsatzplanung, Postenkoordination, Leitstellenansichten, Deutschlandweite Struktur. Jede Szene stellt ihren Startzustand her; nicht idempotente Schritte sind abgesichert (z. B. wird die Beispielfahrt genau einmal veröffentlicht).
+
+### Überarbeitet
+* **Teilnehmerverwaltung**: Detailbereich neben der Liste (Desktop) bzw. unter der gewählten Zeile (mobil), Schnellaktionen Zulassen, Warteliste, Anwesend melden, Pass öffnen. Anwesenheit je Gruppe. Sammelaktionen und Gruppenwechsel verlangen eine Bestätigung.
+* **Tourenplanung**: Werkzeugleiste mit Status, Strecke und Aktionen, Kartenfläche mit Seiteneditor (Wegpunktliste und ausgewählter Punkt) statt langer Kartenliste. Jeder Abschnitt ist als Straße, Luftlinie oder Import gekennzeichnet. Luftlinien und Importe erscheinen auf der Karte gestrichelt und gelten als ungeprüft. Versionsverlauf mit Punktzahl, Länge und Prüfstatus.
+* **Startseite mobil**: kompakter Hero; Suche und ein Hinweis auf die nächste Fahrt mit Countdown liegen im ersten Bildschirm.
+* **Postenansicht**: Der nächste vorgesehene Status ist hervorgehoben.
+* Fußzeile nennt Version und aktuelle Demo-Zeit.
+
+### Architektur und Leistung
+* Veranstalter-Unterseiten, Teilnehmer und Konvoi, Assistent, Schichtplan, Leitstelle, Administration, Studio und QR-Code werden erst bei Bedarf geladen. Einstiegsbundle 463 KB / 148,4 KB gzip (0.4.0) → 427 KB / 138,3 KB gzip (gzip -9), trotz neuer Funktionen.
+* Fachlogik ohne UI in `src/ops.ts`, `src/drafts.ts`, `src/clock.ts`, `src/tours.ts`; `main.tsx` gibt Leitstelle und Administration ab.
+* Neue Komponenten verwenden ausschließlich die Tokens aus `signature.css` und liegen gesammelt in `src/ops.css`.
+* Datenmigration: `clock`, `drafts` und `groupGap` werden für vorhandene v3-Daten ergänzt.
+
+### Behoben
+* Leaflet-Neuzeichnen nach dem Abbau der Karte konnte einen Fehler auslösen; Ebenen und Renderer werden jetzt geordnet entfernt.
+* ARIA: Fortschrittsbalken der Live-Fahrt als `progressbar`, Deutschlandkarte als Gruppe statt Bild mit verschachtelten Schaltflächen.
+
+### Tests
+* `npm run e2e:workflows` (`tests/workflows.js`): 22 Arbeitsabläufe, kein Überlauf bei 320/375/390 px auf acht Arbeitsseiten, axe-core (WCAG 2.1 A/AA) auf elf Ansichten ohne schwere Befunde.
+* `tests/ops.test.ts`: Demo-Zeit, Handlungsbedarf, Schichtprüfung, Konvoilänge, Pflichtfelder.
+* `tests/organization.js` läuft über alle 17 Szenen.
+
 ## 0.4.0 · Signature Edition · 14.12.2026
 
 ### Neu
