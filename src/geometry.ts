@@ -149,3 +149,16 @@ export function importedPoints(coords: number[][]): Point[] {
   }
   return points
 }
+/** Abschnitte mit Herkunft: straßengenau (lokaler OSRM-Verlauf) oder Luftlinie/Import (ungeprüft). */
+export function sections(route: Point[]) {
+  return route.slice(1).map((b, i) => {
+    const a = route[i]
+    const matched = legs.has(key(a, b)) || (!!b.via && b.from === key(a, b))
+    return {
+      from: i,
+      to: i + 1,
+      path: segment(a, b),
+      kind: matched ? 'Straße' : b.imported || a.imported ? 'Import' : 'Luftlinie',
+    } as const
+  })
+}

@@ -692,3 +692,159 @@ p.need {
     padding: var(--s4);
   }
 }
+
+/* ---------- Tourenplanung ---------- */
+.route-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s3);
+  align-items: center;
+  padding: var(--s3);
+  margin: var(--s3) 0 var(--s4);
+  border-radius: var(--r-md);
+  background: var(--mg-deep);
+  border: 1px solid var(--mg-line-strong);
+  position: sticky;
+  top: 72px;
+  z-index: 5;
+}
+.route-state {
+  padding: 4px 10px;
+  border-radius: 99px;
+  font-size: var(--t-xs);
+  font-weight: 700;
+  color: var(--lv);
+  border: 1px solid color-mix(in srgb, var(--lv) 50%, transparent);
+}
+.route-sum {
+  color: var(--mg-silver);
+  font-size: var(--t-sm);
+  font-variant-numeric: tabular-nums;
+}
+.route-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin-left: auto;
+}
+.route-tools button {
+  min-height: 40px;
+}
+.route-studio {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: var(--s5);
+  align-items: start;
+  margin-top: var(--s4);
+}
+.route-hint {
+  color: var(--mg-silver);
+  font-size: var(--t-sm);
+}
+.route-side {
+  display: grid;
+  gap: var(--s4);
+  position: sticky;
+  top: 150px;
+}
+.route-points {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  max-height: 46vh;
+  overflow: auto;
+  border-radius: var(--r-md);
+  background: var(--mg-deep);
+  border: 1px solid var(--mg-line);
+}
+.route-points li {
+  display: grid;
+}
+.route-points button {
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  gap: var(--s3);
+  align-items: center;
+  text-align: left;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  padding: 10px var(--s3);
+}
+.route-points button[aria-current] {
+  background: var(--mg-elevated);
+  box-shadow: inset 3px 0 0 var(--mg-gold);
+}
+.route-points .n {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--mg-black);
+  color: var(--mg-champagne);
+  font-weight: 700;
+  font-size: var(--t-xs);
+}
+.route-points small {
+  display: block;
+  color: var(--mg-silver);
+  font-size: var(--t-xs);
+}
+.route-points .leg {
+  margin: 0 0 0 26px;
+  padding: 2px 0 2px 16px;
+  border-left: 2px solid;
+  font-size: 11px;
+}
+.leg-Straße {
+  border-color: var(--mg-gold);
+  color: var(--mg-champagne);
+}
+.leg-Luftlinie {
+  border-color: var(--mg-silver);
+  border-left-style: dashed;
+  color: var(--mg-silver);
+}
+.leg-Import {
+  border-color: var(--info);
+  border-left-style: dashed;
+  color: var(--info);
+}
+.point-editor {
+  display: grid;
+  gap: var(--s3);
+  padding: var(--s4);
+  border-radius: var(--r-md);
+  background: var(--mg-surface);
+  border: 1px solid var(--mg-gold-line);
+}
+.point-editor h3 {
+  margin: 0;
+}
+.point-editor label {
+  display: grid;
+  gap: 4px;
+}
+.point-editor small {
+  color: var(--mg-silver);
+}
+.routes .line small {
+  display: block;
+  color: var(--mg-silver);
+}
+@media (max-width: 1100px) {
+  .route-studio {
+    grid-template-columns: 1fr;
+  }
+  .route-side {
+    position: static;
+  }
+  .route-toolbar {
+    position: static;
+  }
+  .route-tools {
+    margin-left: 0;
+  }
+}

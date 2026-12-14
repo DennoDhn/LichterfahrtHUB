@@ -74,6 +74,7 @@ import {
   position,
   distance,
   tick,
+  sections,
   type Ride,
   type Issue,
 } from './model'
@@ -1504,143 +1505,178 @@ function App() {
     }
     save(activate(e, e.draft, 'Arbeitsroute'))
   }
+  const sel = focus >= 0 && focus < draft.length ? focus : 0
+  const pt = draft[sel],
+    ptRaw = e.draft[sel]
+  const legs = sections(e.draft)
   const editor = p === 'editor' && (
     <>
       <h2>
         <Route /> Tourenplanung
       </h2>
+      <div className="route-toolbar" role="toolbar" aria-label="Routenwerkzeuge">
+        <span className={'route-state ' + (mode(draft) === 'Straßenverlauf' ? 'lv-ok' : 'lv-warn')}>
+          {mode(draft)}
+        </span>
+        <span className="route-sum">
+          {draft.at(-1)!.km.toFixed(2)} km · {Math.ceil(draft.at(-1)!.min)} min · {draft.length} Punkte ·{' '}
+          {e.draftSpeed} km/h
+        </span>
+        <span className="route-tools">
+          {button('Route veröffentlichen', publish, 'gold')}
+          {button('Entwurf zurücksetzen', () => {
+            if (confirm('Letzten veröffentlichten Stand laden?')) {
+              e.draftSpeed = e.pace
+              e.draft = structuredClone(e.route)
+              H(-1)
+              save('Entwurf zurückgesetzt')
+            }
+          })}
+          {button('Alternative speichern', () => {
+            e.alt = structuredClone(e.draft)
+            save('Alternative gesichert')
+          })}
+          {e.alt.length > 0 &&
+            button('Alternative tauschen', () => {
+              ;[e.alt, e.draft] = [e.draft, e.alt]
+              save()
+            })}
+          {button('GPX', () =>
+            download(
+              'route.gpx',
+              '<gpx version="1.1" creator="HUB" xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg>' +
+                pathOf(draft)
+                  .map((a) => '<trkpt lat="' + a.lat + '" lon="' + a.lng + '"/>')
+                  .join('') +
+                '</trkseg></trk></gpx>',
+            ),
+          )}
+          {button('GeoJSON', () =>
+            download(
+              'route.geojson',
+              JSON.stringify({
+                type: 'LineString',
+                coordinates: pathOf(draft).map((a) => [a.lng, a.lat]),
+              }),
+            ),
+          )}
+        </span>
+      </div>
       <Tours w={w} />
-      <p>
-        Karte antippen, um Punkte hinzuzufügen. Marker ziehen, um sie zu verschieben. {mode(draft)} ·{' '}
-        {e.draftSpeed}
-        km/h · Entwurf lokal gespeichert.
-      </p>
-      <div className="split">
-        <div>
+      <div className="route-studio">
+        <div className="route-map">
           <Atlas ride={e} staff edit change={() => save()} focus={focus} />
-          <h3>
-            {draft.at(-1)!.km.toFixed(2)} km · {Math.ceil(draft.at(-1)!.min)} min
-          </h3>
-          <div className="row">
-            {button('Route veröffentlichen', publish, 'gold')}
-            {button('Entwurf zurücksetzen', () => {
-              if (confirm('Letzten veröffentlichten Stand laden?')) {
-                e.draftSpeed = e.pace
-                e.draft = structuredClone(e.route)
-                H(-1)
-                save('Entwurf zurückgesetzt')
-              }
-            })}
-            {button('Alternative speichern', () => {
-              e.alt = structuredClone(e.draft)
-              save('Alternative gesichert')
-            })}
-            {e.alt.length > 0 &&
-              button('Alternative tauschen', () => {
-                ;[e.alt, e.draft] = [e.draft, e.alt]
-                save()
-              })}
-            {button('GPX', () =>
-              download(
-                'route.gpx',
-                '<gpx version="1.1" creator="HUB" xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg>' +
-                  pathOf(draft)
-                    .map((a) => '<trkpt lat="' + a.lat + '" lon="' + a.lng + '"/>')
-                    .join('') +
-                  '</trkseg></trk></gpx>',
-              ),
-            )}
-            {button('GeoJSON', () =>
-              download(
-                'route.geojson',
-                JSON.stringify({
-                  type: 'LineString',
-                  coordinates: pathOf(draft).map((a) => [a.lng, a.lat]),
-                }),
-              ),
-            )}
-          </div>
+          <p className="route-hint">
+            Karte antippen fügt vor dem Ziel einen Punkt hinzu, Marker ziehen verschiebt ihn.
+            Gestrichelte Abschnitte sind Luftlinien oder Importe: ungeprüft und keine tatsächliche
+            Straßenführung. Der Entwurf wird lokal gespeichert und ist erst nach „Route veröffentlichen“
+            aktiv.
+          </p>
         </div>
-        <div className="points">
-          {draft.map((a, i) => {
-            const b = e.draft[i]
-            return (
-              <div key={i} className="box">
-                <div className="between">
-                  {button('#' + (i + 1) + ' · ' + hm(a.min), () => {
-                    H(i)
-                    document.querySelector('.atlas')?.scrollIntoView({ block: 'center' })
-                  })}
-                  {button(
-                    '↑',
-                    () => {
-                      e.draft.splice(i - 1, 0, ...e.draft.splice(i, 1))
-                      save()
-                    },
-                    '',
-                    !i,
-                  )}
-                  {button(
-                    '↓',
-                    () => {
-                      e.draft.splice(i + 1, 0, ...e.draft.splice(i, 1))
-                      save()
-                    },
-                    '',
-                    i === draft.length - 1,
-                  )}
-                  {button(
-                    'Entfernen',
-                    () => {
-                      e.draft.splice(i, 1)
-                      save()
-                    },
-                    '',
-                    draft.length <= 2,
-                  )}
-                </div>
-                <small>
-                  Abschnitt {i + 1} · {a.km.toFixed(2)} km ab Start
-                </small>
-                <input
-                  placeholder="Fahrzeugbeschränkung"
-                  aria-label="Fahrzeugbeschränkung"
-                  value={a.restriction || ''}
-                  onChange={(x) => {
-                    b.restriction = x.target.value
-                    save()
-                  }}
-                />
+        <div className="route-side">
+          <ol className="route-points" aria-label="Wegpunkte">
+            {draft.map((a, i) => (
+              <li key={i}>
+                <button aria-current={i === sel ? 'true' : undefined} onClick={() => H(i)}>
+                  <span className="n">{i === 0 ? 'S' : i === draft.length - 1 ? 'Z' : i + 1}</span>
+                  <span>
+                    <b>{a.name || 'Ohne Namen'}</b>
+                    <small>
+                      {hm(a.min)} · {a.km.toFixed(2)} km · {a.kind}
+                      {a.stop ? ' · Halt ' + a.stop + ' min' : ''}
+                    </small>
+                  </span>
+                </button>
+                {i < legs.length && (
+                  <span className={'leg leg-' + legs[i].kind}>
+                    {legs[i].kind === 'Straße' ? 'Straße' : legs[i].kind + ' · ungeprüft'}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ol>
+          {pt && (
+            <div className="point-editor" role="group" aria-label={'Punkt ' + (sel + 1) + ' bearbeiten'}>
+              <h3>
+                Punkt {sel + 1} · {hm(pt.min)}
+              </h3>
+              <label>
+                Name
                 <input
                   aria-label="Punktname"
-                  value={a.name}
+                  value={pt.name}
                   onChange={(x) => {
-                    b.name = x.target.value
+                    ptRaw.name = x.target.value
                     save()
                   }}
                 />
-                <div className="row">
-                  {select('Punktart', a.kind, road, (v) => {
-                    b.kind = v
-                    save()
-                  })}
-                  <label>
-                    Halt (min)
-                    <input
-                      type="number"
-                      min="0"
-                      max="120"
-                      value={a.stop}
-                      onChange={(x) => {
-                        b.stop = Math.min(120, Math.max(0, +x.target.value))
-                        save()
-                      }}
-                    />
-                  </label>
-                </div>
+              </label>
+              <div className="row">
+                {select('Punktart', pt.kind, road, (v) => {
+                  ptRaw.kind = v
+                  save()
+                })}
+                <label>
+                  Halt (min)
+                  <input
+                    type="number"
+                    min="0"
+                    max="120"
+                    value={pt.stop}
+                    onChange={(x) => {
+                      ptRaw.stop = Math.min(120, Math.max(0, +x.target.value))
+                      save()
+                    }}
+                  />
+                </label>
               </div>
-            )
-          })}
+              <input
+                placeholder="Fahrzeugbeschränkung"
+                aria-label="Fahrzeugbeschränkung"
+                value={pt.restriction || ''}
+                onChange={(x) => {
+                  ptRaw.restriction = x.target.value
+                  save()
+                }}
+              />
+              <small>
+                {pt.lat.toFixed(5)}, {pt.lng.toFixed(5)} · Koordinaten aus dem Entwurf
+              </small>
+              <div className="row">
+                {button(
+                  'Nach vorn',
+                  () => {
+                    e.draft.splice(sel - 1, 0, ...e.draft.splice(sel, 1))
+                    H(sel - 1)
+                    save()
+                  },
+                  '',
+                  !sel,
+                )}
+                {button(
+                  'Nach hinten',
+                  () => {
+                    e.draft.splice(sel + 1, 0, ...e.draft.splice(sel, 1))
+                    H(sel + 1)
+                    save()
+                  },
+                  '',
+                  sel === draft.length - 1,
+                )}
+                {button(
+                  'Entfernen',
+                  () => {
+                    if (!confirm('Punkt „' + pt.name + '“ aus dem Entwurf entfernen?')) return
+                    e.draft.splice(sel, 1)
+                    H(-1)
+                    save()
+                  },
+                  '',
+                  draft.length <= 2,
+                )}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </>
@@ -2546,9 +2582,10 @@ function App() {
           </nav>
           <small className="foot-legal">
             Professional Operations Edition 0.5.0 · Demo-Zeit {clockStamp()}
-            {db.clock.mode === 'system' ? ' (Systemzeit)' : ' (simuliert)'} · Vorführanwendung mit fiktiven Daten und lokaler Simulation. Keine
-            Zahlungsabwicklung, keine behördlichen Genehmigungen, kein Ersatz für den Notruf. Karten ©
-            OpenStreetMap-Mitwirkende, Landesumriss Natural Earth.
+            {db.clock.mode === 'system' ? ' (Systemzeit)' : ' (simuliert)'} · Vorführanwendung mit
+            fiktiven Daten und lokaler Simulation. Keine Zahlungsabwicklung, keine behördlichen
+            Genehmigungen, kein Ersatz für den Notruf. Karten © OpenStreetMap-Mitwirkende, Landesumriss
+            Natural Earth.
           </small>
         </div>
       </footer>

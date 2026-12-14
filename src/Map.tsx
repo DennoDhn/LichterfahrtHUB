@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { fleet } from './convoy'
-import { pathOf, mode, type Ride, type Point } from './model'
+import { pathOf, mode, sections, type Ride, type Point } from './model'
 import { Maximize, Minimize, Layers, LocateFixed } from 'lucide-react'
 const icon = (html: string, cls = '') => L.divIcon({ className: 'pin ' + cls, html, iconSize: [28, 28] })
 
@@ -104,9 +104,20 @@ export default function Atlas({
         { color: '#6387aa', weight: 2 },
       ).addTo(m)
     if (route && ride) {
-      const path = pathOf(route)
-      L.polyline(path, { color: '#030812', opacity: 0.87, weight: 8, interactive: false }).addTo(m)
-      L.polyline(path, { color: '#ffd276', weight: 4, interactive: false }).addTo(m)
+      // Straßengenaue Abschnitte durchgezogen, Luftlinien und Importe gestrichelt (ungeprüft).
+      sections(route).forEach(({ path, kind }) => {
+        L.polyline(path, { color: '#030812', opacity: 0.87, weight: 8, interactive: false }).addTo(m)
+        L.polyline(path, {
+          color: kind === 'Straße' ? '#ffd276' : kind === 'Import' ? '#60a5fa' : '#cbd5e1',
+          weight: kind === 'Straße' ? 4 : 3,
+          dashArray: kind === 'Straße' ? undefined : '6 8',
+          interactive: false,
+        })
+          .bindTooltip(
+            kind === 'Straße' ? 'Straßenverlauf (lokal)' : kind + ' · ungeprüft, keine Straßenführung',
+          )
+          .addTo(m)
+      })
       if (edit)
         m.on('click', (ev) => {
           route.splice(route.length - 1, 0, {
@@ -249,7 +260,10 @@ export default function Atlas({
       <div className="legend">
         {!tiles && 'Lokal · '}
         {route
-          ? 'Demo · ' + mode(route) + (tracking ? ' · ▲ Spitze / ● Schluss' : '')
+          ? 'Demo · ' +
+            mode(route) +
+            (mode(route) !== 'Straßenverlauf' ? ' · gestrichelt = ungeprüft' : '') +
+            (tracking ? ' · ▲ Spitze / ● Schluss' : '')
           : 'Demo · Grün = Live'}
         <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
           © OpenStreetMap-Mitwirkende

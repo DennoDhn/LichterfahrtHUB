@@ -2,7 +2,7 @@ import { clockStamp } from './clock'
 import { useState } from 'react'
 import { History, Upload, Route, Milestone } from 'lucide-react'
 import { type Work, data } from './work'
-import { matchRoad, importedPoints, timeline, distance, type Point } from './geometry'
+import { matchRoad, importedPoints, timeline, distance, mode, type Point } from './geometry'
 import type { Ride } from './model'
 export function activate(e: Ride, points: Point[], title: string, speed = e.draftSpeed) {
   if (
@@ -184,7 +184,8 @@ export function Tours({ w }: { w: Work }) {
               </div>
             </div>
           ))}
-          <h3>Frühere Freigaben</h3>
+          <h3>Versionsverlauf</h3>
+          <small>Bis zu acht frühere Freigaben bleiben erhalten.</small>
           {!e.versions.length && <small>Keine früheren Freigaben</small>}
           {e.versions.map((v, i) => (
             <button
@@ -196,7 +197,17 @@ export function Tours({ w }: { w: Work }) {
                 save('Als Entwurf wiederhergestellt')
               }}
             >
-              {v.name} · {v.at} <History />
+              <span>
+                {v.name} · {v.at}
+                <small>
+                  {v.points.length} Punkte ·{' '}
+                  {timeline(v.points, +v.kind || 12)
+                    .at(-1)!
+                    .km.toFixed(2)}{' '}
+                  km · {mode(v.points)} · als Entwurf laden
+                </small>
+              </span>
+              <History />
             </button>
           ))}
         </>
