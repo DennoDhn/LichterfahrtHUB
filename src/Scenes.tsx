@@ -13,6 +13,14 @@ import {
   Globe,
   QrCode,
   Clock3,
+  FilePlus2,
+  UsersRound,
+  Truck,
+  Waypoints,
+  CalendarClock,
+  RadioTower,
+  LayoutGrid,
+  Map as MapGlyph,
 } from 'lucide-react'
 export const scenes = [
   {
@@ -121,6 +129,96 @@ export const scenes = [
       'Eine Familie wählt ihren Streckenpunkt und sieht die erwartete Ankunft der Spitze.',
       'Die Leitstelle meldet einen Halt von zehn Minuten und informiert die Öffentlichkeit.',
       'Die Prognose am gewählten Punkt verschiebt sich, der Hinweis erscheint im Ticker.',
+    ],
+  },
+  {
+    title: 'Veranstaltung erstellen',
+    icon: FilePlus2,
+    id: 0,
+    pages: ['create', 'create', 'events'],
+    role: 2,
+    help: [
+      'Der Assistent führt in 15 Schritten durch die Planung. Jeder Schritt wird als Entwurf gesichert.',
+      'Die Prüfung zeigt Vorschau und fehlende Pflichtangaben. Weiter veröffentlicht die Fahrt lokal.',
+      'Die neue Fahrt erscheint in der öffentlichen Liste.',
+    ],
+  },
+  {
+    title: 'Teilnehmerverwaltung',
+    icon: UsersRound,
+    id: 0,
+    pages: ['registry', 'registry'],
+    role: 2,
+    help: [
+      'Tabelle, Detailbereich und Anwesenheit je Gruppe auf einen Blick.',
+      'Alle eingereichten Anmeldungen wurden geprüft und zugelassen.',
+    ],
+  },
+  {
+    title: 'Konvoi-Designer',
+    icon: Truck,
+    id: 0,
+    pages: ['convoy', 'convoy'],
+    role: 2,
+    help: [
+      'Die Kette zeigt jedes Fahrzeug maßstäblich nach Länge, mit Gruppen und Abständen.',
+      'Größere Abstände verlängern den Konvoi und die Durchfahrtszeit an jedem Punkt.',
+    ],
+  },
+  {
+    title: 'Routenplanung mit Prüfstatus',
+    icon: Waypoints,
+    id: 0,
+    pages: ['editor', 'editor'],
+    role: 2,
+    help: [
+      'Straßengenaue Abschnitte stammen aus lokal gespeicherten OSRM-Verläufen.',
+      'Ein neuer Punkt ohne Straßenabgleich wird gestrichelt als ungeprüfte Luftlinie gezeigt.',
+    ],
+  },
+  {
+    title: 'Einsatzplanung',
+    icon: CalendarClock,
+    id: 0,
+    pages: ['crew', 'crew', 'portal'],
+    role: 2,
+    help: [
+      'Der Schichtplan zeigt Meldezeiten, Schichten und Besetzung aller Posten.',
+      'Eine Doppelbelegung und ein unbesetzter Posten werden sofort markiert.',
+      'Die Übersicht führt beides als Handlungsbedarf.',
+    ],
+  },
+  {
+    title: 'Postenkoordination',
+    icon: RadioTower,
+    id: 1,
+    pages: ['post', 'control'],
+    role: 4,
+    help: [
+      'Der Posten meldet seinen Status mit großen Tasten, auch mit Handschuhen.',
+      'Die Leitstelle sieht die Rückmeldung „Konvoi passiert“ im Postenbereich.',
+    ],
+  },
+  {
+    title: 'Leitstellenansichten',
+    icon: LayoutGrid,
+    id: 1,
+    pages: ['control', 'control'],
+    role: 3,
+    help: [
+      'Die Kartenansicht gibt der Lage den ganzen Bildschirm.',
+      'Die Vorfallansicht stellt Chronik, Fahrzeug und Gruppe in den Mittelpunkt.',
+    ],
+  },
+  {
+    title: 'Deutschlandweite Struktur',
+    icon: MapGlyph,
+    id: 0,
+    pages: ['map', 'admin'],
+    role: 5,
+    help: [
+      'Unabhängige Veranstalter in allen Bundesländern nutzen dieselbe Plattform.',
+      'Die Administration zeigt Anmeldungen je Bundesland und den Status aller Fahrten.',
     ],
   },
 ]

@@ -58,7 +58,7 @@ import './edition.css'
 import './signature.css'
 import './ops.css'
 import { TimeControl } from './TimeControl'
-import { Wizard } from './Wizard'
+import { Wizard, publishDraft } from './Wizard'
 import { ShiftPlan } from './Crew'
 import { fleet } from './convoy'
 import { bindClock, advance as advanceClock, clockTime, clockStamp, nowMs } from './clock'
@@ -2188,6 +2188,73 @@ function App() {
         })
       }
     }
+    if (id === 9) {
+      if (!db.drafts.length)
+        db.drafts.push({
+          id: 'E-Demo',
+          step: 3,
+          updated: nowMs(),
+          values: {
+            name: 'Lichterfahrt am Deich',
+            teaser: 'Beispielveranstaltung aus der Vorführung',
+            org: '0',
+            region: 'Schwanewede',
+            meeting: 'Festplatz',
+            date: '2026-12-19',
+            start: '17:30',
+            lineup: '16:30',
+            deadline: '2026-12-17',
+            capacity: '30',
+            types: 'Traktor|Lkw|Oldtimer',
+            gap: '8',
+            pace: '12',
+            route: 'Beispielroute der Region',
+            posts: '3',
+            terms: 'Beleuchtung sichern und Rettungswege freihalten.',
+            modules: modules.filter((m) => m !== 'Spenden').join('|'),
+          },
+        })
+      const d = db.drafts[0]
+      if (slide === 1) d.step = 14
+      if (slide === 2 && d.published === undefined) publishDraft(w, d)
+    }
+    if (id === 10 && slide === 1)
+      r.entries.forEach((a) => {
+        if (['Eingereicht', 'In Prüfung'].includes(a.state)) a.state = 'Bestätigt'
+      })
+    if (id === 11 && slide === 1) {
+      r.gap = 12
+      r.groupGap = 40
+    }
+    if (id === 12 && slide === 1 && r.draft.length === r.route.length)
+      r.draft.splice(r.draft.length - 1, 0, {
+        lat: (r.draft.at(-2)!.lat + r.draft.at(-1)!.lat) / 2 + 0.004,
+        lng: (r.draft.at(-2)!.lng + r.draft.at(-1)!.lng) / 2 + 0.004,
+        name: 'Neuer Punkt (ungeprüft)',
+        kind: 'Durchfahrt',
+        stop: 0,
+      })
+    if (id === 13 && slide >= 1) {
+      r.posts[2].user = r.posts[0].user
+      r.posts[3].available = false
+    }
+    if (id === 14 && slide === 1) {
+      r.posts[0].state = 'Konvoi passiert'
+      r.post = r.posts[0].state
+    }
+    if (id === 15 && slide === 1 && !r.issues.length)
+      r.issues.unshift({
+        id: 1,
+        category: 'Fahrzeugpanne',
+        note: 'Beleuchtung ausgefallen, Fahrzeug fährt am Ende der Gruppe weiter',
+        priority: 'Normal',
+        owner: 'Einsatzleitung',
+        place: position(r.route, r.elapsed, r.pace).name,
+        vehicle: placed(r).find((x) => x.group === 'A')?.id,
+        status: 'In Bearbeitung',
+        opened: nowMs(),
+        history: [now() + ' · Teilnehmer', now() + ' · Einsatzleitung · In Bearbeitung'],
+      })
     go(s.pages[slide], r)
   }
   const pause = () => {

@@ -531,7 +531,8 @@ export function Dispatch({
   const checked = placed(e).filter((a) => a.state === 'Eingecheckt')
   const tabs = ['Vorfälle', 'Funk & Ticker', 'Posten', 'Fahrzeuge']
   useEffect(() => {
-    show(db.scenario === 4 ? 2 : db.step === 15 ? 1 : 0)
+    show(db.scenario === 4 || db.scenario === 14 ? 2 : db.step === 15 ? 1 : 0)
+    if (db.scenario === 15) setView(db.slide ? 'Vorfall' : 'Karte')
   }, [db.step, db.scenario, db.slide])
   useEffect(() => {
     const exit = () => {
