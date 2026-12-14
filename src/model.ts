@@ -170,6 +170,7 @@ export function create(i: number, id = i) {
     watch: 3,
     alarm: false,
     chain: -1,
+    groupGap: 25,
   }
 }
 export type Ride = ReturnType<typeof create>
@@ -259,6 +260,7 @@ export function restore() {
         d.events.forEach((r) => {
           r.hidden ??= false
           r.chain ??= -1
+          r.groupGap ??= 25
         })
         return d
       }

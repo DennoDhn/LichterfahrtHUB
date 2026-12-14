@@ -1,12 +1,9 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, type KeyboardEvent } from 'react'
 import { VehicleIcon } from './Brand'
 import {
   ArrowDown,
   ArrowUp,
   GripVertical,
-  Car,
-  Tractor,
-  Truck,
   UsersRound,
   Printer,
   Download,
@@ -18,7 +15,8 @@ import {
 } from 'lucide-react'
 import { type Entry, types } from './model'
 import { available, checkIn } from './participation'
-import { driver, numberOf, placed, reorder, avatar, vehicleLength, planLength } from './organization'
+import { driver, numberOf, placed, reorder, avatar, vehicleLength } from './organization'
+import { convoyLength } from './ops'
 import { CheckIn } from './CheckIn'
 import { type Work, carName, csv, data, switchPerson } from './work'
 import { Metrics } from './Office'
@@ -527,60 +525,7 @@ export function Lineup({ w }: { w: Work }) {
         <h2>Fahrzeugaufstellung</h2>
         <button onClick={() => w.go('registry')}>Teilnehmerliste</button>
       </div>
-      <div className="instrument">
-        <span>
-          <Truck />
-          {rows.length} Fahrzeuge
-        </span>
-        <span>{e.groups.length} Gruppen</span>
-        <span>Planlänge {planLength(e).toFixed(1)} m</span>
-        <label>
-          Abstand in m{' '}
-          <input
-            type="number"
-            disabled={locked}
-            value={e.gap}
-            min="0"
-            max="100"
-            onChange={(x) => {
-              e.gap = Math.min(100, Math.max(0, +x.target.value))
-              save()
-            }}
-          />
-        </label>
-      </div>
-      <div className="formation">
-        <div className="between">
-          <small>Führung</small>
-          <small>Schluss</small>
-        </div>
-        <div>
-          {e.groups.map((g, i) => {
-            const team = ordered.filter((a) => a.group === g.name)
-            return team.length ? (
-              <button
-                key={g.name}
-                style={{ flexGrow: team.reduce((v, a) => v + vehicleLength(a) + e.gap, 0) }}
-                onClick={() => document.getElementById('lane' + i)?.scrollIntoView({ block: 'start' })}
-              >
-                <span>
-                  {g.name} · {team.length}
-                </span>
-                <div>
-                  {team.map((a) => (
-                    <i
-                      style={{ flexGrow: vehicleLength(a) }}
-                      key={a.id}
-                      title={driver(a) + ' · ' + vehicleLength(a) + ' m'}
-                    />
-                  ))}
-                </div>
-              </button>
-            ) : null
-          })}
-        </div>
-        {!ordered.length && <p>Freigegebene Fahrzeuge erscheinen hier.</p>}
-      </div>
+      <ConvoyStrip w={w} ordered={ordered} locked={locked} move={move} />
       <p>
         {locked
           ? 'Die Aufstellung bleibt nach dem Start für die laufende Fahrt gesperrt.'
@@ -668,8 +613,7 @@ export function Lineup({ w }: { w: Work }) {
               </label>
             </div>
             {team.map((a) => {
-              const j = ordered.indexOf(a),
-                Icon = a.type === 'Traktor' ? Tractor : a.type === 'Lkw' ? Truck : Car
+              const j = ordered.indexOf(a)
               return (
                 <div
                   key={a.id}
@@ -689,7 +633,7 @@ export function Lineup({ w }: { w: Work }) {
                 >
                   <GripVertical />
                   <b>#{numberOf(a)}</b>
-                  <Icon />
+                  <VehicleIcon type={a.type} />
                   <div>
                     <strong>{carName(w.db, a)}</strong>
                     <small>
@@ -723,5 +667,199 @@ export function Lineup({ w }: { w: Work }) {
         )
       })}
     </>
+  )
+}
+
+/** Visuelle Konvoikette: maßstäblich nach Länge, mit Abständen, Gruppen und Tastatursteuerung. */
+function ConvoyStrip({
+  w,
+  ordered,
+  locked,
+  move,
+}: {
+  w: Work
+  ordered: Entry[]
+  locked: boolean
+  move: (a: Entry, b: Entry) => void
+}) {
+  const { e, save } = w
+  const [sel, setSel] = useState('')
+  const [drag, setDrag] = useState('')
+  const [said, say] = useState('')
+  const c = convoyLength(e)
+  const scale = 7 // Pixel je Meter
+  const key = (a: Entry, x: KeyboardEvent) => {
+    const j = ordered.indexOf(a)
+    const n = x.key === 'ArrowLeft' ? -1 : x.key === 'ArrowRight' ? 1 : 0
+    if (!n) return
+    x.preventDefault()
+    if (x.shiftKey && !locked && ordered[j + n]) {
+      move(a, ordered[j + n])
+      say('Fahrzeug ' + numberOf(a) + ' jetzt an Position ' + (j + n + 1) + ' von ' + ordered.length)
+      requestAnimationFrame(() => document.getElementById('car-' + a.id)?.focus())
+    } else document.getElementById('car-' + ordered[j + n]?.id)?.focus()
+  }
+  const picked = ordered.find((a) => a.id === sel)
+  return (
+    <section className="convoy-studio" aria-labelledby="convoy-title">
+      <div className="convoy-stats">
+        <h3 id="convoy-title">Konvoi-Designer</h3>
+        <dl>
+          <div>
+            <dt>Fahrzeuge</dt>
+            <dd>{c.vehicles}</dd>
+          </div>
+          <div>
+            <dt>Gesamtlänge</dt>
+            <dd>{Math.round(c.meters)} m</dd>
+          </div>
+          <div>
+            <dt>Davon Abstände</dt>
+            <dd>{Math.round(c.gaps)} m</dd>
+          </div>
+          <div>
+            <dt>Längenangaben</dt>
+            <dd>
+              {c.known} angegeben · {c.estimated} geschätzt
+            </dd>
+          </div>
+          <div>
+            <dt>Durchfahrt eines Punktes</dt>
+            <dd>≈ {c.passing.toFixed(1)} Min.</dd>
+          </div>
+        </dl>
+        <div className="convoy-gaps">
+          <label>
+            Abstand Fahrzeuge (m)
+            <input
+              type="number"
+              disabled={locked}
+              value={e.gap}
+              min="0"
+              max="100"
+              onChange={(x) => {
+                e.gap = Math.min(100, Math.max(0, +x.target.value))
+                save()
+              }}
+            />
+          </label>
+          <label>
+            Abstand Gruppen (m)
+            <input
+              type="number"
+              disabled={locked}
+              value={e.groupGap}
+              min="0"
+              max="300"
+              onChange={(x) => {
+                e.groupGap = Math.min(300, Math.max(0, +x.target.value))
+                save()
+              }}
+            />
+          </label>
+        </div>
+      </div>
+      <p className="convoy-help" id="convoy-help">
+        Fahrtrichtung nach links. Fahrzeuge ziehen oder auswählen und mit Umschalt + Pfeiltaste
+        verschieben. Breite entspricht der Länge (Anhänger + 5 m, fehlende Angaben 5 m geschätzt). Werte
+        sind Planwerte, keine Messung.
+      </p>
+      <div className="convoy-track" role="list" aria-describedby="convoy-help">
+        <span className="dir" aria-hidden="true">
+          Führung ←
+        </span>
+        {ordered.map((a, j) => {
+          const g = e.groups.find((x) => x.name === a.group)
+          const first = j === 0 || ordered[j - 1].group !== a.group
+          return (
+            <div
+              key={a.id}
+              role="listitem"
+              className="slot"
+              style={{
+                marginLeft: j ? (first ? e.groupGap : e.gap) * scale * 0.25 : 0,
+              }}
+            >
+              {first && <span className="group-tag">Gruppe {a.group}</span>}
+              <button
+                id={'car-' + a.id}
+                className={
+                  'car' +
+                  (sel === a.id ? ' on' : '') +
+                  (a.length == null ? ' est' : '') +
+                  (g?.leader === a.id ? ' lead' : '')
+                }
+                style={{ width: Math.max(44, vehicleLength(a) * scale) }}
+                draggable={!locked}
+                aria-pressed={sel === a.id}
+                aria-label={
+                  'Position ' +
+                  (j + 1) +
+                  ', Nummer ' +
+                  numberOf(a) +
+                  ', ' +
+                  (a.type || 'Fahrzeug') +
+                  ', ' +
+                  vehicleLength(a) +
+                  ' Meter' +
+                  (a.length == null ? ' geschätzt' : '') +
+                  ', Gruppe ' +
+                  a.group +
+                  (g?.leader === a.id ? ', Gruppenleitung' : '')
+                }
+                onClick={() => setSel(sel === a.id ? '' : a.id)}
+                onKeyDown={(x) => key(a, x)}
+                onDragStart={(x) => {
+                  setDrag(a.id)
+                  x.dataTransfer.setData('text/plain', a.id)
+                }}
+                onDragOver={(x) => x.preventDefault()}
+                onDrop={(x) => {
+                  x.preventDefault()
+                  const from = ordered.find((b) => b.id === drag)
+                  if (from) move(from, a)
+                  setDrag('')
+                }}
+              >
+                <VehicleIcon type={a.type} />
+                <b>{numberOf(a)}</b>
+              </button>
+            </div>
+          )
+        })}
+        <span className="dir" aria-hidden="true">
+          ← Schluss
+        </span>
+        {!ordered.length && <p>Bestätigte Fahrzeuge erscheinen hier.</p>}
+      </div>
+      <p className="sr-only" aria-live="polite">
+        {said}
+      </p>
+      {picked && (
+        <div className="convoy-pick">
+          <b>
+            #{numberOf(picked)} · {carName(w.db, picked)}
+          </b>
+          <span>
+            {driver(picked)} · Gruppe {picked.group} · {vehicleLength(picked)} m
+            {picked.length == null ? ' (geschätzt)' : ''}
+          </span>
+          <div className="row">
+            {[-1, 1].map((n) => {
+              const j = ordered.indexOf(picked)
+              return (
+                <button
+                  key={n}
+                  disabled={locked || !ordered[j + n]}
+                  onClick={() => move(picked, ordered[j + n])}
+                >
+                  {n < 0 ? 'Nach vorn' : 'Nach hinten'}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      )}
+    </section>
   )
 }

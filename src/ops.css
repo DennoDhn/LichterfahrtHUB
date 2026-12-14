@@ -552,3 +552,143 @@ p.need {
   flex: 1 1 140px;
   justify-content: center;
 }
+
+/* ---------- Konvoi-Designer ---------- */
+.convoy-studio {
+  margin: var(--s4) 0;
+  padding: var(--s5);
+  border-radius: var(--r-lg);
+  background: var(--mg-deep);
+  border: 1px solid var(--mg-gold-line);
+  display: grid;
+  gap: var(--s4);
+  min-width: 0;
+}
+.convoy-stats {
+  display: grid;
+  gap: var(--s3);
+}
+.convoy-stats h3 {
+  margin: 0;
+}
+.convoy-stats dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--s3);
+  margin: 0;
+}
+.convoy-stats dl div {
+  padding: var(--s3);
+  border-radius: var(--r-md);
+  background: var(--mg-surface);
+}
+.convoy-stats dt {
+  color: var(--mg-silver);
+  font-size: var(--t-xs);
+}
+.convoy-stats dd {
+  margin: 2px 0 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.convoy-gaps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s4);
+}
+.convoy-gaps label {
+  display: grid;
+  gap: 4px;
+  font-size: var(--t-sm);
+}
+.convoy-gaps input {
+  width: 120px;
+}
+.convoy-help {
+  color: var(--mg-silver);
+  font-size: var(--t-sm);
+  margin: 0;
+}
+.convoy-track {
+  display: flex;
+  align-items: flex-end;
+  overflow-x: auto;
+  padding: 28px var(--s3) var(--s4);
+  border-radius: var(--r-md);
+  background:
+    linear-gradient(180deg, transparent 62%, #ffffff10 62%, #ffffff10 64%, transparent 64%),
+    var(--mg-black);
+  min-height: 120px;
+  scrollbar-color: var(--mg-gold-dark) transparent;
+}
+.convoy-track .dir {
+  flex: none;
+  align-self: center;
+  color: var(--mg-silver);
+  font-size: var(--t-xs);
+  padding: 0 var(--s3);
+  white-space: nowrap;
+}
+.convoy-track .slot {
+  position: relative;
+  flex: none;
+}
+.group-tag {
+  position: absolute;
+  top: -22px;
+  left: 0;
+  white-space: nowrap;
+  color: var(--mg-champagne);
+  font-size: var(--t-xs);
+  border-left: 2px solid var(--mg-champagne);
+  padding-left: 6px;
+}
+.convoy-track .car {
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  height: 64px;
+  padding: 6px 4px;
+  border-radius: 10px;
+  border: 1px solid var(--mg-line-strong);
+  background: var(--mg-surface);
+  color: var(--mg-champagne);
+  cursor: grab;
+}
+.convoy-track .car svg {
+  width: 28px;
+  height: 28px;
+}
+.convoy-track .car b {
+  font-size: 11px;
+  color: var(--mg-white);
+}
+.convoy-track .car.est {
+  border-style: dashed;
+}
+.convoy-track .car.lead {
+  box-shadow: inset 0 3px 0 var(--mg-gold);
+}
+.convoy-track .car.on,
+.convoy-track .car:focus-visible {
+  outline: 2px solid var(--mg-gold);
+  outline-offset: 2px;
+  background: var(--mg-elevated);
+}
+.convoy-pick {
+  display: grid;
+  gap: 4px;
+  padding: var(--s3) var(--s4);
+  border-radius: var(--r-md);
+  background: var(--mg-surface);
+}
+.convoy-pick span {
+  color: var(--mg-silver);
+  font-size: var(--t-sm);
+}
+@media (max-width: 560px) {
+  .convoy-studio {
+    padding: var(--s4);
+  }
+}

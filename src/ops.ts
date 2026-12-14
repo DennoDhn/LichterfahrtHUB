@@ -162,15 +162,22 @@ export function attention(db: Store, e: Ride): Need[] {
   return list.sort((a, b) => order[a.level] - order[b.level])
 }
 
-/** Konvoilänge: reale Längenangaben vs. geschätzte (Standardwert je Fahrzeug). */
+/** Konvoilänge: angegebene vs. geschätzte Fahrzeuglängen, Abstände und Gruppenabstände. */
 export function convoyLength(e: Ride) {
   const rows = placed(e)
   const known = rows.filter((a) => a.length != null)
+  const used = e.groups.filter((g) => rows.some((a) => a.group === g.name)).length
+  const gaps = Math.max(0, rows.length - used) * e.gap + Math.max(0, used - 1) * e.groupGap
+  const vehicles = rows.reduce((v, a) => v + vehicleLength(a), 0)
+  const speed = Math.min(e.pace, ...e.groups.map((g) => g.speed))
   return {
     vehicles: rows.length,
     known: known.length,
     estimated: rows.length - known.length,
-    meters: rows.reduce((v, a) => v + vehicleLength(a), 0) + Math.max(0, rows.length - 1) * e.gap,
-    gaps: Math.max(0, rows.length - 1) * e.gap,
+    vehicleMeters: vehicles,
+    gaps,
+    meters: vehicles + gaps,
+    /** Zeit in Minuten, bis der gesamte Konvoi einen Punkt passiert hat. */
+    passing: (vehicles + gaps) / ((speed * 1000) / 60),
   }
 }
