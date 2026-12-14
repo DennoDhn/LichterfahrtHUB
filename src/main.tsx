@@ -1,7 +1,5 @@
-import { Office, officePages, Dashboard, Members, Schedule, PartnersPanel } from './Office'
-import { Admin } from './Platform'
-import { Lineup, Roster } from './Roster'
-import { Dispatch, Field, Messages, Posts, CaseExtras } from './Dispatch'
+import { Office, officePages } from './Office'
+import { Field, Messages, Posts, CaseExtras } from './Dispatch'
 import { scenes, SceneBar } from './Scenes'
 import { profiles, driver, numberOf, placed } from './organization'
 import { Tours, activate } from './Tours'
@@ -10,7 +8,7 @@ import { available, accepted, admit, checkIn } from './participation'
 import { Guide } from './Guide'
 import { Home, zones } from './Home'
 import { VehicleIcon } from './Brand'
-import { Studio, tours, type TourMode } from './Studio'
+import { tours, type TourMode } from './tours'
 import { mode, pathOf } from './geometry'
 import {
   UsersRound,
@@ -29,7 +27,6 @@ import { Report, Materials } from './Extras'
 import { CheckIn } from './CheckIn'
 import { lazy, Suspense, useReducer, useState, useEffect, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { QRCodeSVG } from 'qrcode.react'
 import {
   Tractor,
   Sparkles,
@@ -58,8 +55,7 @@ import './edition.css'
 import './signature.css'
 import './ops.css'
 import { TimeControl } from './TimeControl'
-import { Wizard, publishDraft } from './Wizard'
-import { ShiftPlan } from './Crew'
+import { publishDraft } from './drafts'
 import { fleet } from './convoy'
 import { bindClock, advance as advanceClock, clockTime, clockStamp, nowMs } from './clock'
 import {
@@ -82,6 +78,19 @@ import {
   type Issue,
 } from './model'
 const Atlas = lazy(() => import('./Map'))
+const QRCodeSVG = lazy(() => import('qrcode.react').then((m) => ({ default: m.QRCodeSVG })))
+const Dashboard = lazy(() => import('./OfficePages').then((m) => ({ default: m.Dashboard })))
+const Members = lazy(() => import('./OfficePages').then((m) => ({ default: m.Members })))
+const Schedule = lazy(() => import('./OfficePages').then((m) => ({ default: m.Schedule })))
+const PartnersPanel = lazy(() => import('./OfficePages').then((m) => ({ default: m.PartnersPanel })))
+const Studio = lazy(() => import('./Studio').then((m) => ({ default: m.Studio })))
+// Arbeitsbereiche für Veranstalter, Leitstelle und Administration werden erst bei Bedarf geladen.
+const Roster = lazy(() => import('./Roster').then((m) => ({ default: m.Roster })))
+const Lineup = lazy(() => import('./Roster').then((m) => ({ default: m.Lineup })))
+const Wizard = lazy(() => import('./Wizard').then((m) => ({ default: m.Wizard })))
+const ShiftPlan = lazy(() => import('./Crew').then((m) => ({ default: m.ShiftPlan })))
+const Admin = lazy(() => import('./Platform').then((m) => ({ default: m.Admin })))
+const Dispatch = lazy(() => import('./Control').then((m) => ({ default: m.Dispatch })))
 let db = restore()
 bindClock(() => db.clock)
 const pages = [
@@ -2631,10 +2640,12 @@ function App() {
                 : 'wrap block'
         }
       >
-        <Suspense fallback={<div className="box">Karte wird geladen …</div>}>
+        <Suspense fallback={<div className="box loading">Wird geladen …</div>}>
           {officePages.includes(p) ? (
             <Office w={w} page={p}>
-              {limited ? restriction : views[p]}
+              <Suspense fallback={<div className="box loading">Bereich wird geladen …</div>}>
+                {limited ? restriction : views[p]}
+              </Suspense>
             </Office>
           ) : limited ? (
             restriction

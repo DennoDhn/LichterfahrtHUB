@@ -2,7 +2,7 @@ import { test, expect } from 'vitest'
 import { seed } from '../src/model'
 import { ANCHOR, bindClock, nowMs, advance, countdownText, startOf, defaultClock } from '../src/clock'
 import { attention, overlaps, unstaffed, convoyLength } from '../src/ops'
-import { missing } from '../src/Wizard'
+import { missing } from '../src/drafts'
 
 test('Demo-Zeit ist reproduzierbar und unabhängig von der Systemzeit', () => {
   const db = seed()

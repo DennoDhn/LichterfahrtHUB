@@ -178,7 +178,9 @@ export function Home({
                   <small>Als Nächstes</small>
                   <b>{next.name}</b>
                 </span>
-                <em>{countdownText(startsAt(next)) ? 'in ' + countdownText(startsAt(next)) : 'heute'}</em>
+                <em>
+                  {countdownText(startsAt(next)) ? 'in ' + countdownText(startsAt(next)) : 'heute'}
+                </em>
               </button>
             )}
             <div className="chips" aria-label="Regionen">

@@ -79,7 +79,8 @@ export default function Atlas({
       layer.on('tileerror', () => {
         if (map.current === m) setTiles(false)
       })
-    } else drawBasemap(m)
+    }
+    const dropBasemap = tiles ? () => {} : drawBasemap(m)
     if (route && ride) {
       // Straßengenaue Abschnitte durchgezogen, Luftlinien und Importe gestrichelt (ungeprüft).
       sections(route).forEach(({ path, kind }) => {
@@ -179,6 +180,7 @@ export default function Atlas({
       lastView.current = { center: m.getCenter(), zoom: m.getZoom() }
       ro.disconnect()
       m.stop()
+      dropBasemap()
       m.remove()
       map.current = null
     }
@@ -270,11 +272,12 @@ type Basemap = {
  * Kartenkacheln verfügbar sind. Es werden keine Kacheln vorab geladen.
  */
 function drawBasemap(m: L.Map) {
-  const canvas = L.canvas({ padding: 0.2 })
+  const renderer = L.svg({ padding: 0.2 })
   const group = L.layerGroup().addTo(m)
+  let gone = false
   ;(outline as [number, number][][]).forEach((ring) =>
     L.polygon(ring, {
-      renderer: canvas,
+      renderer,
       color: '#6387aa',
       weight: 1.5,
       fillColor: '#0d1a2b',
@@ -283,13 +286,13 @@ function drawBasemap(m: L.Map) {
     }).addTo(group),
   )
   import('./basemap.json').then(({ default: raw }) => {
-    if (!m.getContainer().isConnected) return
+    if (gone) return
     const d = raw as unknown as Basemap
     const line = (p: [number, number][], color: string, weight: number, opacity = 1) =>
-      L.polyline(p, { renderer: canvas, color, weight, opacity, interactive: false }).addTo(group)
+      L.polyline(p, { renderer, color, weight, opacity, interactive: false }).addTo(group)
     d.urban.forEach((r) =>
       L.polygon(r, {
-        renderer: canvas,
+        renderer,
         stroke: false,
         fillColor: '#2a3a52',
         fillOpacity: 0.7,
@@ -298,7 +301,7 @@ function drawBasemap(m: L.Map) {
     )
     d.lakes.forEach((r) =>
       L.polygon(r, {
-        renderer: canvas,
+        renderer,
         color: '#2f5f8a',
         weight: 1,
         fillColor: '#1d3b5c',
@@ -310,7 +313,7 @@ function drawBasemap(m: L.Map) {
     d.roads.forEach(({ t, p }) => line(p, t === 1 ? '#7d8ca3' : '#55657d', t === 1 ? 1.6 : 1, 0.8))
     ;(outline as [number, number][][]).forEach((ring) =>
       L.polygon(ring, {
-        renderer: canvas,
+        renderer,
         color: '#8fb0d4',
         weight: 1.6,
         fill: false,
@@ -338,4 +341,12 @@ function drawBasemap(m: L.Map) {
     place()
     m.on('zoomend', place)
   })
+  // Ebenen und eigenen SVG-Renderer geordnet entfernen, bevor die Karte selbst abgebaut wird.
+  return () => {
+    gone = true
+    m.off('zoomend')
+    group.clearLayers()
+    group.remove()
+    renderer.remove()
+  }
 }
