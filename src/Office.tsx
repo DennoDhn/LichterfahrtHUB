@@ -24,14 +24,17 @@ import {
   CalendarClock,
   ListChecks,
   ShieldCheck,
+  FilePlus2,
 } from 'lucide-react'
 import { statuses, timeline } from './model'
 import { profiles, teamRoles, placed } from './organization'
 import { shortDate, data, type Work, memberPages } from './work'
 import Calendar from './Calendar'
+import { NeedsPanel } from './Command'
 import { countdownText, startOf } from './clock'
 const links = [
   ['portal', 'Übersicht', LayoutDashboard],
+  ['create', 'Erstellen', FilePlus2],
   ['registry', 'Teilnehmer', UsersRound],
   ['convoy', 'Aufstellung', Truck],
   ['editor', 'Tourenplanung', Route],
@@ -227,6 +230,7 @@ export function Dashboard({
         ]}
       />
       {actions}
+      <NeedsPanel w={w} />
       <div className="board">
         <div>
           {requests}

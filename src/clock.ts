@@ -27,11 +27,7 @@ export const clockShort = (ms = nowMs()) => berlin({ timeStyle: 'short' }).forma
 export const clockStamp = (ms = nowMs()) =>
   berlin({ dateStyle: 'medium', timeStyle: 'short' }).format(ms)
 export const clockDate = (ms = nowMs()) =>
-  berlin({ year: 'numeric', month: '2-digit', day: '2-digit' })
-    .format(ms)
-    .split('.')
-    .reverse()
-    .join('-')
+  berlin({ year: 'numeric', month: '2-digit', day: '2-digit' }).format(ms).split('.').reverse().join('-')
 /** Startzeitpunkt einer Veranstaltung (Winterzeit, MEZ). */
 export const startOf = (r: { date: string; start: string }) =>
   Date.parse(r.date + 'T' + r.start + ':00+01:00')

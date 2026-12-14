@@ -1,0 +1,431 @@
+/* ===================================================================
+   LichterfahrtHUB · Professional Operations Edition 0.5.0
+   Arbeitsbereiche: Handlungsbedarf, Assistent, Teilnehmer, Konvoi,
+   Route, Leitstellenmodi, Vorfälle, Crew, Administration.
+   Nutzt ausschließlich die Tokens aus signature.css.
+   =================================================================== */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.seg [aria-pressed='true'] {
+  background: var(--mg-elevated);
+  color: var(--mg-white);
+  box-shadow: 0 1px 0 #ffffff1a inset;
+}
+.lv-bad {
+  --lv: var(--bad);
+}
+.lv-warn {
+  --lv: var(--warn);
+}
+.lv-info {
+  --lv: var(--info);
+}
+.lv-ok {
+  --lv: var(--ok);
+}
+
+/* ---------- Handlungsbedarf ---------- */
+.needs {
+  margin: var(--s5) 0;
+  padding: var(--s5);
+  border: 1px solid var(--mg-gold-line);
+  border-radius: var(--r-lg);
+  background: linear-gradient(180deg, var(--mg-deep), var(--mg-navy));
+}
+.needs-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3);
+  justify-content: space-between;
+  align-items: center;
+}
+.needs-head h3 {
+  margin: 0;
+  font-size: var(--t-lg);
+}
+.needs-sum {
+  display: flex;
+  gap: var(--s2);
+  flex-wrap: wrap;
+}
+.needs-sum span {
+  padding: 4px 10px;
+  border-radius: 99px;
+  font-size: var(--t-xs);
+  color: var(--lv);
+  border: 1px solid color-mix(in srgb, var(--lv) 45%, transparent);
+  background: color-mix(in srgb, var(--lv) 10%, transparent);
+}
+.needs ul {
+  list-style: none;
+  margin: var(--s4) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s2);
+}
+.need {
+  display: grid;
+  grid-template-columns: 24px 1fr auto;
+  gap: var(--s3);
+  align-items: center;
+  padding: var(--s3) var(--s4);
+  border-radius: var(--r-md);
+  background: var(--mg-surface);
+  border-left: 3px solid var(--lv);
+}
+.need > svg {
+  color: var(--lv);
+  width: 22px;
+  height: 22px;
+}
+.need div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.need small {
+  color: var(--mg-silver);
+  font-size: var(--t-xs);
+  display: block;
+}
+.need b {
+  font-size: var(--t-md);
+}
+.need span {
+  color: var(--mg-silver);
+  font-size: var(--t-sm);
+  overflow-wrap: anywhere;
+}
+.need button {
+  white-space: nowrap;
+  min-height: 40px;
+}
+p.need {
+  grid-template-columns: 24px 1fr;
+}
+@media (max-width: 560px) {
+  .need {
+    grid-template-columns: 22px 1fr;
+  }
+  .need button {
+    grid-column: 1 / -1;
+    justify-content: center;
+  }
+}
+
+/* ---------- Demo-Zeit ---------- */
+.time-control {
+  display: grid;
+  gap: var(--s3);
+  padding: var(--s4);
+  border: 1px solid var(--mg-line-strong);
+  border-radius: var(--r-md);
+  background: var(--mg-deep);
+}
+.time-control h3 {
+  margin: 0;
+  display: flex;
+  gap: var(--s2);
+  align-items: center;
+  font-size: var(--t-md);
+}
+.time-now {
+  margin: 0;
+  display: grid;
+}
+.time-now b {
+  font-size: var(--t-lg);
+  color: var(--mg-champagne);
+  font-variant-numeric: tabular-nums;
+}
+.time-now small,
+.time-control > small {
+  color: var(--mg-silver);
+}
+.time-control .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+/* ---------- Assistent ---------- */
+.creator .lead {
+  color: var(--mg-silver);
+  max-width: 64ch;
+}
+.creator .saved {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--mg-silver);
+}
+.creator .saved svg {
+  width: 16px;
+  color: var(--ok);
+}
+.drafts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin: var(--s4) 0;
+  align-items: stretch;
+}
+.draft-chip {
+  display: flex;
+  border: 1px solid var(--mg-line-strong);
+  border-radius: var(--r-md);
+  background: var(--mg-surface);
+  overflow: hidden;
+}
+.draft-chip.on {
+  border-color: var(--mg-champagne);
+}
+.draft-chip > button:first-child {
+  display: grid;
+  text-align: left;
+  border: 0;
+  background: none;
+  gap: 2px;
+  padding: 8px 12px;
+}
+.draft-chip small {
+  color: var(--mg-silver);
+  font-size: var(--t-xs);
+}
+.draft-chip .icon {
+  border: 0;
+  border-left: 1px solid var(--mg-line);
+  background: none;
+  padding: 0 10px;
+}
+.creator-grid {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr) 240px;
+  gap: var(--s5);
+  align-items: start;
+}
+.creator-steps ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.creator-steps button {
+  width: 100%;
+  justify-content: flex-start;
+  border: 0;
+  background: none;
+  color: var(--mg-silver);
+  min-height: 38px;
+  padding: 4px 8px;
+  gap: 10px;
+  text-align: left;
+}
+.creator-steps [aria-current] {
+  background: var(--mg-elevated);
+  color: var(--mg-white);
+}
+.creator-steps .dot {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-size: var(--t-xs);
+  border: 1px solid var(--mg-line-strong);
+}
+.creator-steps .dot svg {
+  width: 14px;
+}
+.creator-steps .dot.done {
+  background: color-mix(in srgb, var(--ok) 20%, transparent);
+  color: var(--ok);
+}
+.creator-steps .dot.miss {
+  border-color: var(--warn);
+  color: var(--warn);
+}
+.creator-form,
+.creator-side {
+  padding: var(--s5);
+  border-radius: var(--r-lg);
+  background: var(--mg-deep);
+  border: 1px solid var(--mg-line);
+}
+.creator-form h3 {
+  margin: 4px 0;
+  font-size: var(--t-xl);
+}
+.creator-form > p {
+  color: var(--mg-silver);
+}
+.creator-form progress,
+.creator-side progress {
+  width: 100%;
+  accent-color: var(--mg-gold);
+}
+.creator .fields {
+  display: grid;
+  gap: var(--s4);
+  margin: var(--s5) 0;
+}
+.creator .fields label {
+  display: grid;
+  gap: 6px;
+}
+.creator .fields em {
+  color: var(--mg-champagne);
+  font-style: normal;
+  font-size: var(--t-xs);
+}
+.creator .fields textarea {
+  min-height: 96px;
+}
+.creator .fields .is-missing input,
+.creator .fields .is-missing select,
+.creator .fields .is-missing textarea {
+  border-color: color-mix(in srgb, var(--warn) 60%, transparent);
+}
+.creator .multi {
+  border: 1px solid var(--mg-line);
+  border-radius: var(--r-md);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s4);
+  padding: var(--s4);
+}
+.creator .multi label {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 36px;
+}
+.creator .note {
+  padding: var(--s3);
+  border-radius: var(--r-md);
+  background: var(--mg-surface);
+  border-left: 3px solid var(--info);
+  font-size: var(--t-sm);
+}
+.creator-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s3);
+}
+.creator-side {
+  display: grid;
+  gap: var(--s2);
+  position: sticky;
+  top: 90px;
+}
+.creator-side h4 {
+  margin: 0;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.creator-side .miss {
+  color: var(--warn);
+  text-align: left;
+  justify-content: flex-start;
+}
+.creator-review {
+  display: grid;
+  gap: var(--s4);
+  margin-bottom: var(--s5);
+}
+.preview-card {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: var(--s4);
+  padding: var(--s3);
+  border-radius: var(--r-md);
+  background: var(--mg-surface);
+}
+.preview-card img {
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+  border-radius: var(--r-sm);
+}
+.preview-card div {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+}
+.preview-card span,
+.preview-card small {
+  color: var(--mg-silver);
+  font-size: var(--t-sm);
+}
+.missing {
+  padding: var(--s4);
+  border-radius: var(--r-md);
+  border: 1px solid color-mix(in srgb, var(--warn) 50%, transparent);
+}
+.missing h4 {
+  margin: 0 0 var(--s2);
+  display: flex;
+  gap: 8px;
+  color: var(--warn);
+}
+.missing ul {
+  margin: 0;
+  padding-left: 18px;
+}
+.complete {
+  color: var(--ok);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+@media (max-width: 1100px) {
+  .creator-grid {
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
+  .creator-side {
+    grid-column: 1 / -1;
+    position: static;
+  }
+}
+@media (max-width: 800px) {
+  .creator-grid {
+    grid-template-columns: 1fr;
+  }
+  .creator-steps ol {
+    display: flex;
+    overflow-x: auto;
+    gap: 4px;
+    padding-bottom: 4px;
+  }
+  .creator-steps li {
+    flex: none;
+  }
+  .creator-steps button {
+    white-space: nowrap;
+  }
+  .preview-card {
+    grid-template-columns: 1fr;
+  }
+  .creator-form,
+  .creator-side {
+    padding: var(--s4);
+  }
+}
+.creator-steps {
+  align-self: start;
+}
+.creator-grid > * {
+  min-width: 0;
+}
+.creator-steps button {
+  position: relative;
+}

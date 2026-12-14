@@ -55,7 +55,9 @@ import './style.css'
 import './premium.css'
 import './edition.css'
 import './signature.css'
+import './ops.css'
 import { TimeControl } from './TimeControl'
+import { Wizard } from './Wizard'
 import { bindClock, advance as advanceClock, clockTime, clockStamp, nowMs } from './clock'
 import {
   restore,
@@ -2306,6 +2308,7 @@ function App() {
   )
   const views: Record<string, ReactNode> = {
     registry: <Roster w={w} />,
+    create: <Wizard w={w} />,
     convoy: on(2) ? <Lineup w={w} /> : <p>Gruppen sind deaktiviert.</p>,
     organization: <Members w={w} />,
     settings,
