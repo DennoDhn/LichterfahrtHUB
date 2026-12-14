@@ -48,7 +48,7 @@ Alle 280 Aufnahmen (35 Ansichten und 5 Dialoge bei 320, 375, 390, 430, 768, 1024
 | `npm run e2e:workflows` | 22 Abläufe, Mobilbreiten 320/375/390 auf acht Arbeitsseiten ohne Überlauf, axe-core WCAG 2.1 A/AA auf elf Ansichten: 0 schwere, 0 leichte Befunde |
 | axe-core Farbkontrast (separat) | 0 Verstöße auf elf Ansichten. Von axe als „unvollständig“ markierte Elemente über Bildern wurden nicht manuell nachgemessen. |
 | Bildlauf 8 Breiten | 280 Aufnahmen, kein horizontaler Überlauf, keine Seitenfehler |
-| Pages-Unterpfad | Build unter `/LichterfahrtHUB/` ausgeliefert, `signature.js` und `browser.js` gegen diesen Pfad bestanden (siehe unten) |
+| Pages-Unterpfad | Build unter `/LichterfahrtHUB/` ausgeliefert, `signature.js`, `browser.js` und `workflows.js` gegen diesen Pfad bestanden |
 
 Die 22 Abläufe in `tests/workflows.js`:
 
@@ -118,9 +118,9 @@ Messung mit `gzip -9` auf den Build-Ausgaben.
 
 | Datei | 0.4.0 | 0.5.0 |
 |---|---|---|
-| Einstieg JS (`app-*.js`) | 463 111 B / 148 387 B gz | 427 116 B / 138 253 B gz |
-| Einstieg CSS | 94 755 B / 23 697 B gz | 114 388 B / 26 993 B gz |
-| Leaflet-Chunk (`Map-*.js`) | 155 233 B / 45 489 B gz | 156 804 B / 46 123 B gz |
+| Einstieg JS (`app-*.js`) | 463 111 B / 148 387 B gz | 427 189 B / 138 287 B gz |
+| Einstieg CSS | 94 755 B / 23 697 B gz | 114 389 B / 26 993 B gz |
+| Leaflet-Chunk (`Map-*.js`) | 155 233 B / 45 489 B gz | 156 886 B / 46 145 B gz |
 | Offline-Grundkarte (`basemap-*.js`, nur offline geladen) | – | 148 893 B / 44 408 B gz |
 | Nachgeladene Arbeitsbereiche (Roster, OfficePages, Control, Platform, Wizard, Crew, Studio, QR) | im Einstieg | je 3–19 KB, zusammen rund 30 KB gz |
 
