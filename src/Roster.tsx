@@ -805,7 +805,7 @@ function ConvoyStrip({
                   (a.length == null ? ' geschätzt' : '') +
                   ', Gruppe ' +
                   a.group +
-                  (g?.leader === a.id ? ', Gruppenleitung' : '')
+                  (g?.leader === a.id ? ', leitet die Gruppe' : '')
                 }
                 onClick={() => setSel(sel === a.id ? '' : a.id)}
                 onKeyDown={(x) => key(a, x)}

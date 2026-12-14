@@ -54,7 +54,7 @@ try {
   assert.equal((await ride(16)).org, 1)
   assert.equal((await ride(16)).city, (await ride()).city)
   await p.locator('.context select').first().selectOption('0')
-  await p.locator('.rail button').nth(1).click()
+  await p.locator('.rail button').filter({ hasText: 'Teilnehmer' }).click()
   await p.getByLabel('Status filtern').selectOption('Eingereicht')
   await p.getByLabel('Alle sichtbaren auswählen').check()
   await click('Bestätigen')
