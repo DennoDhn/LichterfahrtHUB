@@ -1217,3 +1217,34 @@ p.need {
 .diag {
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
 }
+
+/* ---------- Mobiler Hero ---------- */
+.hero-next {
+  display: inline-grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--s3);
+  align-items: center;
+  margin-top: var(--s3);
+  padding: 10px var(--s4);
+  max-width: 100%;
+  border-radius: var(--r-md);
+  border: 1px solid var(--mg-gold-line);
+  background: #050a12b3;
+  backdrop-filter: blur(6px);
+  text-align: left;
+}
+.hero-next svg { color: var(--mg-champagne); }
+.hero-next span { display: grid; min-width: 0; }
+.hero-next small { color: var(--mg-silver); font-size: var(--t-xs); }
+.hero-next b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hero-next em { font-style: normal; color: var(--mg-champagne); font-size: var(--t-sm); white-space: nowrap; }
+@media (max-width: 800px) {
+  .sig-hero { padding-top: 96px; }
+}
+@media (max-width: 560px) {
+  .sig-hero { padding-top: 72px; }
+  .sig-hero h1 { font-size: clamp(30px, 9vw, 40px); margin: 6px 0 10px; }
+  .sig-hero .lead { font-size: 15px; margin-bottom: var(--s3); }
+  .sig-hero .lead-more { display: none; }
+  .hero-next { display: grid; width: 100%; }
+}

@@ -1,6 +1,6 @@
 // Public brand world: the first contact with LichterfahrtHUB.
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { nowMs, startOf } from './clock'
+import { nowMs, startOf, countdownText } from './clock'
 import {
   ArrowRight,
   ArrowUpRight,
@@ -18,6 +18,7 @@ import {
   ShieldCheck,
   Clock3,
   Heart,
+  CalendarDays,
 } from 'lucide-react'
 import { GermanyMap, VehicleIcon, TractorGlyph, StarGlyph } from './Brand'
 import { clock } from './convoy'
@@ -163,9 +164,23 @@ export function Home({
             </h1>
             <p className="lead">
               Finde Lichterfahrten in deiner Nähe, melde dein geschmücktes Fahrzeug an oder organisiere
-              deinen eigenen Konvoi: mit Tourenplanung, Teilnehmerpässen und Live-Leitstelle.
+              deinen eigenen Konvoi
+              <span className="lead-more">
+                : mit Tourenplanung, Teilnehmerpässen und Live-Leitstelle
+              </span>
+              .
             </p>
             {search}
+            {next && (
+              <button className="hero-next" onClick={() => open(next)}>
+                <CalendarDays />
+                <span>
+                  <small>Als Nächstes</small>
+                  <b>{next.name}</b>
+                </span>
+                <em>{countdownText(startsAt(next)) ? 'in ' + countdownText(startsAt(next)) : 'heute'}</em>
+              </button>
+            )}
             <div className="chips" aria-label="Regionen">
               {Object.keys(zones).map((z) => (
                 <button key={z} className="chip" onClick={() => discover('events', z)}>
