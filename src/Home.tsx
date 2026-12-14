@@ -268,7 +268,11 @@ export function Home({
                       <>
                         <div
                           className="sig-progress"
-                          aria-label={'Fortschritt ' + s.progress + ' Prozent'}
+                          role="progressbar"
+                          aria-valuenow={s.progress}
+                          aria-valuemin={0}
+                          aria-valuemax={100}
+                          aria-label="Fortschritt der Fahrt"
                         >
                           <i style={{ width: s.progress + '%' }} />
                           <span style={{ left: s.progress + '%' }}>

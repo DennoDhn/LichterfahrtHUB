@@ -118,11 +118,11 @@ export function Wizard({ w }: { w: Work }) {
     const options =
       f.key === 'org' ? db.orgs.map((o) => [String(o.id), o.name]) : (f.options || []).map((o) => [o, o])
     return (
-      <label key={f.key} htmlFor={id} className={empty ? 'is-missing' : ''}>
-        <span>
+      <div key={f.key} className={'field' + (empty ? ' is-missing' : '')}>
+        <label htmlFor={id}>
           {f.label}
           {f.required && <em> · Pflicht</em>}
-        </span>
+        </label>
         {f.type === 'area' ? (
           <textarea id={id} value={value} onChange={(x) => set(f.key, x.target.value)} />
         ) : f.type === 'select' ? (
@@ -144,7 +144,7 @@ export function Wizard({ w }: { w: Work }) {
           />
         )}
         {f.hint && <small>{f.hint}</small>}
-      </label>
+      </div>
     )
   }
   const done =

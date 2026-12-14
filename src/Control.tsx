@@ -79,7 +79,7 @@ export function Dispatch({
   function pickView(v: (typeof views)[number]) {
     if (v === 'Vollbild') return fullscreen()
     setView(v)
-    if (v === 'Vorfall') show(0)
+    if (v === 'Vorfall' || v === 'Gesamt' || v === 'Karte') show(0)
     if (v === 'Posten') show(2)
     if (v === 'Fahrzeug') show(3)
   }

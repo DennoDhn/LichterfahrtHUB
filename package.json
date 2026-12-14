@@ -12,6 +12,7 @@
     "pages": "npm run build && node publish.js",
     "e2e:org": "node tests/organization.js",
     "e2e:signature": "node tests/signature.js",
+    "e2e:workflows": "node tests/workflows.js",
     "visual": "node tests/visual.js hub-screens"
   },
   "dependencies": {
@@ -26,6 +27,7 @@
     "@types/leaflet": "^1.9.23",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "axe-core": "^4.14.1",
     "eslint": "^9.39.5",
     "playwright": "^1.66.0",
     "prettier": "^3.10.3",

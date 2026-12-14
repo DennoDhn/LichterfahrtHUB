@@ -182,7 +182,7 @@ export function GermanyMap({
     <svg
       className="de-map"
       viewBox="-40 -20 1080 1240"
-      role="img"
+      role="group"
       aria-label="Deutschlandkarte mit Lichterfahrten"
     >
       <defs>
