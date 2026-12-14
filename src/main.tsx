@@ -58,6 +58,7 @@ import './signature.css'
 import './ops.css'
 import { TimeControl } from './TimeControl'
 import { Wizard } from './Wizard'
+import { ShiftPlan } from './Crew'
 import { fleet } from './convoy'
 import { bindClock, advance as advanceClock, clockTime, clockStamp, nowMs } from './clock'
 import {
@@ -2386,6 +2387,7 @@ function App() {
     crew: (
       <>
         <h2>Helfer & Streckenposten</h2>
+        {on(5) && <ShiftPlan w={w} />}
         <div className="board">
           <div>
             {on(5) ? <Posts w={w} /> : <p>Posten deaktiviert</p>}
