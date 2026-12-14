@@ -1,4 +1,4 @@
-import {equipment,organizations,vehicleTypes} from './organization'
+import { equipment, organizations, vehicleTypes, vehicleLength } from './organization'
 import { presets, timeline, type Point } from './geometry'
 export * from './geometry'
 export const regions = `Schwanewede|Niedersachsen|28790|53.23|8.59
@@ -64,11 +64,21 @@ export type Issue = {
   owner: string
   status: string
   history: string[]
-  opened?:number;closed?:number;team?:string;image?:string;resolution?:string;point?:number
+  opened?: number
+  closed?: number
+  team?: string
+  image?: string
+  resolution?: string
+  point?: number
 }
 export type Entry = {
   guest?: string
-  number?:number;user?:number;driver?:string;length?:number;type?:string;date?:string
+  number?: number
+  user?: number
+  driver?: string
+  length?: number
+  type?: string
+  date?: string
   id: string
   car: string
   state: string
@@ -76,10 +86,19 @@ export type Entry = {
   people: string
   trailer: string
 }
-export type Message = { body: string; to: string; time: string; read: boolean; urgent: boolean;seen?:number[];author?:number;at?:number }
+export type Message = {
+  body: string
+  to: string
+  time: string
+  read: boolean
+  urgent: boolean
+  seen?: number[]
+  author?: number
+  at?: number
+}
 export function create(i: number, id = i) {
   const [city, state, zip, y, x] = regions[i]
-  const route:Point[] = [
+  const route: Point[] = [
     [0, 0],
     [0.009, 0.023],
     [0.025, 0.032],
@@ -98,12 +117,15 @@ export function create(i: number, id = i) {
   }))
   if (presets[i]) route.forEach((v, j) => Object.assign(v, presets[i][j]))
   const status = id !== i ? 3 : i > 13 ? 2 : i > 0 && i < 4 ? 1 : 0
+  const org = [0, 1, 2, 3, 0, 5, 4, 2, 3, 1, 3, 5, 4, 4, 3, 2][i]
+  const kit = equipment(route, id, status)
   return {
     id,
     city,
     state,
     zip,
-    org: [0,1,2,3,0,5,4,2,3,1,3,5,4,4,3,2][i],
+    org,
+    eventMembers: organizations()[org].members.map((m) => m.user),
     name:
       [
         'Lichterfahrt Schwanewede',
@@ -115,7 +137,10 @@ export function create(i: number, id = i) {
     start: '17:00',
     photo: i % 4,
     status,
-    types: [types[i % 4], types[(i + 1) % 4]],
+    types: kit.entries.length
+      ? [...new Set(kit.entries.map((a) => a.type!))]
+      : [types[i % 4], types[(i + 1) % 4]],
+    hidden: false,
     fav: false,
     off: [] as string[],
     route,
@@ -123,7 +148,7 @@ export function create(i: number, id = i) {
     alt: [] as Point[],
     terms: 'Beleuchtung sichern und Rettungswege freihalten.',
     selectedPass: '',
-    ...equipment(route,id,status),
+    ...kit,
     issues: [] as Issue[],
     messages: [] as Message[],
     post: 'Eingeteilt',
@@ -149,8 +174,17 @@ export type Ride = ReturnType<typeof create>
 export function seed() {
   return {
     version: 3,
-    orgs:organizations(),person:0,scenario:-1,slide:0,frozen:false,
-    orgMail:[] as (Message&{org:number})[],
+    orgs: organizations(),
+    person: 0,
+    scopePreview: false,
+    preferences: {} as Record<
+      number,
+      { settings: string[]; events: { fav: boolean; watch: number; alarm: boolean }[] }
+    >,
+    scenario: -1,
+    slide: 0,
+    frozen: false,
+    orgMail: [] as (Message & { org: number })[],
     role: 0,
     user: false,
     selected: 0,
@@ -161,7 +195,8 @@ export function seed() {
     events: regions.map((_, i) => create(i)),
     cars: [
       {
-        owner:0,id: 'D1',
+        owner: 0,
+        id: 'D1',
         type: 'Traktor',
         name: 'Fendt 724 Vario',
         plate: 'DEMO 01',
@@ -174,13 +209,15 @@ export function seed() {
     ],
   }
 }
-export type Store=ReturnType<typeof seed>
+export type Store = ReturnType<typeof seed>
 export const key = 'lichterhub-v3'
 export function restore() {
   try {
-    const d = JSON.parse(localStorage.getItem(key)||localStorage.getItem('lichterhub-v2') || 'null') as Store
+    const d = JSON.parse(
+      localStorage.getItem(key) || localStorage.getItem('lichterhub-v2') || 'null',
+    ) as Store
     if (
-      (d?.version===2||d?.version===3) &&
+      (d?.version === 2 || d?.version === 3) &&
       d.events?.length &&
       d.events.every(
         (e) => e.route.length >= 2 && e.entries && e.messages && e.draft && e.off && e.materials,
@@ -188,18 +225,47 @@ export function restore() {
       d.cars &&
       d.events.some((e) => e.id === d.selected)
     ) {
-      if(d.version===3&&d.orgs?.length&&d.events.every(e=>e.groups&&e.posts&&e.tours&&d.orgs[e.org]))return d
-      const fresh=seed()
-      d.cars.forEach(c=>c.owner=0)
+      if (d.version === 3) {
+        if (
+          !d.orgs?.length ||
+          !d.events.every(
+            (e) =>
+              e.groups?.length &&
+              e.posts?.length &&
+              e.tours?.length &&
+              d.orgs[e.org] &&
+              e.pace > 0 &&
+              e.posts.every((a) => e.route[a.point]),
+          )
+        )
+          return seed()
+        d.preferences ??= {}
+        d.events.forEach((r) => (r.hidden ??= false))
+        return d
+      }
+      const fresh = seed()
+      d.cars.forEach((c) => (c.owner = 0))
       for (const r of d.events) {
-        const original=r.org
-        const base=create(original,r.id)
-        const extras=equipment(r.route,r.id,r.status)
-        extras.posts.forEach(post=>post.point=Math.min(post.point,r.route.length-1))
-        extras.posts[0].state=r.post
-        extras.groups.forEach(g=>g.leader='')
-        Object.assign(r,{...extras,entries:r.entries,org:base.org,recipient:r.donation})
-        r.entries.forEach((a,i)=>{a.number=i+1;a.user=0;a.type=d.cars.find(c=>c.id===a.car)?.type||a.car.split(' ')[0]})
+        const original = r.org
+        const base = create(original, r.id)
+        const extras = equipment(r.route, r.id, r.status)
+        extras.posts.forEach((post) => (post.point = Math.min(post.point, r.route.length - 1)))
+        extras.posts[0].state = r.post
+        r.watch = Math.min(r.route.length - 1, r.watch ?? 0)
+        extras.groups.forEach((g) => (g.leader = ''))
+        Object.assign(r, {
+          ...extras,
+          entries: r.entries,
+          org: base.org,
+          hidden: false,
+          eventMembers: base.eventMembers,
+          recipient: r.donation,
+        })
+        r.entries.forEach((a, i) => {
+          a.number = i + 1
+          a.user = 0
+          a.type = d.cars.find((c) => c.id === a.car)?.type || a.car.split(' ')[0]
+        })
         r.waited ??= 0
         r.selectedPass ??= ''
         if (
@@ -246,7 +312,7 @@ export function restore() {
           }
         }
       }
-      return {...fresh,...d,version:3,step:-1,verified:[]}
+      return { ...fresh, ...d, version: 3, step: -1, verified: [] }
     }
   } catch {
     console.warn('Lokale Daten nicht lesbar')
@@ -260,5 +326,12 @@ export function tick(e: Ride, seconds: number) {
   e.waited = (e.waited || 0) + wait
   e.delay -= wait
   dt -= wait
-  e.elapsed = Math.min(e.elapsed + dt, timeline(e.route,Math.min(e.pace,...e.groups.map(g=>g.speed))).at(-1)!.min + 15)
+  e.elapsed = Math.min(
+    e.elapsed + dt,
+    timeline(e.route, Math.min(e.pace, ...e.groups.map((g) => g.speed))).at(-1)!.min +
+      1 +
+      e.groups.length * 0.3 +
+      (e.entries.reduce((v, a) => v + vehicleLength(a) + e.gap, 0) * 0.06) /
+        Math.min(e.pace, ...e.groups.map((g) => g.speed)),
+  )
 }

@@ -1,25 +1,23 @@
-import {Office,officePages,Dashboard,Admin,Members,Schedule,PartnersPanel} from './Office'
-import {Lineup,Roster} from './Roster'
-import {Dispatch,Field,Messages,Posts,CaseExtras} from './Dispatch'
-import {scenes,SceneBar} from './Scenes'
-import {profiles,driver,numberOf} from './organization'
-import {Tours,activate} from './Tours'
-import {mail} from './work'
+import { Office, officePages, Dashboard, Admin, Members, Schedule, PartnersPanel } from './Office'
+import { Lineup, Roster } from './Roster'
+import { Dispatch, Field, Messages, Posts, CaseExtras } from './Dispatch'
+import { scenes, SceneBar } from './Scenes'
+import { profiles, driver, numberOf } from './organization'
+import { Tours, activate } from './Tours'
+import { mail, switchPerson, memberPages } from './work'
 import { available, accepted, admit, checkIn } from './participation'
 import { Guide } from './Guide'
 import { mode, pathOf } from './geometry'
 import {
+  UsersRound,
+  LayoutDashboard,
+  Flag,
   SlidersHorizontal,
   TicketCheck,
   ShieldCheck,
   Siren,
-
-
-
   Clock3,
-
   ChevronRight,
-
   CircleCheck,
 } from 'lucide-react'
 import Calendar from './Calendar'
@@ -49,7 +47,6 @@ import {
   Menu,
   Plus,
   Clock,
-
 } from 'lucide-react'
 import '@fontsource-variable/manrope/index.css'
 import './style.css'
@@ -75,7 +72,8 @@ import {
 } from './model'
 const Atlas = lazy(() => import('./Map'))
 let db = restore()
-const pages = [...officePages,
+const pages = [
+  ...officePages,
   'home',
   'events',
   'map',
@@ -120,7 +118,7 @@ const steps = [
   'Fahrt abschließen',
 ]
 const now = () => new Date().toLocaleTimeString('de-DE')
-const org = (e:Ride)=>db.orgs[e.org].name
+const org = (e: Ride) => db.orgs[e.org].name
 const date = (e: Ride) =>
   new Date(e.date + 'T12:00').toLocaleDateString('de-DE', {
     day: 'numeric',
@@ -139,6 +137,7 @@ function download(name: string, data: string) {
   setTimeout(() => URL.revokeObjectURL(a.href), 5000)
 }
 function App() {
+  const [resetId, remount] = useReducer((x) => x + 1, 0)
   const [, refresh] = useReducer((x) => x + 1, 0)
   const [filters, showFilters] = useState(false)
   const [online, connect] = useState(navigator.onLine)
@@ -169,9 +168,15 @@ function App() {
     [people, P] = useState('1'),
     [trailer, T] = useState('Nein'),
     [focus, H] = useState(-1),
-
     [issue, I] = useState(0)
   function save(message = '') {
+    e.groups.forEach((g) => {
+      if (
+        g.leader &&
+        !e.entries.some((a) => a.id === g.leader && a.group === g.name && accepted.includes(a.state))
+      )
+        g.leader = ''
+    })
     try {
       localStorage.setItem(key, JSON.stringify(db))
     } catch {
@@ -180,6 +185,17 @@ function App() {
     refresh()
     if (message) msg(message)
   }
+  useEffect(() => {
+    if (officePages.includes(p)) db.role = 2
+    else if (p === 'control') db.role = 3
+    else if (p === 'post') db.role = 4
+    else if (p === 'admin') db.role = 5
+    else if (['join', 'pass', 'garage'].includes(p)) db.role = 1
+    db.selected = e.id
+    if (p === 'post' && db.person !== e.posts[e.selectedPost].user)
+      switchPerson(db, e.posts[e.selectedPost].user)
+    refresh()
+  }, [p, e.id])
   function go(to: string, r = e) {
     if (officePages.includes(to)) db.role = 2
     if (to === 'join' || to === 'pass') db.role = 1
@@ -206,7 +222,27 @@ function App() {
     window.scrollTo(0, 0)
     save()
   }
-  const w={db,e,go,save,open:setModal}
+  const w = { db, e, go, save, open: setModal }
+  const allowed = memberPages(db, e)
+  const limited = allowed && !allowed.includes(p) && (p === 'control' || officePages.includes(p))
+  const restriction = (
+    <div className="panel">
+      <h3>
+        <ShieldCheck /> Rollenvorschau
+      </h3>
+      <p>
+        {profiles[db.person]} · {org(e)} ·{' '}
+        {db.orgs[e.org].members.find((m) => m.user === db.person)?.role || 'Keine Mitgliedschaft'}
+      </p>
+      <p>
+        Dieser Bereich ist für die aktuelle Zuordnung gesperrt. Wähle im Demo-Menü ein anderes Profil
+        oder beende die Rollenvorschau.
+      </p>
+      <button className="gold" onClick={() => setModal('Demo')}>
+        Profil wechseln
+      </button>
+    </div>
+  )
   function role(n: number) {
     db.role = n
     if (n === 1) db.user = true
@@ -222,40 +258,48 @@ function App() {
       n = 0
     const timer = setInterval(() => {
       const t = performance.now()
-      if(!db.frozen)db.events.forEach((r) => {
-        tick(r, Math.min(1, (t - last) / 1000))
-        if (r.id === 0 && db.step >= 9 && db.step <= 13) r.elapsed = Math.min(r.elapsed, 12)
-      })
+      if (!db.frozen)
+        db.events.forEach((r) => {
+          tick(r, Math.min(1, (t - last) / 1000))
+          if (r.id === 0 && db.step >= 9 && db.step <= 13) r.elapsed = Math.min(r.elapsed, 12)
+        })
       last = t
       if (++n % 20 === 0) save()
       else if (live && ['ride', 'post', 'control'].includes(p)) refresh()
     }, 250)
     return () => clearInterval(timer)
-  }, [p, e.status])
+  }, [p, e.status, e.id, resetId])
   useEffect(() => {
     const t = setTimeout(() => msg(''), 3200)
     return () => clearTimeout(t)
   }, [toast])
   const on = (i: number) => !e.off.includes(modules[i])
   const live = e.status === 1
-  const garageCars=db.cars.filter(c=>c.owner===db.person)
+  const garageCars = db.cars.filter((c) => c.owner === db.person)
   const chosen = garageCars.find((c) => c.id === car) || garageCars[0]
   const vehicle = (id: string) => db.cars.find((c) => c.id === id)?.name || id
-  const own = e.entries.filter((a) => !a.guest&&(a.user??0)===db.person)
+  const own = e.entries.filter((a) => !a.guest && (a.user ?? 0) === db.person)
   const entry = own.find((a) => a.id === e.selectedPass) || own[0]
   function passOf(r: Ride, id: string) {
     r.selectedPass = id
     go('pass', r)
   }
-  const line = timeline(e.route,e.pace),
+  const line = timeline(e.route, e.pace),
     end = line.at(-1)!,
-    current = position(e.route,e.elapsed,e.pace),
+    current = position(e.route, e.elapsed, e.pace),
     point = line[e.watch] || end
   const eta = Math.ceil(point.min - e.elapsed + e.delay)
   const time = (min: number) => new Date('2026-01-01T' + e.start + ':00Z').getTime() + min * 60000
-  const hm = (min: number) => new Date(time(min)).toISOString().slice(11, 16)
+  const hm = (min: number) => new Date(time(Math.round(min))).toISOString().slice(11, 16)
   const shift = Math.ceil((e.waited || 0) + e.delay)
-  const visible = db.events.filter((r) => r.status !== 3)
+  const listed = (r: Ride) => r.status !== 3 && !r.hidden
+  const vehicleClasses = (r: Ride) => [
+    ...new Set([
+      ...r.types,
+      ...r.entries.filter((a) => accepted.includes(a.state) && a.type).map((a) => a.type!),
+    ]),
+  ]
+  const visible = db.events.filter(listed)
   const running = visible.filter((r) => r.status === 1)
   const button = (title: ReactNode, action: () => void, cls = '', disabled = false) => (
     <button className={cls} disabled={disabled} onClick={action}>
@@ -432,7 +476,11 @@ function App() {
             .slice(0, 3),
         )}
         {heading('Deutschland entdecken', 'map')}
-        <Atlas events={visible} open={(r) => go('ride', r)} />
+        {visible.length ? (
+          <Atlas events={visible} open={(r) => go('ride', r)} />
+        ) : (
+          <p>Zurzeit sind keine Fahrten veröffentlicht.</p>
+        )}
         <div className="cards">
           {[
             ['Mitfahren', 'Fahrzeug auswählen und anmelden', 'garage'],
@@ -462,7 +510,7 @@ function App() {
         (p !== 'archive' || r.status === 2) &&
         (p !== 'favorites' || r.fav) &&
         (!region || r.state === region) &&
-        (!kind || r.types.includes(kind)) &&
+        (!kind || vehicleClasses(r).includes(kind)) &&
         (!day || r.date === day) &&
         (!filter ||
           (filter === 'Anmeldung offen'
@@ -546,10 +594,11 @@ function App() {
     </>
   )
   function register() {
-    if(!chosen)return
-    const a=admit(e,chosen.id,people,trailer,db.person)
-    if(!a)return
-    a.type=chosen.type;a.length=parseFloat(chosen.size)||5
+    if (!chosen) return
+    const a = admit(e, chosen.id, people, trailer, db.person)
+    if (!a) return
+    a.type = chosen.type
+    a.length = parseFloat(chosen.size) || 5
     db.role = 1
     go('pass')
   }
@@ -656,9 +705,13 @@ function App() {
   const pass =
     p !== 'pass' ? null : entry ? (
       <div className="box narrow ticket">
-        <div className="pass-top"><img src="./mark.svg" width="54" alt=""/>Lichterfahrt<b>HUB</b><span>DEMO</span></div>
+        <div className="pass-top">
+          <img src="./mark.svg" width="54" alt="" />
+          Lichterfahrt<b>HUB</b>
+          <span>DEMO</span>
+        </div>
         <small>
-          <TicketCheck /> Teilnehmerpass · DEMO · {entry.id}
+          <TicketCheck /> Teilnehmerpass · {entry.id}
         </small>
         <h2>{e.name}</h2>
         {own.length > 1 && (
@@ -675,9 +728,13 @@ function App() {
           </select>
         )}
         <div className="identity">
-          <b>{numberOf(entry)}</b>
+          <b>
+            <small>START</small>
+            {String(numberOf(entry)).padStart(3, '0')}
+          </b>
           <div>
-            {driver(entry)}<small>{vehicle(entry.car)}</small>
+            {driver(entry)}
+            <small>{vehicle(entry.car)}</small>
           </div>
           <strong>{entry.state}</strong>
         </div>
@@ -692,7 +749,13 @@ function App() {
               </div>
             )}
             <p className="venue">
-              {on(2) && 'Gruppe ' + entry.group + ' · '}{e.groups.find(g=>g.name===entry.group)?.area} · {line[0].name}
+              {on(2) &&
+                'Gruppe ' +
+                  entry.group +
+                  ' · ' +
+                  (e.groups.find((g) => g.name === entry.group)?.area || '') +
+                  ' · '}
+              {line[0].name}
               <br />
               Check-in {hm(-60)} Uhr · {org(e)}
             </p>
@@ -811,9 +874,16 @@ function App() {
         alert('Dieses Demo-Kennzeichen ist bereits vergeben.')
         return
       }
-      const c = Object.assign(model || { id: crypto.randomUUID(),owner:db.person }, v) as typeof chosen
+      const c = Object.assign(model || { id: crypto.randomUUID(), owner: db.person }, v) as typeof chosen
       if (!model) db.cars.push(c)
-      db.events.forEach(r=>r.entries.filter(a=>a.car===c.id).forEach(a=>{a.type=c.type;a.length=parseFloat(c.size)||5}))
+      db.events.forEach((r) =>
+        r.entries
+          .filter((a) => a.car === c.id)
+          .forEach((a) => {
+            a.type = c.type
+            a.length = parseFloat(c.size) || 5
+          }),
+      )
       C(c.id)
       P(c.people)
       T(c.trailer)
@@ -907,7 +977,9 @@ function App() {
           {i + 1}. {a.name}
           <small>
             {a.stop ? '+' + a.stop + ' min ' : ''}
-            {hm(a.min + (live && a.min > e.elapsed ? shift : 0))}
+            {live && a.min > e.elapsed && e.lost
+              ? 'GPS fehlt'
+              : hm(a.min + (live && a.min > e.elapsed ? shift : 0))}
           </small>
         </button>
       ))}
@@ -923,16 +995,26 @@ function App() {
         <b>{progress}%</b>
       </div>
       <progress value={progress} max="100" />
-      <p>
-        {e.lost
-          ? 'GPS unterbrochen · Daten veraltet'
-          : e.paused
-            ? 'Simulation pausiert'
-            : 'GPS-Simulation · verbunden'}{' '}
-        · +{shift} min
-      </p>
-      <small><MapPin/> Zuletzt passiert · {current.name}</small>
-      {line.filter(a=>a.kind===road[7]).map((a,i)=><small key={i}><ShieldCheck/> Zuschauerbereich · {a.name}</small>)}
+      <div className="radar-stats">
+        <div>
+          <small>Zuletzt passiert</small>
+          <strong>{current.name}</strong>
+        </div>
+        <div>
+          <small>
+            {e.lost
+              ? 'GPS unterbrochen · Daten veraltet'
+              : (e.paused ? 'Pausiert' : 'GPS-Simulation') + ' · +' + shift + ' min'}
+          </small>
+          <strong>
+            {e.lost
+              ? 'Prognose ausgesetzt'
+              : point.min <= e.elapsed
+                ? 'Spitze angekommen'
+                : hm(point.min + shift) + ' Uhr · ~' + eta + ' Min.'}
+          </strong>
+        </div>
+      </div>
       {on(10) && (
         <>
           <select
@@ -950,13 +1032,24 @@ function App() {
               </option>
             ))}
           </select>
-          <h3>
-            {e.lost
-              ? 'Prognose ausgesetzt'
-              : point.min <= e.elapsed
-                ? 'Spitze angekommen'
-                : hm(point.min + shift) + ' Uhr · in ca. ' + eta + ' Min.'}
-          </h3>
+          {line.map(
+            (a, i) =>
+              a.kind === road[7] && (
+                <button
+                  key={i}
+                  className="safety"
+                  onClick={() => {
+                    e.watch = i
+                    H(i)
+                    save()
+                    document.querySelector('.atlas')?.scrollIntoView({ block: 'center' })
+                  }}
+                >
+                  <ShieldCheck /> Zuschauerbereich · {a.name}
+                  <ChevronRight />
+                </button>
+              ),
+          )}
           {button(
             <>
               <Bell />
@@ -973,16 +1066,18 @@ function App() {
     </div>
   )
   function send(body: string, to = 'Öffentlich', urgent = false) {
-    mail(w,body,to,urgent)
+    mail(w, body, to, urgent)
     save(db.settings.includes('Nachrichtenvorschau') ? body : 'Lokal veröffentlicht')
   }
-  function feed(publicOnly=false){return on(6)&&<Messages w={w} publicOnly={publicOnly}/>}
+  function feed(publicOnly = false) {
+    return on(6) && <Messages w={w} publicOnly={publicOnly} />
+  }
   const info = (
     <div className="box">
       <h3>Gut zu wissen</h3>
       <p>
         Geschmückte Fahrzeuge ziehen vom {line[0].name} bis zum Ziel {end.name} durch {e.city}. Mit dabei
-        sind {e.types.join(' und ')}.
+        sind {new Intl.ListFormat('de-DE').format(vehicleClasses(e))}.
       </p>
       <h4>Teilnahme</h4>
       {e.terms}
@@ -992,14 +1087,19 @@ function App() {
         <>
           <h4>Unterstützer · Demo</h4>
           <Sparkles /> {e.sponsor} · Lichttechnik
-          {e.partners.map((a,i)=><div className="sponsor" key={i}><img src={'./badge'+a.logo+'.svg'} width="36" alt=""/>{a.name} · {a.category}</div>)}
+          {e.partners.map((a, i) => (
+            <div className="sponsor" key={i}>
+              <img src={'./badge' + a.logo + '.svg'} width="36" alt="" />
+              {a.name} · {a.category}
+            </div>
+          ))}
         </>
       )}
       {on(8) && (
         <>
           <h4>Externe Spenden · Muster</h4>
-          {e.donation} · {e.purpose}. Sammelstelle {e.collection}. Musterportal {e.portal} · Empfänger {e.recipient}.
-          Keine Zahlung über den HUB.<p>Ungültiges Muster {e.bank} · kein Zahlungsziel</p>
+          {e.donation} · {e.purpose}. Sammelstelle {e.collection}. Musterportal {e.portal} · Empfänger{' '}
+          {e.recipient}. Keine Zahlung über den HUB.<p>Ungültiges Muster {e.bank} · kein Zahlungsziel</p>
         </>
       )}
     </div>
@@ -1100,10 +1200,15 @@ function App() {
     category = categories[0],
     note = 'Motor ausgefallen',
     place = current.name,
-    priority = 'Dringend', image='',pointIndex=e.route.findIndex(p=>p.name===place),
+    priority = 'Dringend',
+    image = '',
+    pointIndex = e.route.findIndex((p) => p.name === place),
   ) {
     e.issues.unshift({
-      id: e.issues.length + 1,opened:Date.now(),image,point:pointIndex,
+      id: e.issues.length + 1,
+      opened: Date.now(),
+      image,
+      point: pointIndex,
       category,
       note,
       place,
@@ -1117,7 +1222,7 @@ function App() {
     save('Intern in der Demo-Leitstelle erfasst')
   }
   function assign(a: Issue, state: string, owner = a.owner) {
-    a.closed=states.indexOf(state)>=4?Date.now():undefined
+    a.closed = states.indexOf(state) >= 4 ? Date.now() : undefined
     a.status = state
     a.owner = owner
     a.history.push(now() + ' · ' + owner + ' · ' + state)
@@ -1138,12 +1243,36 @@ function App() {
       <select name="priority" aria-label="Priorität">
         {options(['Information', 'Normal', 'Dringend', 'Kritisch'])}
       </select>
-      <label>Ort (fiktiv)<select name="place" defaultValue={p==='post'?e.posts[e.selectedPost].point:line.findIndex(a=>a.name===current.name)}>{line.map((l,i)=><option value={i} key={i}>{l.name}</option>)}</select></label>
-      <label>Demo-Bild (optional)<select name="image"><option value="">Ohne Bild</option>{['Traktor','Lkw','Konvoi','Oldtimer'].map((l,i)=><option key={i} value={photo(i)}>{l}</option>)}</select></label>
+      <label>
+        Ort (fiktiv)
+        <select
+          name="place"
+          defaultValue={
+            p === 'post' ? e.posts[e.selectedPost].point : line.findIndex((a) => a.name === current.name)
+          }
+        >
+          {line.map((l, i) => (
+            <option value={i} key={i}>
+              {l.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Demo-Bild (optional)
+        <select name="image">
+          <option value="">Ohne Bild</option>
+          {['Traktor', 'Lkw', 'Konvoi', 'Oldtimer'].map((l, i) => (
+            <option key={i} value={photo(i)}>
+              {l}
+            </option>
+          ))}
+        </select>
+      </label>
       {field('Beschreibung', 'note', 'Motor ausgefallen')}
     </>,
     'Intern melden',
-    (v) => report(v.category, v.note,line[+v.place].name,v.priority,v.image,+v.place),
+    (v) => report(v.category, v.note, line[+v.place].name, v.priority, v.image, +v.place),
   )
   const incidents = (
     <div className="box cases">
@@ -1173,15 +1302,19 @@ function App() {
                 {select(
                   'Bearbeiter',
                   a.owner,
-                  [...new Set(['Nicht zugewiesen', 'Einsatzleitung', e.crew,...profiles])],
+                  [...new Set(['Nicht zugewiesen', 'Einsatzleitung', e.crew, ...profiles])],
                   (v) => assign(a, states[2], v),
                 )}
                 {select('Bearbeitungsstatus', a.status, states, (v) => assign(a, v))}
                 {button('Übernehmen', () => assign(a, states[3], 'Einsatzleitung'))}
                 {on(6) && button('Öffentlich informieren', () => setModal('Hinweis'))}
               </div>
-              {a.point!==undefined&&button('Ort auf Karte',()=>{H(a.point!);document.querySelector('.atlas')?.scrollIntoView({block:'center'})})}
-              <CaseExtras a={a} w={w}/>
+              {a.point !== undefined &&
+                button('Ort auf Karte', () => {
+                  H(a.point!)
+                  document.querySelector('.atlas')?.scrollIntoView({ block: 'center' })
+                })}
+              <CaseExtras a={a} w={w} />
               {a.history.map((s, j) => (
                 <small key={j}>{s}</small>
               ))}
@@ -1207,31 +1340,53 @@ function App() {
           {t.replace('✓', '')}
         </label>
       ))}
-      {['portal','crew'].includes(p) &&
+      {['portal', 'crew'].includes(p) &&
         form(field('Aufgabe', 'task'), 'Zuweisen', (v) => {
           e.tasks.push(v.task)
           save()
         })}
     </div>
   )
-  const post=p==='post'&&(on(5)?<Field w={w} report={()=>setModal('Vorfall')}>{tasks}{warning}{feed()}</Field>:<p>Streckenposten sind deaktiviert.</p>)
-  const control=p==='control'&&<Dispatch w={w} controls={controls} picker={picker} cases={incidents} feed={feed()} focus={focus} setFocus={H} trigger={()=>report()}/>
-  const draft = timeline(e.draft,e.draftSpeed)
+  const post =
+    p === 'post' &&
+    (on(5) ? (
+      <Field w={w} report={() => setModal('Vorfall')}>
+        {tasks}
+        {warning}
+        {feed()}
+      </Field>
+    ) : (
+      <p>Streckenposten sind deaktiviert.</p>
+    ))
+  const control = p === 'control' && (
+    <Dispatch
+      w={w}
+      controls={controls}
+      picker={picker}
+      cases={incidents}
+      feed={feed()}
+      focus={focus}
+      setFocus={H}
+      trigger={() => report()}
+    />
+  )
+  const draft = timeline(e.draft, e.draftSpeed)
   function publish() {
     if (draft.at(-1)!.km < 0.01 || draft.some((a) => !a.name.trim())) {
       msg('Strecke und Punktnamen prüfen')
       return
     }
-    save(activate(e,e.draft,'Arbeitsroute'))
+    save(activate(e, e.draft, 'Arbeitsroute'))
   }
   const editor = p === 'editor' && (
     <>
       <h2>
         <Route /> Tourenplanung
       </h2>
-      <Tours w={w}/>
+      <Tours w={w} />
       <p>
-        Karte antippen, um Punkte hinzuzufügen. Marker ziehen, um sie zu verschieben. {mode(draft)} · {e.draftSpeed}
+        Karte antippen, um Punkte hinzuzufügen. Marker ziehen, um sie zu verschieben. {mode(draft)} ·{' '}
+        {e.draftSpeed}
         km/h · Entwurf lokal gespeichert.
       </p>
       <div className="split">
@@ -1244,6 +1399,7 @@ function App() {
             {button('Route veröffentlichen', publish, 'gold')}
             {button('Entwurf zurücksetzen', () => {
               if (confirm('Letzten veröffentlichten Stand laden?')) {
+                e.draftSpeed = e.pace
                 e.draft = structuredClone(e.route)
                 H(-1)
                 save('Entwurf zurückgesetzt')
@@ -1317,10 +1473,20 @@ function App() {
                     draft.length <= 2,
                   )}
                 </div>
-                <small>Abschnitt {i+1} · {a.km.toFixed(2)} km ab Start</small>
-                <input placeholder="Fahrzeugbeschränkung" aria-label="Fahrzeugbeschränkung" value={a.restriction||''} onChange={x=>{b.restriction=x.target.value;save()}}/>
+                <small>
+                  Abschnitt {i + 1} · {a.km.toFixed(2)} km ab Start
+                </small>
                 <input
-                  aria-label="Punktname" 
+                  placeholder="Fahrzeugbeschränkung"
+                  aria-label="Fahrzeugbeschränkung"
+                  value={a.restriction || ''}
+                  onChange={(x) => {
+                    b.restriction = x.target.value
+                    save()
+                  }}
+                />
+                <input
+                  aria-label="Punktname"
                   value={a.name}
                   onChange={(x) => {
                     b.name = x.target.value
@@ -1358,10 +1524,22 @@ function App() {
       {field('Titel', 'name', modal === 'Neu' ? '' : e.name)}
       {modal === 'Neu' && (
         <label>
-          Region<select name="region" defaultValue={e.city}>{options(regions.map((a) => a[0]))}</select>
+          Region
+          <select name="region" defaultValue={e.city}>
+            {options(regions.map((a) => a[0]))}
+          </select>
         </label>
       )}
-      <label>Organisation<select name="org" defaultValue={e.org}>{db.orgs.map(o=><option key={o.id} value={o.id}>{o.name}</option>)}</select></label>
+      <label>
+        Organisation
+        <select name="org" defaultValue={e.org}>
+          {db.orgs.map((o) => (
+            <option key={o.id} value={o.id}>
+              {o.name}
+            </option>
+          ))}
+        </select>
+      </label>
       {field('Datum', 'date', e.date, 'date')}
       {field('Start', 'start', e.start, 'time')}
       {field('Teilnahmebedingungen', 'terms', e.terms)}
@@ -1390,110 +1568,152 @@ function App() {
             db.events.length,
           )
         : e
-      Object.assign(r, v, { photo: +photo,org:+v.org })
-      r.eventMembers=db.orgs[r.org].members.map(m=>m.user)
-      if(region&&!db.orgs[r.org].allowJoin)r.off.push('Anmeldung')
+      const changedOrg = r.org !== +v.org
+      Object.assign(r, v, { photo: +photo, org: +v.org })
+      if (changedOrg || region) r.eventMembers = db.orgs[r.org].members.map((m) => m.user)
+      if (region && !db.orgs[r.org].allowJoin) r.off.push('Anmeldung')
       if (region) db.events.push(r)
       go('portal', r)
     },
   )
-  const actions=<div className="row quick">
-        {button('Bearbeiten', () => setModal('Bearbeiten'))}
-        {button('Duplizieren', () => {
-          const r = {
-            ...structuredClone(e),
-            id: db.events.length,
-            name: e.name + ' Kopie',
-            status: 3,
-            entries: [],
-            issues: [],
-            messages: [],
-            post: 'Eingeteilt',
-            fav: false,
-            elapsed: 0,
-            delay: 0,
-            waited: 0,
-            paused: false,
-            lost: false,
-          }
-          db.events.push(r)
-          go('portal', r)
-        })}
-        {e.status === 3
-          ? button('Veröffentlichen', () => statusChange(0), 'gold')
-          : link('Öffentliche Ansicht', 'ride')}
-        {link(
-          <>
-            <Route /> Tourenplanung
-          </>,
-          'editor',
+  const actions = (
+    <div className="row quick">
+      {button('Bearbeiten', () => setModal('Bearbeiten'))}
+      {button('Duplizieren', () => {
+        const r = {
+          ...structuredClone(e),
+          id: db.events.length,
+          name: e.name + ' Kopie',
+          status: 3,
+          hidden: false,
+          entries: [],
+          issues: [],
+          messages: [],
+          post: 'Eingeteilt',
+          fav: false,
+          elapsed: 0,
+          delay: 0,
+          waited: 0,
+          paused: false,
+          lost: false,
+        }
+        r.groups.forEach((g) => (g.leader = ''))
+        r.posts.forEach((p) => {
+          p.state = 'Eingeteilt'
+          p.done = false
+        })
+        r.selectedPost = 0
+        r.selectedPass = ''
+        r.alarm = false
+        r.approved = false
+        db.events.push(r)
+        go('portal', r)
+      })}
+      {e.status === 3 ? (
+        button('Veröffentlichen', () => statusChange(0), 'gold')
+      ) : e.hidden ? (
+        <small>Öffentlich ausgeblendet</small>
+      ) : (
+        link('Öffentliche Ansicht', 'ride')
+      )}
+      {link(
+        <>
+          <Route /> Tourenplanung
+        </>,
+        'editor',
+      )}
+      {button(
+        <>
+          <Radio /> Leitstelle
+        </>,
+        () => role(3),
+        'gold',
+      )}
+    </div>
+  )
+  const requests = !!own.length && (
+    <div className="panel">
+      <h3>Anmeldungen · {profiles[db.person]}</h3>
+      {own.map((a) => (
+        <div className="roster" key={a.id}>
+          <small>
+            № {numberOf(a)} · {driver(a)}
+          </small>
+          <p>
+            {' '}
+            {vehicle(a.car)} · {a.people} Begleitpersonen · Anhänger {a.trailer}
+          </p>
+          <div className="row">
+            {select(
+              'Anmeldestatus',
+              a.state,
+              [
+                'Eingereicht',
+                'In Prüfung',
+                'Warteliste',
+                'Bestätigt',
+                'Abgelehnt',
+                ...(on(3) ? ['Eingecheckt'] : []),
+                'Teilgenommen',
+                'Storniert',
+              ],
+              (v) => updateState(v, a),
+            )}
+            {on(2) &&
+              select(
+                'Gruppe',
+                a.group,
+                e.groups.map((g) => g.name),
+                (v) => {
+                  a.group = v
+                  save()
+                },
+              )}
+            {!accepted.includes(a.state) &&
+              a.state !== 'Storniert' &&
+              button('Bestätigen', () => updateState('Bestätigt', a), 'gold')}
+            {!a.guest && button('Pass anzeigen', () => passOf(e, a.id))}
+          </div>
+          {on(3) && a.state === 'Bestätigt' && (
+            <CheckIn key={a.id} code={a.id} confirm={() => updateState('Eingecheckt', a)} />
+          )}
+        </div>
+      ))}
+    </div>
+  )
+  const portal = p === 'portal' && (
+    <Dashboard w={w} actions={actions} requests={requests} tasks={tasks} />
+  )
+  const settings = (
+    <>
+      <h2>Einstellungen</h2>
+      {actions}
+      <div className="panel">
+        {select('Veranstaltungsstatus', statuses[e.status], statuses, (v) =>
+          statusChange(statuses.indexOf(v)),
         )}
-        {button(
-          <>
-            <Radio /> Leitstelle
-          </>,
-          () => role(3),
-          'gold',
-        )}
+        <h3>Module</h3>
+        {modules.map((m) => (
+          <label key={m} className="line">
+            {m}
+            <input type="checkbox" checked={!e.off.includes(m)} onChange={() => toggle(e.off, m)} />
+          </label>
+        ))}
       </div>
-  const requests=!!own.length&&<div className="panel"><h3>Anmeldungen · {profiles[db.person]}</h3>
-            {own.map((a) => (
-              <div className="roster" key={a.id}>
-                <small>
-                  № {numberOf(a)} · {driver(a)}
-                </small>
-                <p>
-                  {' '}
-                  {vehicle(a.car)} · {a.people} Begleitpersonen · Anhänger {a.trailer}
-                </p>
-                <div className="row">
-                  {select(
-                    'Anmeldestatus',
-                    a.state,
-                    [
-                      'Eingereicht',
-                      'In Prüfung',
-                      'Warteliste',
-                      'Bestätigt',
-                      'Abgelehnt',
-                      ...(on(3) ? ['Eingecheckt'] : []),
-                      'Teilgenommen',
-                      'Storniert',
-                    ],
-                    (v) => updateState(v, a),
-                  )}
-                  {on(2) &&
-                    select('Gruppe', a.group, e.groups.map(g=>g.name), (v) => {
-                      a.group = v
-                      save()
-                    })}
-                  {!accepted.includes(a.state) &&
-                    a.state !== 'Storniert' &&
-                    button('Bestätigen', () => updateState('Bestätigt', a), 'gold')}
-                  {!a.guest && button('Pass anzeigen', () => passOf(e, a.id))}
-                </div>
-                {on(3) && a.state === 'Bestätigt' && (
-                  <CheckIn key={a.id} code={a.id} confirm={() => updateState('Eingecheckt', a)} />
-                )}
-              </div>
-            ))}
-          </div>
-  const portal=p==='portal'&&<Dashboard w={w} actions={actions} requests={requests} tasks={tasks}/>
-  const settings=<><h2>Einstellungen</h2>{actions}<div className="panel">
-  {select('Veranstaltungsstatus',statuses[e.status],statuses,v=>statusChange(statuses.indexOf(v)))}
-            <h3>Module</h3>
-            {modules.map((m) => (
-              <label key={m} className="line">
-                {m}
-                <input type="checkbox" checked={!e.off.includes(m)} onChange={() => toggle(e.off, m)} />
-              </label>
-            ))}
-          </div>
-        </> 
-  const admin=p==='admin'&&<Admin w={w}>{button('Datenexport',()=>download('demo.json',JSON.stringify(db)))}</Admin>
+    </>
+  )
+  const admin = p === 'admin' && (
+    <Admin w={w}>{button('Datenexport', () => download('demo.json', JSON.stringify(db)))}</Admin>
+  )
   const profile = p === 'profile' && (
     <>
-      <div className="profile-art"><small>Mein Bereich</small><h2>{db.user?'Hallo, '+profiles[db.person].split(' ')[0]:'Willkommen'}</h2><p>{garageCars.length} Fahrzeuge · {db.events.filter(r=>r.fav).length} Favoriten</p></div>
+      <div className="profile-art">
+        <small>Mein Bereich</small>
+        <h2>{db.user ? 'Hallo, ' + profiles[db.person].split(' ')[0] : 'Willkommen'}</h2>
+        <p>
+          {garageCars.length} Fahrzeuge · {db.events.filter((r) => r.fav).length} Favoriten
+        </p>
+      </div>
       <div className="box">
         <h3>
           <img className="avatar" src={photo(0)} alt="" /> {db.user ? profiles[db.person] : 'Gast'} ·{' '}
@@ -1540,7 +1760,7 @@ function App() {
       <h3>Meine Anmeldungen</h3>
       {db.events.flatMap((r) =>
         r.entries
-          .filter((a) => !a.guest&&(a.user??0)===db.person)
+          .filter((a) => !a.guest && (a.user ?? 0) === db.person)
           .map((a) => (
             <button key={a.id} className="line" onClick={() => passOf(r, a.id)}>
               <span>
@@ -1559,6 +1779,7 @@ function App() {
   function reset(guide = false) {
     if (!confirm('Alle lokalen Änderungen durch die Beispieldaten ersetzen?')) return
     db = seed()
+    remount()
     resetFilters()
     C('D1')
     P('1')
@@ -1569,17 +1790,21 @@ function App() {
   function next() {
     const r = db.events[0],
       s = ++db.step,
-      a = r.entries.find(a=>!a.guest),
+      a = r.entries.find((a) => !a.guest),
       b = r.issues[0]
-    if(s===3&&!a){const item=admit(r,chosen?.id||'D1',people,trailer);if(item)item.type=chosen?.type||'Traktor'}
+    if (s === 3 && !a) {
+      const item = admit(r, chosen?.id || 'D1', people, trailer)
+      if (item) item.type = chosen?.type || 'Traktor'
+    }
     if (s === 5 && a) a.state = 'Bestätigt'
     if (s === 7 && a) checkIn(a)
     if (s === 9) Object.assign(r, { status: 1, elapsed: 5, speed: 20, paused: false })
-    if (s === 10) r.elapsed = 9
+    if (s === 10) r.elapsed = Math.max(9, r.elapsed)
     if (s === 11) {
       r.elapsed = 12
       r.issues.unshift({
-        id: r.issues.length + 1,opened:Date.now(),
+        id: r.issues.length + 1,
+        opened: Date.now(),
         category: 'Fahrzeugpanne',
         note: 'Motor ausgefallen',
         place: position(r.route, r.elapsed).name,
@@ -1641,29 +1866,118 @@ function App() {
       r,
     )
   }
-  function scene(id:number,slide=0){
-    if(!slide){if(!confirm('Szenario mit neuen Beispieldaten starten? Lokale Änderungen werden ersetzt.'))return;db=seed();resetFilters();C('D1');P('1');T('Nein')}
-    const s=scenes[id],r=db.events[s.id]
-    if(slide>=s.pages.length){db.scenario=-1;db.frozen=false;save();return}
-    db.scenario=id;db.slide=slide;db.role=s.role;db.user=true
-    if(id===1&&slide===2){let a=r.entries.find(a=>!a.guest);if(!a)a=admit(r,'D1','1','Nein');if(a){a.state='Bestätigt';a.type='Traktor'}}
-    if(id===3&&slide===1)r.draft[3].stop+=5
-    if(id===3&&slide===2)activate(r,r.draft,'Vorführroute')
-    if(id===4&&slide===2){r.posts[0].state='Einsatzbereit';r.post=r.posts[0].state}
-    if(id===5){
-      if(!slide)r.issues.unshift({id:1,category:'Fahrzeugpanne',note:'Motor ausgefallen',priority:'Dringend',owner:'Nicht zugewiesen',place:r.route[1].name,status:'Offen',opened:Date.now(),history:[now()+' · Teilnehmer']})
-      if(slide===1){assign(r.issues[0],states[3],'Einsatzleitung');r.paused=true;r.delay=5}
-      if(slide===2){r.messages.unshift({body:'Kurzer Halt · fünf Minuten Wartezeit',time:now(),to:'Öffentlich',urgent:true,read:false});r.paused=false}
+  function scene(id: number, slide = 0) {
+    if (!slide) {
+      if (!confirm('Szenario mit neuen Beispieldaten starten? Lokale Änderungen werden ersetzt.')) return
+      db = seed()
+      remount()
+      resetFilters()
+      C('D1')
+      P('1')
+      T('Nein')
     }
-    if(id===6&&slide===1)db.verified=[0]
-    go(s.pages[slide],r)
+    const s = scenes[id],
+      r = db.events[s.id]
+    if (slide >= s.pages.length) {
+      db.scenario = -1
+      db.frozen = false
+      save()
+      return
+    }
+    db.scenario = id
+    db.slide = slide
+    db.role = s.role
+    db.user = true
+    if (id === 1 && slide === 2) {
+      let a = r.entries.find((a) => !a.guest)
+      if (!a) a = admit(r, 'D1', '1', 'Nein')
+      if (a) {
+        a.state = 'Bestätigt'
+        a.type = 'Traktor'
+      }
+    }
+    if (id === 3 && slide === 1 && r.draft[3]) r.draft[3].stop += 5
+    if (id === 3 && slide === 2) activate(r, r.draft, 'Vorführroute')
+    if (id === 4 && slide === 2) {
+      r.posts[0].state = 'Einsatzbereit'
+      r.post = r.posts[0].state
+    }
+    if (id === 5) {
+      if (!slide)
+        r.issues.unshift({
+          id: 1,
+          category: 'Fahrzeugpanne',
+          note: 'Motor ausgefallen',
+          priority: 'Dringend',
+          owner: 'Nicht zugewiesen',
+          place: r.route[1].name,
+          status: 'Offen',
+          opened: Date.now(),
+          history: [now() + ' · Teilnehmer'],
+        })
+      if (slide === 1) {
+        assign(r.issues[0], states[3], 'Einsatzleitung')
+        r.paused = true
+        r.delay = 5
+      }
+      if (slide === 2) {
+        r.messages.unshift({
+          body: 'Kurzer Halt · fünf Minuten Wartezeit',
+          time: now(),
+          to: 'Öffentlich',
+          urgent: true,
+          read: false,
+        })
+        r.paused = false
+      }
+    }
+    if (id === 6 && slide === 1) db.verified = [0]
+    go(s.pages[slide], r)
   }
-  const pause=()=>{db.frozen=!db.frozen;save()}
+  const pause = () => {
+    db.frozen = !db.frozen
+    save()
+  }
   const demo = (
     <>
-      <h3>Präsentationsstudio</h3><small>Lokale Simulation · Perspektive wechseln</small>
-      <label>Demo-Profil<select aria-label="Demo-Profil" value={db.person} onChange={x=>{db.person=+x.target.value;db.user=true;C('');save()}}>{profiles.map((a,i)=><option key={i} value={i}>{a}</option>)}</select></label>
-      <small>{db.orgs.filter(o=>o.members.some(m=>m.user===db.person)).map(o=>o.name+' · '+o.members.find(m=>m.user===db.person)!.role).join(' / ')||'Kein Organisationsteam'}</small>
+      <h3>Präsentationsstudio</h3>
+      <small>Lokale Simulation · Perspektive wechseln</small>
+      <label>
+        Demo-Profil
+        <select
+          aria-label="Demo-Profil"
+          value={db.person}
+          onChange={(x) => {
+            switchPerson(db, +x.target.value)
+            C('')
+            save()
+          }}
+        >
+          {profiles.map((a, i) => (
+            <option key={i} value={i}>
+              {a}
+            </option>
+          ))}
+        </select>
+      </label>
+      <small>
+        {db.orgs
+          .filter((o) => o.members.some((m) => m.user === db.person))
+          .map((o) => o.name + ' · ' + o.members.find((m) => m.user === db.person)!.role)
+          .join(' / ') || 'Kein Organisationsteam'}
+      </small>
+      <label>
+        <input
+          type="checkbox"
+          checked={!!db.scopePreview}
+          onChange={() => {
+            db.scopePreview = !db.scopePreview
+            save()
+          }}
+        />{' '}
+        Rollen im Veranstalterportal simulieren
+      </label>
+      <small>Lokale Vorschau ohne Zugriffsschutz</small>
       <div className="roles">
         {roles.map((a, i) => (
           <button key={a} className={db.role === i ? 'accent' : ''} onClick={() => role(i)}>
@@ -1681,19 +1995,33 @@ function App() {
       {db.step >= 0 &&
         button('Führung beenden', () => {
           db.step = -1
+          db.frozen = false
           setModal('')
           save()
         })}
-      <div className="scenarios">{scenes.map(({title,icon:Icon},i)=><button key={i} onClick={()=>scene(i)}><Icon/>{title}<ChevronRight/></button>)}</div>
+      <div className="scenarios">
+        {scenes.map(({ title, icon: Icon }, i) => (
+          <button key={i} onClick={() => scene(i)}>
+            <Icon />
+            {title}
+            <ChevronRight />
+          </button>
+        ))}
+      </div>
       {button('Beispieldaten wiederherstellen', () => reset())}
       <p>Nur fiktive Angaben verwenden. Alle Änderungen bleiben in diesem Browser.</p>
       {picker}
       {controls}
-      {button('Vollbild umschalten', () =>
-        document.fullscreenElement
-          ? document.exitFullscreen()
-          : document.documentElement.requestFullscreen?.(),
-      )}
+      {document.fullscreenEnabled &&
+        button('Vollbild umschalten', async () => {
+          try {
+            if (document.fullscreenElement) await document.exitFullscreen()
+            else await document.documentElement.requestFullscreen()
+            setModal('')
+          } catch {
+            save('Vollbild in diesem Browser nicht verfügbar')
+          }
+        })}
     </>
   )
   const help = (
@@ -1716,11 +2044,39 @@ function App() {
   )
   const auth = (
     <>
+      <div className="profile-art signin">
+        <small>Mein Bereich · Demo</small>
+        <h2>
+          {modal === 'Registrieren'
+            ? 'Konto einrichten'
+            : modal === 'Anmelden'
+              ? 'Willkommen'
+              : 'Zugangshilfe'}
+        </h2>
+      </div>
+      {modal !== 'Passwort vergessen' && (
+        <label>
+          Beispielprofil
+          <select
+            value={db.person}
+            onChange={(x) => {
+              switchPerson(db, +x.target.value)
+              save()
+            }}
+          >
+            {profiles.map((a, i) => (
+              <option value={i} key={i}>
+                {a}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       {modal === 'Passwort vergessen' ? (
         <p>Demo-Link simuliert. Es wird keine E-Mail verschickt.</p>
       ) : (
         <p>
-          Alex Demo · alex@example.invalid
+          {profiles[db.person]} · demo{db.person + 1}@example.invalid
           <br />
           Zugang ohne Passwort · nur lokal
         </p>
@@ -1754,11 +2110,45 @@ function App() {
     </>
   )
   const views: Record<string, ReactNode> = {
-    registry:<Roster w={w}/>,convoy:on(2)?<Lineup w={w}/>:<p>Gruppen sind deaktiviert.</p>,
-    organization:<Members w={w}/>,settings,schedule:<Schedule w={w}/>,partners:<PartnersPanel w={w}/>,
-    crew:<><h2>Helfer & Streckenposten</h2><div className="board"><div>{on(5)?<Posts w={w}/>:<p>Posten deaktiviert</p>}{tasks}</div><Atlas ride={e} staff/></div></>,
-    files:<><h2>Unterlagen & Berichte</h2><div className="board"><Materials ride={e} save={save}/><div><Report ride={e}/>{e.docs}<p>Keine behördliche Freigabe.</p>{button('Bericht exportieren',()=>download('bericht.json',JSON.stringify(e,null,2)))}</div></div></>,
-    inbox:<><h2>Kommunikation</h2><p>{db.orgs[e.org].notice}</p>{feed()||<p>Meldungen deaktiviert</p>}</>,
+    registry: <Roster w={w} />,
+    convoy: on(2) ? <Lineup w={w} /> : <p>Gruppen sind deaktiviert.</p>,
+    organization: <Members w={w} />,
+    settings,
+    schedule: <Schedule w={w} />,
+    partners: <PartnersPanel w={w} />,
+    crew: (
+      <>
+        <h2>Helfer & Streckenposten</h2>
+        <div className="board">
+          <div>
+            {on(5) ? <Posts w={w} /> : <p>Posten deaktiviert</p>}
+            {tasks}
+          </div>
+          <Atlas ride={e} staff />
+        </div>
+      </>
+    ),
+    files: (
+      <>
+        <h2>Unterlagen & Berichte</h2>
+        <div className="board">
+          <Materials ride={e} save={save} />
+          <div>
+            <Report ride={e} />
+            {e.docs}
+            <p>Keine behördliche Freigabe.</p>
+            {button('Bericht exportieren', () => download('bericht.json', JSON.stringify(e, null, 2)))}
+          </div>
+        </div>
+      </>
+    ),
+    inbox: (
+      <>
+        <h2>Kommunikation</h2>
+        <p>{db.orgs[e.org].notice}</p>
+        {feed() || <p>Meldungen deaktiviert</p>}
+      </>
+    ),
 
     profile,
     garage,
@@ -1821,7 +2211,7 @@ function App() {
               () => discover('live'),
               p === 'live' ? 'current' : '',
             )}
-            {button('Für Veranstalter', () => role(2), p === 'portal' ? 'current' : '')}
+            {button('Für Veranstalter', () => role(2), officePages.includes(p) ? 'current' : '')}
           </nav>
           <div className="row">
             {button(
@@ -1844,9 +2234,25 @@ function App() {
         </div>
       </header>
       {!online && <center>Offline · lokale Demo</center>}
-      {db.scenario>=0&&<SceneBar id={db.scenario} step={db.slide} frozen={db.frozen} pause={pause} next={()=>scene(db.scenario,db.slide+1)} restart={()=>scene(db.scenario)} close={()=>{db.scenario=-1;db.frozen=false;save()}}/>}
+      {db.scenario >= 0 && (
+        <SceneBar
+          id={db.scenario}
+          step={db.slide}
+          frozen={db.frozen}
+          pause={pause}
+          next={() => scene(db.scenario, db.slide + 1)}
+          restart={() => scene(db.scenario)}
+          close={() => {
+            db.scenario = -1
+            db.frozen = false
+            save()
+          }}
+        />
+      )}
       {db.step >= 0 && (
-        <Guide frozen={db.frozen} pause={pause}
+        <Guide
+          frozen={db.frozen}
+          pause={pause}
           role={roles[db.role]}
           title={steps[db.step]}
           step={db.step}
@@ -1854,14 +2260,37 @@ function App() {
           hide={db.settings.includes('Demo-Hinweise ausblenden')}
           advance={next}
           close={() => {
-            db.step = -1;db.frozen=false
+            db.step = -1
+            db.frozen = false
             save()
           }}
         />
       )}
-      <main data-view={p} key={p + e.id} className={officePages.includes(p)||p==='control'?'workspace':p==='home'?'':'wrap block'}>
+      <main
+        data-view={p}
+        key={resetId + p + e.id}
+        className={
+          officePages.includes(p) || p === 'control' ? 'workspace' : p === 'home' ? '' : 'wrap block'
+        }
+      >
         <Suspense fallback={<div className="box">Karte wird geladen …</div>}>
-          {officePages.includes(p)?<Office w={w} page={p}>{views[p]}</Office>:p==='home'?home:views[p]||listing}
+          {officePages.includes(p) ? (
+            <Office w={w} page={p}>
+              {limited ? restriction : views[p]}
+            </Office>
+          ) : limited ? (
+            restriction
+          ) : !listed(e) && ['ride', 'join'].includes(p) ? (
+            <div className="panel">
+              <h2>Fahrt nicht veröffentlicht</h2>
+              <p>Diese Veranstaltung ist derzeit nicht öffentlich verfügbar.</p>
+              {link('Veranstaltungen entdecken', 'events', 'gold')}
+            </div>
+          ) : p === 'home' ? (
+            home
+          ) : (
+            views[p] || listing
+          )}
         </Suspense>
       </main>
       <footer className="wrap between">
@@ -1870,15 +2299,30 @@ function App() {
         {link('Hilfe & Datenschutz', 'help')}
       </footer>
       <div className="bottom">
-        {['Start', 'Events', 'Karte', 'News', 'Profil'].map((a, i) => {
-          const to = ['home', 'events', 'map', 'news', 'profile'][i]
-          return (
-            <button key={a} className={p === to ? 'accent' : ''} onClick={() => discover(to)}>
-              {[<Compass />, <CalendarDays />, <MapIcon />, <Bell />, <UserRound />][i]}
-              {a}
-            </button>
-          )
-        })}
+        {officePages.includes(p) || p === 'control'
+          ? (
+              [
+                ['portal', 'Übersicht', LayoutDashboard],
+                ['registry', 'Teilnehmer', UsersRound],
+                ['editor', 'Touren', Route],
+                ['crew', 'Posten', Flag],
+                ['control', 'Leitstelle', Radio],
+              ] as const
+            ).map(([v, title, Icon]) => (
+              <button key={v} onClick={() => go(v)} className={p === v ? 'accent' : ''}>
+                <Icon />
+                {title}
+              </button>
+            ))
+          : ['Start', 'Events', 'Karte', 'News', 'Profil'].map((a, i) => {
+              const to = ['home', 'events', 'map', 'news', 'profile'][i]
+              return (
+                <button key={a} className={p === to ? 'accent' : ''} onClick={() => discover(to)}>
+                  {[<Compass />, <CalendarDays />, <MapIcon />, <Bell />, <UserRound />][i]}
+                  {a}
+                </button>
+              )
+            })}
       </div>
       {modal && (
         <dialog

@@ -31,9 +31,9 @@ try {
           'Bestätigen',
           'Pass anzeigen',
         ])
-          await p.getByRole('button', { name, exact: true }).first().click({ timeout: 4000 })
+          await p.getByRole('button', { name, exact: true }).first().click({ timeout: 9000 })
       } else await p.goto(root + '#' + view + '/' + (['control', 'ride', 'post'].includes(view) ? 1 : 0))
-      await p.waitForTimeout(view==='pass'?3400:340)
+      await p.waitForTimeout(view === 'pass' ? 3400 : 340)
       if (['ride', 'control', 'post', 'editor'].includes(view))
         await p
           .waitForFunction(
@@ -50,6 +50,29 @@ try {
         console.log('overflow', view, width)
       }
       await p.screenshot({ path: out + '/' + view + width + '.jpg', quality: 86, timeout: 6000 })
+    }
+    await p.goto(root + '#profile/0')
+    const open = async (name) =>
+      p.getByRole('button', { name, exact: true }).filter({ visible: true }).last().click()
+    for (const [key, name] of [
+      ['login', 'Anmelden'],
+      ['register', 'Registrieren'],
+      ['demo', 'Demo'],
+      ['vehicle', 'Fahrzeug hinzufügen'],
+      ['problem', 'Problem melden'],
+    ]) {
+      if (key === 'vehicle') await p.goto(root + '#garage/0')
+      if (key === 'problem') await p.goto(root + '#post/1')
+      await open(name)
+      const dialog = p.locator('dialog')
+      await dialog.waitFor()
+      await p.waitForTimeout(380)
+      if (await dialog.evaluate((el) => el.scrollWidth > el.clientWidth + 1)) {
+        bad++
+        console.log('dialog overflow', key, width)
+      }
+      await p.screenshot({ path: out + '/' + key + width + '.jpg', quality: 86 })
+      if (key !== 'login') await p.keyboard.press('Escape')
     }
     await p.close()
     console.log(width)

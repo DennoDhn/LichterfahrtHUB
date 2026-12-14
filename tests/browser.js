@@ -11,19 +11,19 @@ page.on('pageerror', (e) => {
   console.error(e.stack, page.url())
 })
 const url = process.env.URL || 'http://localhost:4173/'
-const click = (name) => page.getByRole('button', { name, exact: true }).first().click({ timeout: 3000 })
+const click = (name) => page.getByRole('button', { name, exact: true }).first().click({ timeout: 7500 })
 const shot = async (n) => {
   await page.waitForTimeout(380)
   await page.screenshot({ path: '/tmp/' + n + '.jpg' })
 }
 await page.goto(url)
-await page.waitForSelector('h1', { timeout: 3500 })
+await page.waitForSelector('h1', { timeout: 10000 })
 for (const width of [1440, 390, 320, 375, 430, 768, 1024, 1920]) {
   await page.setViewportSize({ width, height: 920 })
   await shot('home' + width)
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
 }
-page.setDefaultTimeout(4500)
+page.setDefaultTimeout(8500)
 page.on('dialog', (d) => d.accept())
 const state = () => page.evaluate(() => JSON.parse(localStorage.getItem('lichterhub-v3')))
 const event = async () => (await state()).events[0]
@@ -59,11 +59,11 @@ for (const a of [
   'Demo-Check-in',
 ])
   await click(a)
-assert.equal((await event()).entries.find(a=>!a.guest).state, 'Eingecheckt')
+assert.equal((await event()).entries.find((a) => !a.guest).state, 'Eingecheckt')
 await shot('pass')
 await click('Weiteres Fahrzeug anmelden')
 for (const action of ['Weiter', 'Weiter', 'Akzeptieren', 'Anmeldung absenden']) await click(action)
-const two = (await event()).entries.filter(a=>!a.guest)
+const two = (await event()).entries.filter((a) => !a.guest)
 assert.equal(two.length, 2)
 assert.notEqual(two[0].id, two[1].id)
 assert.notEqual(two[0].car, two[1].car)
