@@ -1,21 +1,40 @@
-# Sieben Minuten mit dem LichterfahrtHUB
+# Zehn Minuten mit dem LichterfahrtHUB
 
-Vor dem Termin die Seite einmal online laden, dann in einem separaten Browserprofil testen. Demo → Präsentation starten setzt alle Änderungen dieses Browserprofils nach Bestätigung zurück. Oben führt die goldene Taste jeweils die nächste Aktion mit Beispieldaten aus. Für eine freie Vorführung die Führung schließen und über Demo die Perspektive wechseln.
+## Vor dem Termin
 
-| Zeit | Vorführen | Gesprächsimpuls |
+Die [Startseite](https://dennodhn.github.io/LichterfahrtHUB/) in einem separaten Browserprofil online laden. Nach Aktivierung des Service Workers einmal neu laden. Am Veranstaltungsort bei Bedarf offline prüfen. Ohne Hintergrundkarten ist das lokale Raster mit Strecken und Markern verfügbar.
+
+Unter **Demo → Präsentation starten** die Rückfrage bestätigen. Jeder Start einer Führung oder eines einzelnen Szenarios ersetzt sämtliche Änderungen dieses Browserprofils. Bei Bedarf vorher unter Plattformadmin den Datenexport sichern. Eine Wiederaufnahme aus diesem Export ist nicht vorgesehen.
+
+Die goldene Taste im oberen Streifen führt den nächsten Schritt mit Beispieldaten aus. Mit Pause bleibt Zeit für Fragen. Das Kreuz beendet die Führung und erhält den aktuellen Stand. Bei manuellen Abzweigungen über Demo neu starten. Für den Rundgang im selben Tab bleiben.
+
+| Zeit | Schritte | Vorzeigen und erklären |
 |---|---|---|
-| 0–1 min | Drei parallele Live-Fahrten zeigen und Schwanewede öffnen. | Wie finden Familien den richtigen Ort? |
-| 1–2 min | Fendt auswählen, einreichen, zum Veranstalter wechseln und bestätigen. | Welche Daten braucht das Organisationsteam wirklich? |
-| 2–3 min | Demo-Pass zeigen, einchecken, Startnummer und Sammelpunkt erklären. | Wo spart die gemeinsame Liste Rückfragen? |
-| 3–4 min | Karte, Zeitplan, Halte und Export erklären. Live starten und Konvoi verfolgen. | Welche Punkte sind für Zuschauer besonders wichtig? |
-| 4–5 min | Panne auslösen, in die Leitstelle wechseln, übernehmen und Verzögerung hinzufügen. | Wer darf interne Informationen sehen? |
-| 5–6 min | Neutralen Hinweis veröffentlichen und die aktualisierte Prognose zeigen. | Was sollen Familien über die Verzögerung erfahren? |
-| 6–7 min | Vorfall lösen, fortsetzen und abschließen. | Welche Module würde die eigene Fahrt benötigen? |
+| 0–1 Min. | 1–2 | Die drei Live-Fahrten und den Piloten Schwanewede zeigen. Familien erkennen Status, Termin und Route. |
+| 1–2 Min. | 3–4 | Das Fahrzeug aus der Garage übernehmen und anmelden. Die Daten müssen nicht erneut eingegeben werden. |
+| 2–3 Min. | 5–6 | Die Veranstalteransicht öffnet genau diesen Antrag. Bestätigen und die Auswirkungen auf die gemeinsame Liste erläutern. |
+| 3–4 Min. | 7–8 | Startnummer, Gruppe, Platz und QR-Code am Pass zeigen. Beim Einchecken verändert sich der Teilnahmestatus. |
+| 4–5 Min. | 9–10 | Straßenverlauf, Zeiten und Halte zeigen. Die Simulation startet mit dem veröffentlichten Stand. |
+| 5–6 Min. | 11–12 | Spitze und Gruppen verfolgen. Die Panne wird aus der Teilnehmerperspektive intern gemeldet. |
+| 6–7 Min. | 13–14 | Im Vorgang Ort und Priorität zeigen. Die Einsatzleitung übernimmt die Verantwortung. |
+| 7–8 Min. | 15–16 | Fünf Minuten Verzögerung und einen neutralen öffentlichen Hinweis zeigen. Interne Informationen bleiben im Vorgang. |
+| 8–9 Min. | 17–18 | Prognose aus Sicht einer Familie zeigen. In der Leitstelle den gelösten Fall und Verlauf erklären. |
+| 9–10 Min. | 19–20 | Die Fahrt fortsetzen und abschließen. Die Wartezeit bleibt in der Berechnung. Die Runde endet im Rückblick. |
 
-Bei der manuellen Alternative unter Veranstaltungen nach 28790 suchen. Nach Einreichen über „Zum Veranstalter“ bestätigen. Im Pass „Demo-Check-in“ wählen. Unter Demo → Einsatzleitung live starten. Über Teilnehmer → Meine Anmeldungen den Pass öffnen und ein Problem melden. In der Leitstelle übernehmen, +5 min wählen und öffentlich informieren. Unter Zuschauer die Veranstaltung erneut öffnen.
+## Vertiefung in etwa 25 Minuten
 
-Die Führung springt zur Demonstration zeitlich vor. Die Karten sind schematisch. Es werden keine echten Standorte, Notrufe, Nachrichten oder Zahlungen verarbeitet.
+Im Präsentationsstudio eines der sieben Themen auswählen. Die kurzen Abläufe stellen ihren jeweiligen Startzustand her. Nach „Frei erkunden“ die nachstehenden Schritte manuell ausprobieren.
 
-## Hinweise für 0.2.0
+| Thema | Dauer | Geeignete Demonstration |
+|---|---|---|
+| Zuschauer & Live-Tracking | 3 Min. | Hamburg öffnen. Einen späteren Punkt wählen und den Hinweis aktivieren. In der Leitstelle GPS trennen und die ausgesetzte Prognose zeigen. |
+| Teilnahme & Garage | 3 Min. | Am Pass den Check-in zeigen. Die Garage um ein zweites Fahrzeug ergänzen und für dieselbe Fahrt einen zweiten Antrag einreichen. |
+| Veranstaltungsorganisation | 5 Min. | Im Portal Schwanewede und Bremen-Nord vergleichen. Unter Teilnehmer nach „Eingereicht“ filtern, alle sichtbaren auswählen und bestätigen. Gruppe zuweisen, Aufstellung öffnen und die Reihenfolge per Taste ändern. CSV exportieren. |
+| Tourenplanung | 4 Min. | Plantempo und Halt ändern. Als Tour sichern. Über die Varianten zur Hauptstrecke zurückkehren. Die zuletzt abgelöste Freigabe als Entwurf laden und GPX exportieren. |
+| Helfer & Streckenposten | 3 Min. | Schicht am zweiten Posten ändern. Einsatz öffnen und „Einsatzbereit“ melden. Im Bereich Posten der Leitstelle dieselbe Änderung zeigen. |
+| Vorfall & Leitstelle | 4 Min. | Einen Fall übernehmen, Team wählen, internen Kommentar dokumentieren, anschließend separat öffentlich informieren. Persönliche Nachricht an Nele Beispiel senden. Über das Demo-Profil wechseln und die Nachricht bestätigen. |
+| Plattformadministration | 3 Min. | Organisation verifizieren, nach Region filtern, einen geplanten Termin ausblenden und freigeben. Datenexport zeigen. |
 
-Die Kopfzeile nennt die aktuelle Rolle und den Nutzen des Schritts. Die goldene Taste führt die nächste Handlung aus. Beim Erklären der Panne hält das Szenario den Konvoi im vorgesehenen Abschnitt. Schritt 17 zeigt die neue Ankunftszeit. Die zusätzliche Wartezeit bleibt beim Fortsetzen in der Uhrzeit enthalten. Für eine unabhängige Vorführung zuerst am Veranstaltungsort laden, dann den Offline-Modus mit deaktivierter Netzwerkverbindung testen. Ohne Verbindung werden die gespeicherten Strecken auf einem Raster gezeigt.
+Für die Rollenprobe unter Demo die Rollenvorschau einschalten und **Mika Muster** in Schwanewede verwenden. Die Teilnehmerliste ist zugänglich, die Tourenplanung ist gesperrt. Mit **Alex Demo** lässt sich die Organisation leiten. Diese Vorschau ist rein lokal. Die Plattform verfügt über keine echte Zugriffssicherheit.
+
+Alle Namen und Angaben sind fiktiv. Keine realen Notrufe, Zahlungen oder Mitteilungen. Während der Fahrt nur durch Beifahrer oder im sicheren Stillstand bedienen.

@@ -1,0 +1,43 @@
+# Architektur der Professional Experience & Organization Edition
+
+## Datenfluss
+
+Der statische Vite-Build startet React mit dem Hash-Pfad und einem lokalen Store. Die Kennung hinter dem Schrägstrich identifiziert die Veranstaltung. `#registry/0` zeigt etwa die Teilnehmer des Piloten. Das Feld `org` verweist auf eine Organisation ohne Abhängigkeit von Postleitzahl oder Bundesland. Ein neuer Termin kann bei gleichem Ort einem anderen Träger zugeordnet werden.
+
+| Datei | Aufgabe |
+|---|---|
+| `src/model.ts` | Typen, Ereignisse, Startzustand, Migration, Simulationsuhr |
+| `src/organization.ts` | Fiktive Identitäten, Organisationen, Mitgliedschaften, Gruppen, Stationen und Planlängen |
+| `src/work.ts` | Arbeitskontext, Profilwechsel, Bereichsfilter, lokaler Versand und CSV |
+| `src/main.tsx` | Hash-Navigation, Aktionshandler, öffentliche und persönliche Ansichten, Dialoge |
+| `src/Office.tsx`, `src/Roster.tsx` | Organisation, Planung, Mitglieder, Listen und Kolonne |
+| `src/participation.ts`, `src/CheckIn.tsx` | Einreichung, ID, Startnummer, Prüfung und Check-in |
+| `src/Tours.tsx`, `src/geometry.ts` | Tourkopien, Freigaben, Punktfolgen, Import, Distanz und Zeitplan |
+| `src/convoy.ts`, `src/Map.tsx`, `src/Dispatch.tsx` | Bewegungen, Leaflet, Meldungen, Schichten und Leitstelle |
+| `src/Guide.tsx`, `src/Scenes.tsx` | Erläuterungen und vorbereitete Rollenfolgen |
+
+Die Garage gehört einem Profil. Ein Eintrag verbindet eine Fahrt mit Fahrzeug und Fahrer. Die Ausweis-ID bleibt bei einer Änderung der Startnummer erhalten. Fiktive Listenfahrer werden direkt in den Einträgen verwaltet. Die Reihenfolge folgt zunächst der Gruppenreihenfolge und dann den Einträgen der jeweiligen Gruppe. Das Verschieben in eine andere Gruppe ändert die Gruppenzuordnung. Die Tabelle kann unabhängig davon sortiert werden.
+
+Jedes Profil hat eigene Einstellungen, Favoriten und Radarziele. Der Nachrichtenverlauf unterscheidet Veranstaltungs- und Organisationskontext. Die öffentliche Detailseite zeigt ausschließlich öffentliche Meldungen. Bei der Vorfallbearbeitung öffnet die Veröffentlichung einen getrennten Textentwurf ohne Übernahme interner Kommentare. Der Rollenwechsel im Studio ist frei. Die zusätzliche Rollenvorschau prüft die Mitgliedschaft für Veranstalterseiten und Leitstelle. Die Leitung kann alle Bereiche der Organisation öffnen, weitere Rollen erhalten entsprechend ihrer Aufgabe Teilbereiche. Die gesamte Datenbank bleibt für den Browser einsehbar.
+
+## Simulation
+
+Ein Zeitgeber aktualisiert jede aktive Fahrt separat. Ein Zeitschritt multipliziert Sekunden mit dem Zeitfaktor und rechnet in Minuten um. Verzögerungen verbrauchen zuerst Wartezeit. Die Prognose enthält bereits abgewartete und noch ausstehende Verzögerung. Pause und GPS-Ausfall halten den Modellzustand fest. Bei Signalverlust wird die Prognose ausgesetzt. Die Studio-Pause hält alle Simulationen an.
+
+Die Fahrzeit eines Abschnitts ergibt sich aus Kilometern geteilt durch km/h mal 60, zuzüglich Halt am vorigen Punkt. Die Position wird innerhalb einer Polylinie nach zurückgelegter Länge interpoliert. Jede nachfolgende Gruppe fährt maximal so schnell wie die langsamste Gruppe vor ihr. Geplante Abstände, Fahrzeuglängen und 18 Sekunden Puffer je Gruppenübergang versetzen die Gruppen zeitlich. Bei identischer Ausgangslage und gleichen Schritten ist die Bewegung reproduzierbar. Die Anzeige zeigt den simulierten Abstand zwischen Spitze und Schluss, die Aufstellung die statische Planlänge. Die aktuelle Geschwindigkeit ist bei einem Halt null. Es handelt sich um ein Gruppenmodell ohne Fahrzeugdynamik, Rückstau oder Echtzeit-GPS.
+
+Die letzte intern veröffentlichte Strecke bleibt während der Bearbeitung aktiv. Beim Wechsel nach Fahrtbeginn muss die Simulation pausiert sein. Tempo und Geometrie einschließlich der Halte bis zum nächsten Streckenpunkt müssen übereinstimmen. Sonst bleibt der alte Stand erhalten. Posten werden dem räumlich nächsten Wegpunkt zugeordnet. Bei mehr als 50 Metern Versatz verlangt die Planung eine erneute Prüfung. Der Versionsspeicher hält die letzten acht abgelösten Freigaben als Kopien vor.
+
+## Straßenverlauf und Offline-Betrieb
+
+Die vier vorberechneten OSRM-Verläufe in `src/roads.json` sind lokale OSM-Auszüge. „Straße anpassen“ sucht für alle Punkte desselben Korridors in aufsteigender Reihenfolge den jeweils nächsten Stützpunkt im Umkreis von 250 Metern. Ohne Treffer bleibt der Entwurf unverändert. Imports behalten die Zwischengeometrie in Stützpunkten. Direkte Verbindungen und geänderte Abschnitte sind Luftlinien. Einschränkungen sind Hinweise, keine automatische Durchfahrtsprüfung oder Genehmigung.
+
+Für automatisches freies Routing wurde der öffentliche [OSRM-Dienst](https://routing.openstreetmap.de/about.html) geprüft. Die [Bedingungen des FOSSGIS](https://www.fossgis.de/arbeitsgruppen/osm-server/nutzungsbedingungen/) verlangen unter anderem einen erreichbaren Betreiberkontakt und höchstens eine Anfrage pro Sekunde. Für diese öffentliche Demo ist kein solcher Kontakt hinterlegt. Ein dauerhafter Betrieb ist nicht garantiert. Die Edition sendet deshalb keine Touren an diesen Dienst. Es entstehen keine Routing-API-Gebühren. Für einen späteren Dienst sind Betriebskosten, Lastgrenzen, Datenschutz und Lastwagenprofile vor der Auswahl zu prüfen.
+
+Der Service Worker speichert nur eigene Dateien einschließlich lokaler Kartenlogik. Externe Kacheln werden bei Bedarf online in Leaflet angezeigt. Nach erstmaliger Aktivierung bleiben die Kernabläufe auf dem lokalen Raster nutzbar. Es gibt keine automatische Nachlieferung von Offline-Änderungen an andere Geräte.
+
+## Persistenz und Ausbau
+
+`lichterhub-v3` speichert den Zustand als JSON, nach Aktionen und etwa alle fünf Sekunden. Ist noch kein v3 vorhanden, wird das alte v2-Schema übernommen. Der alte Schlüssel bleibt für die Rückkehr erhalten. Bestehende Anmeldungen werden übernommen. Um alle neuen Musterfahrer zu sehen, nach einem Export im Präsentationsstudio die Ausgangsdaten wiederherstellen. Kein automatischer Import des gesamten JSON-Exports. Bei erschöpftem localStorage erscheint ein Hinweis, weitere Änderungen bleiben gegebenenfalls nur im Speicher des Tabs.
+
+Für einen Produktivbetrieb müssen Schreiboperationen und Zugriffskontrolle auf einen Server umziehen. Sinnvoll sind Postgres und PostGIS mit Organisations- und Veranstaltungskennungen, serverseitig kontrollierte Mitgliedschaften, transaktionale Teilnahme- und Check-in-Operationen sowie versionierte Ereignisse für WebSockets. Die öffentliche Projektion darf nur ausdrücklich freigegebene Inhalte und aggregierte Positionsdaten liefern. Eine Datenschutzprüfung und ein eigenes Sicherheitskonzept bleiben Voraussetzung.
