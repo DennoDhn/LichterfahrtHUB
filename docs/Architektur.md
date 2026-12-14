@@ -14,7 +14,10 @@ Der statische Vite-Build startet React mit dem Hash-Pfad und einem lokalen Store
 | `src/participation.ts`, `src/CheckIn.tsx` | Einreichung, ID, Startnummer, Prüfung und Check-in |
 | `src/Tours.tsx`, `src/geometry.ts` | Tourkopien, Freigaben, Punktfolgen, Import, Distanz und Zeitplan |
 | `src/convoy.ts`, `src/Map.tsx`, `src/Dispatch.tsx` | Bewegungen, Leaflet, Meldungen, Schichten und Leitstelle |
-| `src/Guide.tsx`, `src/Scenes.tsx` | Erläuterungen und vorbereitete Rollenfolgen |
+| `src/Guide.tsx`, `src/Scenes.tsx` | Erläuterungen, Problemhinweise und vorbereitete Rollenfolgen |
+| `src/Home.tsx`, `src/Studio.tsx` | Öffentliche Startseite und Präsentationsstudio mit Vorführmodi |
+| `src/Brand.tsx`, `src/germany.json` | Fahrzeugsymbole, Deutschlandkarte, Projektion |
+| `src/signature.css` | Designsystem 2.0: Tokens und Signature-Komponenten |
 
 Die Garage gehört einem Profil. Ein Eintrag verbindet eine Fahrt mit Fahrzeug und Fahrer. Die Ausweis-ID bleibt bei einer Änderung der Startnummer erhalten. Fiktive Listenfahrer werden direkt in den Einträgen verwaltet. Die Reihenfolge folgt zunächst der Gruppenreihenfolge und dann den Einträgen der jeweiligen Gruppe. Das Verschieben in eine andere Gruppe ändert die Gruppenzuordnung. Die Tabelle kann unabhängig davon sortiert werden.
 

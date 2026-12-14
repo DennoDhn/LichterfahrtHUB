@@ -1,14 +1,14 @@
 # LichterfahrtHUB Deutschland
 
-**0.3.0 · Professional Experience & Organization Edition** — Entdecken. Teilnehmen. Organisieren. Live erleben.
+**0.4.0 · Signature Edition** — Entdecken. Teilnehmen. Organisieren. Live erleben.
 
 Eine lokale Vorführanwendung für Lichterfahrten in allen 16 Bundesländern. Veranstalter können den Weg vom ersten Interesse bis zur Einsatzleitung aus sechs Perspektiven zeigen. Alle Personen, Termine und Unterstützer sind Beispiele. Für die Vorführung ausschließlich fiktive Angaben eingeben.
 
-[Website](https://dennodhn.github.io/LichterfahrtHUB/) · [Vorführung](docs/Vorfuehrung.md) · [Änderungen und Bildvergleich](docs/Release.md) · [Architektur](docs/Architektur.md) · [Umfang und offene Punkte](docs/Matrix.md)
+[Website](https://dennodhn.github.io/LichterfahrtHUB/) · [Präsentationsstudio](https://dennodhn.github.io/LichterfahrtHUB/#studio/0) · [Vorführung](docs/Vorfuehrung.md) · [Release 0.4.0 mit Vorher-Nachher](docs/Release-0.4.md) · [Changelog](CHANGELOG.md) · [Release 0.3.0](docs/Release.md) · [Architektur](docs/Architektur.md) · [Umfang und offene Punkte](docs/Matrix.md)
 
 ## Einstieg für die Vorführung
 
-**Demo → Präsentation starten** führt in 20 Schritten durch die Pilotfahrt. Für gezielte Termine stehen im selben Menü sieben kurze Szenarien bereit. Jeder bestätigte Neustart ersetzt die aktuellen lokalen Daten. Ein separates Browserprofil ist für die Vorführung sinnvoll.
+Das **Präsentationsstudio** (`#studio/0`, auch über Demo oder den Footer erreichbar) bietet vier Modi: Kurzvorstellung (≈ 3 Min., 9 Stationen), Standardvorstellung (≈ 10 Min., 20 Schritte), Ausführliche Vorführung (≈ 30 Min., Standard plus alle Vertiefungen) und Freie Erkundung. Dazu kommen neun einzeln startbare Szenarien. In der Leitstelle spielt der Simulator zusätzlich eine neunstufige Pannenkette ab. Jeder bestätigte Neustart ersetzt die aktuellen lokalen Daten. Ein separates Browserprofil ist für die Vorführung sinnvoll.
 
 * [Veranstalterportal](https://dennodhn.github.io/LichterfahrtHUB/#portal/0) mit Veranstaltungswechsel, Vorbereitung und Schnellzugriffen
 * [Teilnehmerliste](https://dennodhn.github.io/LichterfahrtHUB/#registry/0) und [Aufstellung](https://dennodhn.github.io/LichterfahrtHUB/#convoy/0) für Schwanewede
@@ -40,6 +40,7 @@ In einem zweiten Terminal ausführen.
 export URL=http://localhost:4173/
 npm run e2e
 npm run e2e:org
+npm run e2e:signature
 npm run visual
 ```
 
@@ -58,6 +59,7 @@ Der Workflow prüft bei Push und Pull Request Lint, Tests und Build und bereitet
 * React und TypeScript, Vite, Lucide, QRCodeSVG und dynamisch geladenes Leaflet. Die Schrift Manrope liegt lokal, Lizenz in public/Manrope.txt. Die Fahrzeugbilder sind KI-generierte Symbolbilder, für die Website lokal in WebP aufbereitet.
 * src/style.css sowie src/premium.css und src/edition.css definieren Midnight Black, Navy, Surface, Gold und typografische Regeln. Flex- und Grid-Layouts mit mobiler Navigation, Dialogen, Fokusindikatoren und reduzierter Bewegung.
 * src/model.ts hält Ausgangszustand, lokale Datenübernahme und Zeitschritt. src/participation.ts vergibt Ausweisnummern je Veranstaltung und prüft Check-ins. src/geometry.ts berechnet Zeit und Position entlang der Strecken. Sechs Organisationen mit Mitgliedschaften verwalten Veranstaltungen unabhängig vom Veranstaltungsort. Jede Fahrt hält Routenkopie, Entwurf, Alternative, Meldungen, Aufgaben, Module, Teilnahme und Simulationsdaten. Mehrere Anmeldungen im selben Profil haben jeweils eine eigene Nummer und einen eigenen Status. Die Garage wird über eine Fahrzeug-ID verknüpft.
+* src/Home.tsx ist die öffentliche Startseite, src/Studio.tsx das Präsentationsstudio, src/Brand.tsx enthält die eigenen SVG-Fahrzeugsymbole und die Offline-Deutschlandkarte (Umriss: Natural Earth 1:50m, gemeinfrei, src/germany.json). src/signature.css ist das Designsystem 2.0 und wird zuletzt geladen.
 * src/main.tsx enthält Navigation, Ansichten, Rollenwechsel und Präsentationssteuerung. Calendar, Map, CheckIn und Extras kapseln Spezialansichten. Ein gemeinsamer Zustand steuert alle Ansichten im Tab. LocalStorage unter lichterhub-v3 speichert Änderungen sowie periodisch den Fortschritt. Bei nicht lesbarem Speicher wird ein Ausgangszustand geladen. Keine Synchronisation zwischen Tabs oder Geräten.
 * Vier Routen nutzen lokal gespeicherte Straßenabschnitte. Weitere und frei geänderte Abschnitte verbinden Koordinaten direkt. Die Entfernung folgt einer lokalen equirektangulären Näherung in Kilometern. Fahrzeit und Positionen richten sich nach Entfernung, Plantempo, Halten und Gruppenlimits. Die Leitstelle zeigt Spitze, Gruppen und Schluss. Demo-Verzögerungen verbrauchen Simulationszeit vor der Weiterfahrt. Nur für Vorführungen, ohne Verkehrsregelung, Navigation oder behördliche Freigabe.
 * cache.js erstellt einen versionierten Service Worker für den relativen Scope. Nach dem ersten vollständigen Laden und Aktivieren stehen Dateien lokal zur Verfügung. Updates laden einen neuen Cache und entfernen frühere HUB-Caches. Bei einer neuen Version die Seite neu öffnen. Installation über das Browsermenü bei unterstütztem HTTPS-Browser.
@@ -69,11 +71,11 @@ Die Detailkarten laden bei verfügbarer Verbindung Standardkarten von tile.opens
 
 Kartendaten und Streckenauszüge © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Die Datei src/roads.json enthält vier verarbeitete Auszüge unter ODbL. Berechnung einmalig mit [OSRM](https://project-osrm.org/), Profil driving. Keine Eignungsprüfung für Konvois oder Großfahrzeuge. [Kachelrichtlinie](https://operations.osmfoundation.org/policies/tiles/).
 
-## Visuelle Tests und Rückkehr zu 0.2.0
+## Visuelle Tests und Rückkehr zu einer früheren Version
 
 Für den Bildlauf URL auf die zu prüfende Instanz mit abschließendem Schrägstrich setzen und `node tests/visual.js bilder` ausführen. Die Aufnahmen stehen unter /tmp/bilder. Für den lokalen Vergleich die Ausgabe dist unter /LichterfahrtHUB/ ausliefern. Ein neuer Browserkontext schützt die eigenen Beispieldaten.
 
-Der Tag v0.2.0 verweist auf cda5f9c. Bei Bedarf einen neuen Branch auf dem aktuellen main anlegen, mit `git restore --source=v0.2.0 --staged --worktree -- .` in einem **sauberen, separaten Checkout** den Stand übernehmen, prüfen und als neuen Commit über main ausliefern. Die Historie bleibt erhalten. Das betrifft den Code. Vor einem Versionswechsel die Demo-Daten separat exportieren. Für die ältere Version ein sauberes Browserprofil verwenden. Der Browser kann beim ersten Aufruf noch eine bereits installierte PWA-Version zeigen. Nach dem Update erneut laden.
+Der Tag v0.3.0 verweist auf e3abaf0, v0.2.0 auf cda5f9c. Bei Bedarf einen neuen Branch auf dem aktuellen main anlegen, mit `git restore --source=v0.3.0 --staged --worktree -- .` (oder v0.2.0) in einem **sauberen, separaten Checkout** den Stand übernehmen, prüfen und als neuen Commit über main ausliefern. Die Historie bleibt erhalten. Das betrifft den Code. Vor einem Versionswechsel die Demo-Daten separat exportieren. Für die ältere Version ein sauberes Browserprofil verwenden. Der Browser kann beim ersten Aufruf noch eine bereits installierte PWA-Version zeigen. Nach dem Update erneut laden.
 
 ## Ausbau zum Produkt
 

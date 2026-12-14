@@ -4,7 +4,7 @@
 
 Die [Startseite](https://dennodhn.github.io/LichterfahrtHUB/) in einem separaten Browserprofil online laden. Nach Aktivierung des Service Workers einmal neu laden. Am Veranstaltungsort bei Bedarf offline prüfen. Ohne Hintergrundkarten ist das lokale Raster mit Strecken und Markern verfügbar.
 
-Unter **Demo → Präsentation starten** die Rückfrage bestätigen. Jeder Start einer Führung oder eines einzelnen Szenarios ersetzt sämtliche Änderungen dieses Browserprofils. Bei Bedarf vorher unter Plattformadmin den Datenexport sichern. Eine Wiederaufnahme aus diesem Export ist nicht vorgesehen.
+Im **Präsentationsstudio** (`#studio/0`) einen Modus wählen: Kurzvorstellung für etwa drei Minuten, Standardvorstellung für die folgenden zehn Minuten oder Ausführliche Vorführung mit anschließenden Vertiefungen. Die Rückfrage bestätigen. Jeder Start einer Führung oder eines einzelnen Szenarios ersetzt sämtliche Änderungen dieses Browserprofils. Bei Bedarf vorher unter Plattformadmin den Datenexport sichern. Eine Wiederaufnahme aus diesem Export ist nicht vorgesehen.
 
 Die goldene Taste im oberen Streifen führt den nächsten Schritt mit Beispieldaten aus. Mit Pause bleibt Zeit für Fragen. Das Kreuz beendet die Führung und erhält den aktuellen Stand. Bei manuellen Abzweigungen über Demo neu starten. Für den Rundgang im selben Tab bleiben.
 
@@ -21,9 +21,17 @@ Die goldene Taste im oberen Streifen führt den nächsten Schritt mit Beispielda
 | 8–9 Min. | 17–18 | Prognose aus Sicht einer Familie zeigen. In der Leitstelle den gelösten Fall und Verlauf erklären. |
 | 9–10 Min. | 19–20 | Die Fahrt fortsetzen und abschließen. Die Wartezeit bleibt in der Berechnung. Die Runde endet im Rückblick. |
 
+## Kurzvorstellung in drei Minuten
+
+Neun Stationen: Startseite, Schwanewede, Anmeldung, Pass, Live-Start, Leitstelle, öffentlicher Hinweis, Zuschauer-Radar und Abschluss. Die Zwischenschritte werden im Hintergrund ausgeführt, damit Anmeldung, Freigabe und Vorfall zusammenpassen. Die Zeile „Bisher“ in der Führung nennt das Problem, das der jeweilige Schritt löst.
+
+## Pannenkette in der Leitstelle
+
+In `#control/1` unter **Simulator** „Pannenkette starten“ wählen und Schritt für Schritt erklären: Meldung, Quittierung, Übernahme, Halt, neue Prognose, freigegebener Hinweis, Zuschaueransicht, Abschluss, Weiterfahrt.
+
 ## Vertiefung in etwa 25 Minuten
 
-Im Präsentationsstudio eines der sieben Themen auswählen. Die kurzen Abläufe stellen ihren jeweiligen Startzustand her. Nach „Frei erkunden“ die nachstehenden Schritte manuell ausprobieren.
+Im Präsentationsstudio eines der neun Themen auswählen. Neu sind „Digitaler Teilnehmerausweis“ und „Ankunftsprognose für Zuschauer“. Die kurzen Abläufe stellen ihren jeweiligen Startzustand her. Nach „Frei erkunden“ die nachstehenden Schritte manuell ausprobieren.
 
 | Thema | Dauer | Geeignete Demonstration |
 |---|---|---|
