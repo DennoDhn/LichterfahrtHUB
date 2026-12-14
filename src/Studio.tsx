@@ -76,6 +76,7 @@ export function Studio({
   reset,
   exportData,
   profile,
+  time,
 }: {
   startTour: (m: TourMode) => void
   startScene: (i: number) => void
@@ -84,6 +85,7 @@ export function Studio({
   reset: () => void
   exportData: () => void
   profile: ReactNode
+  time: ReactNode
 }) {
   return (
     <div className="studio">
@@ -198,6 +200,7 @@ export function Studio({
         </h2>
         <div className="studio-tools-grid">
           <div>{profile}</div>
+          {time}
           <ul className="checklist">
             <li>Seite einmal online laden, dann funktioniert die Vorführung auch offline.</li>
             <li>Ein eigenes Browserprofil für Vorführungen verwenden.</li>

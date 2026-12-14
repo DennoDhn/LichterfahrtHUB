@@ -1,3 +1,4 @@
+import { clockStamp } from './clock'
 import { useState } from 'react'
 import { History, Upload, Route, Milestone } from 'lucide-react'
 import { type Work, data } from './work'
@@ -40,7 +41,7 @@ export function activate(e: Ride, points: Point[], title: string, speed = e.draf
     name: e.activeTour,
     points: structuredClone(e.route),
     kind: String(e.pace),
-    at: new Date().toLocaleString('de-DE'),
+    at: clockStamp(),
   })
   e.versions = e.versions.slice(0, 8)
   e.route = structuredClone(points)
@@ -145,7 +146,7 @@ export function Tours({ w }: { w: Work }) {
                 speed: e.draftSpeed,
                 points: structuredClone(e.draft),
                 kind: f.kind,
-                at: new Date().toLocaleString('de-DE'),
+                at: clockStamp(),
               })
               save('Tour gesichert')
               x.currentTarget.reset()

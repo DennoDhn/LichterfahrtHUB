@@ -1,3 +1,4 @@
+import { clockStamp, clockTime, nowMs } from './clock'
 import { useEffect, useState, lazy, type ReactNode } from 'react'
 import {
   Radio,
@@ -363,8 +364,8 @@ export function CaseExtras({ a, w }: { a: Issue; w: Work }) {
   return (
     <div>
       <small>
-        {a.opened ? new Date(a.opened).toLocaleString('de-DE') : 'Altbestand'} · Dauer{' '}
-        {Math.floor(((a.closed ?? Date.now()) - (a.opened ?? Date.now())) / 60000)} min
+        {a.opened ? clockStamp(a.opened) : 'Altbestand'} · Dauer{' '}
+        {Math.floor(((a.closed ?? nowMs()) - (a.opened ?? nowMs())) / 60000)} min
       </small>
       <label>
         Team
@@ -372,7 +373,7 @@ export function CaseExtras({ a, w }: { a: Issue; w: Work }) {
           value={a.team || ''}
           onChange={(x) => {
             a.team = x.target.value
-            a.history.push(new Date().toLocaleTimeString('de-DE') + ' · Team ' + a.team)
+            a.history.push(clockTime() + ' · Team ' + a.team)
             w.save()
           }}
         >
@@ -391,7 +392,7 @@ export function CaseExtras({ a, w }: { a: Issue; w: Work }) {
           const v = data(x.currentTarget)
           if (v.kind === 'Abschlussbericht') a.resolution = v.note
           a.history.push(
-            new Date().toLocaleTimeString('de-DE') +
+            clockTime() +
               ' · ' +
               profiles[w.db.person] +
               ' · ' +

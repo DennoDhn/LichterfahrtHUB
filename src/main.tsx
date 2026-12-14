@@ -55,6 +55,8 @@ import './style.css'
 import './premium.css'
 import './edition.css'
 import './signature.css'
+import { TimeControl } from './TimeControl'
+import { bindClock, advance as advanceClock, clockTime, clockStamp, nowMs } from './clock'
 import {
   restore,
   seed,
@@ -75,6 +77,7 @@ import {
 } from './model'
 const Atlas = lazy(() => import('./Map'))
 let db = restore()
+bindClock(() => db.clock)
 const pages = [
   ...officePages,
   'home',
@@ -121,7 +124,7 @@ const steps = [
   'Fortsetzen',
   'Fahrt abschließen',
 ]
-const now = () => new Date().toLocaleTimeString('de-DE')
+const now = () => clockTime()
 const org = (e: Ride) => db.orgs[e.org].name
 const date = (e: Ride) =>
   new Date(e.date + 'T12:00').toLocaleDateString('de-DE', {
@@ -263,6 +266,7 @@ function App() {
       n = 0
     const timer = setInterval(() => {
       const t = performance.now()
+      if (!db.frozen) advanceClock(db.clock, Math.min(1, (t - last) / 1000))
       if (!db.frozen)
         db.events.forEach((r) => {
           tick(r, Math.min(1, (t - last) / 1000))
@@ -1250,7 +1254,7 @@ function App() {
   ) {
     e.issues.unshift({
       id: e.issues.length + 1,
-      opened: Date.now(),
+      opened: nowMs(),
       image,
       point: pointIndex,
       category,
@@ -1266,7 +1270,7 @@ function App() {
     save('Intern in der Demo-Leitstelle erfasst')
   }
   function assign(a: Issue, state: string, owner = a.owner) {
-    a.closed = states.indexOf(state) >= 4 ? Date.now() : undefined
+    a.closed = states.indexOf(state) >= 4 ? nowMs() : undefined
     a.status = state
     a.owner = owner
     a.history.push(now() + ' · ' + owner + ' · ' + state)
@@ -1937,7 +1941,7 @@ function App() {
       r.elapsed = 12
       r.issues.unshift({
         id: r.issues.length + 1,
-        opened: Date.now(),
+        opened: nowMs(),
         category: 'Fahrzeugpanne',
         note: 'Motor ausgefallen',
         place: position(r.route, r.elapsed).name,
@@ -2054,7 +2058,7 @@ function App() {
           owner: 'Nicht zugewiesen',
           place: r.route[1].name,
           status: 'Offen',
-          opened: Date.now(),
+          opened: nowMs(),
           history: [now() + ' · Teilnehmer'],
         })
       if (slide === 1) {
@@ -2099,7 +2103,7 @@ function App() {
           owner: 'Einsatzleitung',
           place: position(r.route, r.elapsed, r.pace).name,
           status: 'In Bearbeitung',
-          opened: Date.now(),
+          opened: nowMs(),
           history: [now() + ' · Einsatzleitung'],
         })
         r.messages.unshift({
@@ -2351,6 +2355,7 @@ function App() {
         reset={() => reset()}
         exportData={() => download('demo.json', JSON.stringify(db))}
         profile={profilePicker}
+        time={<TimeControl clock={db.clock} save={save} />}
       />
     ),
     garage,
@@ -2537,7 +2542,8 @@ function App() {
             </div>
           </nav>
           <small className="foot-legal">
-            Signature Edition 0.4.0 · Vorführanwendung mit fiktiven Daten und lokaler Simulation. Keine
+            Professional Operations Edition 0.5.0 · Demo-Zeit {clockStamp()}
+            {db.clock.mode === 'system' ? ' (Systemzeit)' : ' (simuliert)'} · Vorführanwendung mit fiktiven Daten und lokaler Simulation. Keine
             Zahlungsabwicklung, keine behördlichen Genehmigungen, kein Ersatz für den Notruf. Karten ©
             OpenStreetMap-Mitwirkende, Landesumriss Natural Earth.
           </small>

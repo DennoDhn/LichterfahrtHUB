@@ -1,3 +1,4 @@
+import { clockDate } from './clock'
 import type { Ride, Entry } from './model'
 export const accepted = ['Bestätigt', 'Eingecheckt', 'Teilgenommen']
 export function available(event: Ride, id: string) {
@@ -20,7 +21,7 @@ export function admit(event: Ride, car: string, people: string, trailer: string,
     car,
     user,
     number: start,
-    date: new Date().toISOString().slice(0, 10),
+    date: clockDate(),
     state: 'Eingereicht',
     group: 'A',
     people,

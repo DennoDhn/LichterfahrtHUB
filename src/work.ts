@@ -1,3 +1,4 @@
+import { clockTime, nowMs } from './clock'
 import type { Store, Ride, Entry } from './model'
 import { profiles } from './organization'
 export type Work = {
@@ -24,10 +25,10 @@ export function mail(w: Work, body: string, to: string, urgent = false) {
     to,
     urgent,
     read: false,
-    time: new Date().toLocaleTimeString('de-DE'),
+    time: clockTime(),
     author: db.person,
     seen: [db.person],
-    at: Date.now(),
+    at: nowMs(),
   }
   if (!m.body) return
   if (to === 'Organisation') db.orgMail.unshift({ ...m, org: e.org })

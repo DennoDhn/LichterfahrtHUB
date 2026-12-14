@@ -1,5 +1,6 @@
 import { equipment, organizations, vehicleTypes, vehicleLength } from './organization'
 import { presets, timeline, type Point } from './geometry'
+import { defaultClock } from './clock'
 export * from './geometry'
 export const regions = `Schwanewede|Niedersachsen|28790|53.23|8.59
 Hamburg|Hamburg|20095|53.55|10
@@ -172,6 +173,14 @@ export function create(i: number, id = i) {
   }
 }
 export type Ride = ReturnType<typeof create>
+/** Entwurf aus dem Veranstaltungsassistenten (noch nicht veröffentlicht). */
+export type Draft = {
+  id: string
+  step: number
+  updated: number
+  values: Record<string, string>
+  published?: number
+}
 export function seed() {
   return {
     version: 3,
@@ -191,6 +200,8 @@ export function seed() {
     selected: 0,
     step: -1,
     tour: 'standard' as string,
+    clock: defaultClock(),
+    drafts: [] as Draft[],
     hints: true,
     verified: [] as number[],
     settings: [] as string[],
@@ -243,6 +254,8 @@ export function restore() {
           return seed()
         d.preferences ??= {}
         d.tour ??= 'standard'
+        d.clock ??= defaultClock()
+        d.drafts ??= []
         d.events.forEach((r) => {
           r.hidden ??= false
           r.chain ??= -1

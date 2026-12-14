@@ -29,6 +29,7 @@ import { statuses, timeline } from './model'
 import { profiles, teamRoles, placed } from './organization'
 import { shortDate, data, type Work, memberPages } from './work'
 import Calendar from './Calendar'
+import { countdownText, startOf } from './clock'
 const links = [
   ['portal', 'Übersicht', LayoutDashboard],
   ['registry', 'Teilnehmer', UsersRound],
@@ -191,13 +192,7 @@ export function Dashboard({
   const counts = days.map((d) => e.entries.filter((a) => (a.date || 'Altbestand') === d).length)
   const max = Math.max(1, ...counts)
   const points = counts.map((c, i) => [(i * 360) / Math.max(1, days.length - 1), 97 - (85 * c) / max])
-  const start = Date.parse(e.date + 'T' + e.start)
-  const berlin = new Intl.DateTimeFormat('sv-SE', {
-    timeZone: 'Europe/Berlin',
-    dateStyle: 'short',
-    timeStyle: 'medium',
-  }).format(new Date())
-  const remaining = Math.ceil((start - Date.parse(berlin.replace(' ', 'T'))) / 60000)
+  const remaining = countdownText(startOf(e))
   const duration = timeline(e.route, e.pace).at(-1)!
   return (
     <>
@@ -218,14 +213,9 @@ export function Dashboard({
             ? 'Im Einsatz'
             : e.status === 2
               ? 'Abgeschlossen'
-              : remaining <= 0
+              : !remaining
                 ? 'Starttermin verstrichen'
-                : 'Start in ' +
-                  (remaining >= 1440 ? Math.floor(remaining / 1440) + ' Tg. ' : '') +
-                  Math.floor((remaining % 1440) / 60) +
-                  ' Std. ' +
-                  (remaining % 60) +
-                  ' Min.'}
+                : 'Start in ' + remaining}
         </div>
       </section>
       <Metrics

@@ -1,5 +1,6 @@
 // Public brand world: the first contact with LichterfahrtHUB.
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { nowMs, startOf } from './clock'
 import {
   ArrowRight,
   ArrowUpRight,
@@ -31,7 +32,7 @@ export const zones: Record<string, string[]> = {
   Süden: ['Bayern', 'Baden-Württemberg'],
 }
 const day = (r: Ride) => new Date(r.date + 'T12:00')
-const startsAt = (r: Ride) => new Date(r.date + 'T' + r.start + ':00+01:00').getTime()
+const startsAt = startOf
 
 /** Live state of one convoy, derived from the shared simulation model. */
 export function liveOf(r: Ride) {
@@ -52,9 +53,9 @@ export function liveOf(r: Ride) {
 }
 
 function useNow(ms = 1000) {
-  const [now, set] = useState(Date.now())
+  const [now, set] = useState(nowMs())
   useEffect(() => {
-    const t = setInterval(() => set(Date.now()), ms)
+    const t = setInterval(() => set(nowMs()), ms)
     return () => clearInterval(t)
   }, [ms])
   return now
