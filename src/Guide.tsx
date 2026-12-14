@@ -21,6 +21,29 @@ const value = [
   'Der Konvoi fährt weiter. Die Verspätung bleibt berücksichtigt.',
   'Die Fahrt ist beendet und im Archiv verfügbar.',
 ]
+// What a presenter can say before showing the solution.
+const problem = [
+  'Lichterfahrten sind über Vereinsseiten und soziale Netzwerke verstreut.',
+  'Familien suchen Termin, Strecke und Parkmöglichkeiten an vielen Stellen.',
+  'Teilnehmer füllen jedes Jahr dieselben Formulare aus.',
+  'Anmeldungen kommen per Mail, Telefon und Messenger.',
+  'Das Team überträgt Fahrzeugdaten von Hand in Tabellen.',
+  'Ohne klare Freigabe wissen Fahrer nicht, ob sie dabei sind.',
+  'Startnummern und Sammelpunkte stehen auf Zetteln.',
+  'Am Sammelpunkt fehlt der Überblick, wer schon da ist.',
+  'Streckenpläne und Zeitpläne passen oft nicht zusammen.',
+  'Nach dem Start weiß niemand genau, wo der Konvoi ist.',
+  'Lücken zwischen Gruppen fallen erst spät auf.',
+  'Pannen werden zuerst per Zuruf weitergegeben.',
+  'Meldungen gehen im Funkverkehr unter.',
+  'Unklar bleibt, wer sich kümmert.',
+  'Ein Halt verschiebt alle Zeiten, ohne dass es jemand erfährt.',
+  'Zuschauer warten in der Kälte ohne Information.',
+  'Familien wissen nicht, wann der Konvoi bei ihnen ist.',
+  'Nach dem Einsatz fehlt eine nachvollziehbare Dokumentation.',
+  'Nach einer Störung muss die Weiterfahrt koordiniert werden.',
+  'Nach der Fahrt verschwinden Bilder und Erfahrungen.',
+]
 export function Guide({
   frozen,
   pause,
@@ -31,7 +54,13 @@ export function Guide({
   hide,
   advance,
   close,
+  index,
+  total,
+  mode,
 }: {
+  index: number
+  total: number
+  mode: string
   frozen: boolean
   pause: () => void
   step: number
@@ -46,9 +75,14 @@ export function Guide({
     <section className="guide" aria-label="Präsentation">
       <div aria-live="polite">
         <small>
-          {step + 1} / 20 · {role} · {title}
+          {mode} · {index + 1} / {total} · {role} · {title}
         </small>
-        {!hide && <span>{value[step]}</span>}
+        {!hide && (
+          <>
+            <em className="problem">Bisher: {problem[step]}</em>
+            <span>{value[step]}</span>
+          </>
+        )}
       </div>
       <button className="freeze" onClick={pause}>
         {frozen ? 'Fortsetzen' : 'Pause'}
@@ -60,7 +94,7 @@ export function Guide({
       <button className="exit" aria-label="Führung beenden" onClick={close}>
         <X />
       </button>
-      <progress value={step + 1} max={20} />
+      <progress value={index + 1} max={total} />
     </section>
   )
 }

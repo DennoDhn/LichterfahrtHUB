@@ -7,6 +7,9 @@ import { Tours, activate } from './Tours'
 import { mail, switchPerson, memberPages } from './work'
 import { available, accepted, admit, checkIn } from './participation'
 import { Guide } from './Guide'
+import { Home, zones } from './Home'
+import { VehicleIcon } from './Brand'
+import { Studio, tours, type TourMode } from './Studio'
 import { mode, pathOf } from './geometry'
 import {
   UsersRound,
@@ -21,7 +24,7 @@ import {
   CircleCheck,
 } from 'lucide-react'
 import Calendar from './Calendar'
-import { Report, Materials, Partners } from './Extras'
+import { Report, Materials } from './Extras'
 import { CheckIn } from './CheckIn'
 import { lazy, Suspense, useReducer, useState, useEffect, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -45,13 +48,13 @@ import {
   Share2,
   X,
   Menu,
-  Plus,
   Clock,
 } from 'lucide-react'
 import '@fontsource-variable/manrope/index.css'
 import './style.css'
 import './premium.css'
 import './edition.css'
+import './signature.css'
 import {
   restore,
   seed,
@@ -93,6 +96,7 @@ const pages = [
   'favorites',
   'archive',
   'calendar',
+  'studio',
 ]
 const rolePages = ['home', 'profile', 'portal', 'control', 'post', 'admin']
 const steps = [
@@ -161,6 +165,7 @@ function App() {
     [kind, K] = useState(''),
     [day, D] = useState(''),
     [radius, U] = useState(''),
+    [zone, Z] = useState(''),
     [sort, S] = useState('Datum'),
     [stage, J] = useState(0),
     [car, C] = useState('D1'),
@@ -300,7 +305,6 @@ function App() {
     ]),
   ]
   const visible = db.events.filter(listed)
-  const running = visible.filter((r) => r.status === 1)
   const button = (title: ReactNode, action: () => void, cls = '', disabled = false) => (
     <button className={cls} disabled={disabled} onClick={action}>
       {title}
@@ -391,9 +395,11 @@ function App() {
     K('')
     D('')
     U('')
+    Z('')
   }
-  function discover(to: string) {
+  function discover(to: string, area = '') {
     resetFilters()
+    if (zones[area]) Z(area)
     go(to)
   }
   const search = (
@@ -418,88 +424,19 @@ function App() {
       </button>
     </form>
   )
-  const heading = (title: ReactNode, to: string) => (
-    <div className="between">
-      <h2>{title}</h2>
-      {button(
-        <>
-          Alle anzeigen <ArrowRight />
-        </>,
-        () => discover(to),
-        'text',
-      )}
-    </div>
-  )
   const home = p === 'home' && (
-    <>
-      <div className="hero">
-        <div className="wrap">
-          <div className="eyebrow">Lichterfahrten in ganz Deutschland</div>
-          <h1>
-            Wir bringen Deutschland
-            <br />
-            <em>zum Leuchten.</em>
-          </h1>
-          <p>Entdecken. Teilnehmen. Organisieren. Live erleben.</p>
-          {search}
-          <div className="row">
-            {button(
-              <>
-                <Radio /> Live-Fahrten
-              </>,
-              () => discover('live'),
-              'ghost',
-            )}
-            {link(
-              <>
-                <Plus /> Eigene Fahrt planen
-              </>,
-              'portal',
-              'ghost',
-            )}
-          </div>
-        </div>
-      </div>
-      <div className="wrap block">
-        {heading(
-          <>
-            <Radio /> Jetzt live <sup>{running.length}</sup>
-          </>,
-          'live',
-        )}
-        {cards(running.slice(0, 3))}
-        {heading('Kommende Lichterfahrten', 'events')}
-        {cards(
-          visible
-            .filter((r) => !r.status)
-            .sort((a, b) => a.date.localeCompare(b.date))
-            .slice(0, 3),
-        )}
-        {heading('Deutschland entdecken', 'map')}
-        {visible.length ? (
-          <Atlas events={visible} open={(r) => go('ride', r)} />
-        ) : (
-          <p>Zurzeit sind keine Fahrten veröffentlicht.</p>
-        )}
-        <div className="cards">
-          {[
-            ['Mitfahren', 'Fahrzeug auswählen und anmelden', 'garage'],
-            ['Organisieren', 'Route und Einsätze planen', 'portal'],
-            ['Rückblicke', 'Bilder vergangener Fahrten', 'archive'],
-          ].map(([a, b, c], i) => (
-            <button key={c} className="box" onClick={() => go(c)}>
-              {[<Tractor />, <Route />, <CalendarDays />][i]}
-              <span>
-                {a}
-                <small>{b}</small>
-              </span>
-              <ArrowRight />
-            </button>
-          ))}
-        </div>
-        <Partners events={visible} />
-      </div>
-    </>
+    <Home
+      db={db}
+      events={visible}
+      search={search}
+      open={(r, to = 'ride') => go(to, r)}
+      go={(to) => (to === 'control' ? role(3) : go(to))}
+      discover={discover}
+      toggleFav={(r) => {
+        r.fav = !r.fav
+        save(r.fav ? 'Als Favorit gespeichert' : 'Favorit entfernt')
+      }}
+    />
   )
   const q = query.trim().toLowerCase(),
     origin = visible.find((r) => [r.city.toLowerCase(), r.zip].includes(q))
@@ -510,6 +447,7 @@ function App() {
         (p !== 'archive' || r.status === 2) &&
         (p !== 'favorites' || r.fav) &&
         (!region || r.state === region) &&
+        (!zone || zones[zone].includes(r.state)) &&
         (!kind || vehicleClasses(r).includes(kind)) &&
         (!day || r.date === day) &&
         (!filter ||
@@ -547,7 +485,7 @@ function App() {
       {search}
       <button className="filter-toggle" aria-expanded={filters} onClick={() => showFilters(!filters)}>
         <SlidersHorizontal /> Filter & Sortierung{' '}
-        <b>{[region, kind, filter, radius, day].filter(Boolean).length || ''}</b>
+        <b>{[region, kind, filter, radius, day, zone].filter(Boolean).length || ''}</b>
         <ChevronDown />
       </button>
       <div className={'row filters ' + (filters ? 'shown' : '')}>
@@ -559,6 +497,11 @@ function App() {
         {select('Sortieren', sort, ['Datum', 'Ort'], S)}
         {button('Zurücksetzen', resetFilters)}
       </div>
+      {zone && (
+        <button className="chip on" onClick={() => Z('')} aria-label={'Region ' + zone + ' entfernen'}>
+          <MapPin /> Region {zone} <X />
+        </button>
+      )}
       {radius && !origin && (
         <p>Für den Umkreis bitte einen vollständigen Demo-Ort oder eine Demo-PLZ eingeben.</p>
       )}
@@ -702,110 +645,212 @@ function App() {
       </div>
     </div>
   )
+  const passField = (label: string, value: ReactNode) => (
+    <div>
+      <dt>{label}</dt>
+      <dd>{value}</dd>
+    </div>
+  )
   const pass =
     p !== 'pass' ? null : entry ? (
-      <div className="box narrow ticket">
-        <div className="pass-top">
-          <img src="./mark.svg" width="54" alt="" />
-          Lichterfahrt<b>HUB</b>
-          <span>DEMO</span>
-        </div>
-        <small>
-          <TicketCheck /> Teilnehmerpass · {entry.id}
-        </small>
-        <h2>{e.name}</h2>
-        {own.length > 1 && (
-          <select
-            aria-label="Pass wechseln"
-            value={entry.id}
-            onChange={(x) => passOf(e, x.target.value)}
-          >
-            {own.map((a) => (
-              <option key={a.id} value={a.id}>
-                {vehicle(a.car)} · {a.state}
-              </option>
-            ))}
-          </select>
-        )}
-        <div className="identity">
-          <b>
-            <small>START</small>
-            {String(numberOf(entry)).padStart(3, '0')}
-          </b>
-          <div>
-            {driver(entry)}
-            <small>{vehicle(entry.car)}</small>
-          </div>
-          <strong>{entry.state}</strong>
-        </div>
-        {accepted.includes(entry.state) && (
-          <>
-            {on(3) && (
-              <div className="code">
-                <QRCodeSVG value={entry.id} size={160} marginSize={4} />
-                <small>
-                  {date(e)} · {e.start} Uhr
-                </small>
-              </div>
-            )}
-            <p className="venue">
-              {on(2) &&
-                'Gruppe ' +
-                  entry.group +
-                  ' · ' +
-                  (e.groups.find((g) => g.name === entry.group)?.area || '') +
-                  ' · '}
-              {line[0].name}
-              <br />
-              Check-in {hm(-60)} Uhr · {org(e)}
+      <div className="pass-page">
+        <article className="event-pass" aria-label="Digitaler Teilnehmerpass">
+          <div className="pass-head" style={{ backgroundImage: 'url(' + photo(e.photo) + ')' }}>
+            <div className="pass-brand">
+              <img src="./mark.svg" width="44" height="32" alt="" />
+              <span>
+                Lichterfahrt<b>HUB</b>
+              </span>
+              <em>Demo</em>
+            </div>
+            <small>
+              <TicketCheck /> Teilnehmerpass · {entry.id}
+            </small>
+            <h2>{e.name}</h2>
+            <p>
+              {date(e)} · {e.start} Uhr · {e.city}
             </p>
-            {entry.state === 'Bestätigt' &&
-              on(3) &&
-              button('Demo-Check-in', () => updateState('Eingecheckt'), 'gold')}
-          </>
-        )}
-        {!accepted.includes(entry.state) &&
-          entry.state !== 'Storniert' &&
-          entry.state !== 'Abgelehnt' &&
-          button('Stornieren', () => updateState('Storniert'))}
-        {!e.status && on(0) && link('Weiteres Fahrzeug anmelden', 'join')}
-        {button('Zum Veranstalter', () => role(2))}
-        {button('Problem melden', () => setModal('Vorfall'))}
-        {link('Meine Nachrichten', 'news')}
+          </div>
+          {own.length > 1 && (
+            <select
+              className="pass-switch"
+              aria-label="Pass wechseln"
+              value={entry.id}
+              onChange={(x) => passOf(e, x.target.value)}
+            >
+              {own.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {vehicle(a.car)} · {a.state}
+                </option>
+              ))}
+            </select>
+          )}
+          <div className="pass-identity">
+            <div className="pass-number">
+              <small>Start</small>
+              <b>{String(numberOf(entry)).padStart(3, '0')}</b>
+            </div>
+            <div className="pass-driver">
+              <b>{driver(entry)}</b>
+              <span>
+                <VehicleIcon type={entry.type} size={18} /> {vehicle(entry.car)}
+              </span>
+              <span className={'pass-state st-' + entry.state.replace(/\s/g, '')}>{entry.state}</span>
+            </div>
+            <img
+              className="pass-car"
+              src={photo(Math.max(0, Math.min(types.indexOf(entry.type || 'Traktor'), 3)))}
+              alt=""
+            />
+          </div>
+          <div className="perforation" aria-hidden="true" />
+          {accepted.includes(entry.state) ? (
+            <div className="pass-body">
+              <dl className="pass-fields">
+                {on(2) && passField('Fahrzeuggruppe', 'Gruppe ' + entry.group)}
+                {on(2) &&
+                  passField(
+                    'Aufstellbereich',
+                    e.groups.find((g) => g.name === entry.group)?.area || '—',
+                  )}
+                {passField('Check-in', hm(-60) + ' Uhr')}
+                {passField('Sammelpunkt', line[0].name)}
+                {passField('Fahrzeugtyp', entry.type || '—')}
+                {passField('Ansprechpartner', db.orgs[e.org].contact + ' · ' + org(e))}
+              </dl>
+              {on(3) && (
+                <div className="pass-code">
+                  <QRCodeSVG
+                    value={entry.id}
+                    size={156}
+                    marginSize={3}
+                    title={'Check-in-Code ' + entry.id}
+                  />
+                  <small>Am Sammelpunkt vorzeigen</small>
+                </div>
+              )}
+            </div>
+          ) : (
+            <p className="pass-pending">
+              <Clock3 /> Die Anmeldung wird vom Veranstalter geprüft. Startnummer, Gruppe und QR-Code
+              erscheinen nach der Freigabe.
+            </p>
+          )}
+          <div className="pass-foot">
+            <span>{org(e)}</span>
+            <span>Fiktive Demodaten · kein gültiges Ticket</span>
+          </div>
+        </article>
+        <div className="pass-actions">
+          {entry.state === 'Bestätigt' &&
+            on(3) &&
+            button('Demo-Check-in', () => updateState('Eingecheckt'), 'gold')}
+          {!accepted.includes(entry.state) &&
+            entry.state !== 'Storniert' &&
+            entry.state !== 'Abgelehnt' &&
+            button('Stornieren', () => updateState('Storniert'))}
+          {!e.status && on(0) && link('Weiteres Fahrzeug anmelden', 'join')}
+          {button('Zum Veranstalter', () => role(2))}
+          {button('Problem melden', () => setModal('Vorfall'))}
+          {link('Meine Nachrichten', 'news')}
+        </div>
       </div>
     ) : (
       link('Veranstaltung suchen', 'events')
     )
+  const history = (id: string) =>
+    db.events.flatMap((r) => r.entries.filter((a) => a.car === id && !a.guest).map((a) => ({ r, a })))
   const garage = p === 'garage' && (
-    <>
-      <div className="between">
-        <h2>
-          <Tractor /> Meine Garage
-        </h2>
-        {button(
-          'Fahrzeug hinzufügen',
-          () => {
-            E('')
-            setModal('Fahrzeug')
-          },
-          'gold',
-        )}
+    <div className="garage">
+      <div className="sig-head">
+        <div>
+          <span className="kicker">Digitale Garage · {profiles[db.person]}</span>
+          <h2>
+            Meine Fahrzeuge <sup>{garageCars.length}</sup>
+          </h2>
+        </div>
+        <div className="row">
+          {link('Fahrt auswählen', 'events')}
+          {button(
+            'Fahrzeug hinzufügen',
+            () => {
+              E('')
+              setModal('Fahrzeug')
+            },
+            'gold',
+          )}
+        </div>
       </div>
-      {!garageCars.length && <p>Deine Garage ist leer. Lege dein erstes Demo-Fahrzeug an.</p>}
-      <div className="cards">
-        {garageCars.map((c) => (
-          <article key={c.id}>
-            <img src={photo(Math.min(types.indexOf(c.type), 3))} alt="Symbolfoto" />
-            <section>
-              <small>
-                {c.type} · {c.status}
+      {!garageCars.length && (
+        <div className="sig-empty">
+          <VehicleIcon type="Traktor" size={44} />
+          <h3>Deine Garage ist noch leer</h3>
+          <p>Lege dein erstes Demo-Fahrzeug an. Bei jeder Anmeldung übernimmst du es mit einem Tipp.</p>
+        </div>
+      )}
+      {garageCars.map((c) => {
+        const runs = history(c.id)
+        const len = (parseFloat(c.size) || 5) + (c.trailer === 'Ja' ? 5 : 0)
+        return (
+          <section className="vehicle-profile" key={c.id} aria-label={c.name}>
+            <div className="vehicle-photo">
+              <img
+                src={photo(Math.max(0, Math.min(types.indexOf(c.type), 3)))}
+                alt={'Symbolbild ' + c.type}
+              />
+              <span className="plate" aria-label="Fiktives Kennzeichen">
+                {c.plate}
+              </span>
+            </div>
+            <div className="vehicle-data">
+              <small className="vehicle-type">
+                <VehicleIcon type={c.type} size={20} /> {c.type}
+                <span className={'pill' + (c.status === 'Bereit' ? ' ok' : '')}>{c.status}</span>
               </small>
               <h3>{c.name}</h3>
-              <span className="plate">{c.plate}</span> {c.size}
-              <small>
-                {c.people} Begleitpersonen · Anhänger {c.trailer}
-              </small>
-              <p>{c.decor}</p>
+              <p className="decor">
+                <Sparkles /> {c.decor}
+              </p>
+              <dl className="spec">
+                <div>
+                  <dt>Maße L × B × H</dt>
+                  <dd>{c.size}</dd>
+                </div>
+                <div>
+                  <dt>Länge im Konvoi</dt>
+                  <dd>{len.toLocaleString('de-DE')} m</dd>
+                </div>
+                <div>
+                  <dt>Anhänger</dt>
+                  <dd>{c.trailer}</dd>
+                </div>
+                <div>
+                  <dt>Begleitung</dt>
+                  <dd>{c.people} Pers.</dd>
+                </div>
+              </dl>
+              <div className="history">
+                <b>Einsatzhistorie</b>
+                {runs.length ? (
+                  <ul>
+                    {runs.map(({ r, a }) => (
+                      <li key={a.id}>
+                        <button onClick={() => passOf(r, a.id)}>
+                          <span>
+                            {r.name}
+                            <small>
+                              {date(r)} · Nr. {numberOf(a)}
+                            </small>
+                          </span>
+                          <em className={'pass-state st-' + a.state.replace(/\s/g, '')}>{a.state}</em>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <small>Noch keine Teilnahme. Wähle eine Fahrt und melde das Fahrzeug an.</small>
+                )}
+              </div>
               <div className="row">
                 {button('Bearbeiten', () => {
                   E(c.id)
@@ -823,12 +868,11 @@ function App() {
                   db.events.some((r) => r.entries.some((a) => a.car === c.id)),
                 )}
               </div>
-            </section>
-          </article>
-        ))}
-      </div>
-      {link('Fahrt auswählen', 'events', 'gold')}
-    </>
+            </div>
+          </section>
+        )
+      })}
+    </div>
   )
   const model = db.cars.find((c) => c.id === editCar)
   const carForm = form(
@@ -1358,6 +1402,81 @@ function App() {
     ) : (
       <p>Streckenposten sind deaktiviert.</p>
     ))
+  // A reproducible incident chain: every step changes the shared model, nothing is random.
+  const chainSteps = [
+    ['Panne gemeldet', 'Ein Fahrer meldet über die App einen Motorausfall.'],
+    ['Leitstelle quittiert', 'Die Meldung ist mit Ort und Priorität eingegangen.'],
+    ['Bearbeiter übernimmt', 'Die Einsatzleitung ist für den Vorgang zuständig.'],
+    ['Gruppe hält an', 'Der Konvoi wartet sechs Minuten, bis die Strecke frei ist.'],
+    ['Prognose aktualisiert', 'Alle Durchfahrtszeiten verschieben sich automatisch.'],
+    ['Info freigegeben', 'Ein neutraler Hinweis ohne interne Details wird veröffentlicht.'],
+    ['Zuschauer informiert', 'Familien sehen Hinweis und neue Ankunftszeit.'],
+    ['Vorfall abgeschlossen', 'Lösung und Verlauf bleiben dokumentiert.'],
+    ['Fahrt fortgesetzt', 'Der Konvoi fährt weiter, die Wartezeit bleibt eingerechnet.'],
+  ] as const
+  function chainStep() {
+    const k = e.chain + 1
+    const a = e.issues.find((x) => x.category === 'Fahrzeugpanne' && states.indexOf(x.status) < 4)
+    if (k === 0) {
+      Object.assign(e, { paused: false, lost: false })
+      report(
+        'Fahrzeugpanne',
+        'Motor ausgefallen · Fahrzeug steht am Fahrbahnrand',
+        current.name,
+        'Dringend',
+      )
+    }
+    if (k === 1 && a) assign(a, 'Wahrgenommen')
+    if (k === 2 && a) assign(a, 'In Bearbeitung', 'Einsatzleitung')
+    if (k === 3) e.delay += 6
+    if (k === 5)
+      mail(
+        w,
+        'Kurzer Halt wegen einer Fahrzeugpanne · Ankunft rund sechs Minuten später',
+        'Öffentlich',
+        true,
+      )
+    if (k === 7 && a) {
+      a.resolution = 'Fahrzeug an den Rand gezogen, Gruppe schließt auf'
+      assign(a, 'Gelöst')
+      assign(a, 'Abgeschlossen')
+    }
+    if (k === 8) e.paused = false
+    e.chain = k >= chainSteps.length ? -1 : k
+    save(k < chainSteps.length ? chainSteps[k][0] : 'Pannenkette abgeschlossen')
+  }
+  const chain = (
+    <div className="chain">
+      <h4>Szenario · Fahrzeugpanne</h4>
+      <ol>
+        {chainSteps.map(([t, d], i) => (
+          <li key={t} className={i <= e.chain ? 'done' : i === e.chain + 1 ? 'next' : ''}>
+            <b>{t}</b>
+            {i === e.chain && <small>{d}</small>}
+          </li>
+        ))}
+      </ol>
+      {e.chain >= 3 && (
+        <p className="chain-eta">
+          Ankunft Ziel {hm(end.min + shift)} Uhr <em>+{shift} min</em>
+        </p>
+      )}
+      <div className="row">
+        {button(
+          e.chain < 0
+            ? 'Pannenkette starten'
+            : e.chain === chainSteps.length - 1
+              ? 'Szenario abschließen'
+              : 'Weiter: ' + chainSteps[e.chain + 1][0],
+          chainStep,
+          'gold',
+          !live,
+        )}
+        {e.chain === 5 && link('Zuschaueransicht', 'ride')}
+      </div>
+      {!live && <small>Zuerst die Fahrt live starten.</small>}
+    </div>
+  )
   const control = p === 'control' && (
     <Dispatch
       w={w}
@@ -1368,6 +1487,7 @@ function App() {
       focus={focus}
       setFocus={H}
       trigger={() => report()}
+      chain={chain}
     />
   )
   const draft = timeline(e.draft, e.draftSpeed)
@@ -1776,9 +1896,10 @@ function App() {
       {link('Fahrt auswählen', 'events')}
     </>
   )
-  function reset(guide = false) {
+  function reset(guide = false, mode: TourMode = 'standard') {
     if (!confirm('Alle lokalen Änderungen durch die Beispieldaten ersetzen?')) return
     db = seed()
+    db.tour = mode
     remount()
     resetFilters()
     C('D1')
@@ -1787,7 +1908,19 @@ function App() {
     if (guide) db.step = 0
     go('home', db.events[0])
   }
-  function next() {
+  const stops = tours[(db.tour as TourMode) in tours ? (db.tour as TourMode) : 'standard']
+    .stops as readonly number[]
+  function advance() {
+    // Short tours run the intermediate steps silently, so every state stays consistent.
+    while (db.step >= 0 && db.step + 1 < 20 && !stops.includes(db.step + 1)) next(true)
+    next()
+  }
+  const upcomingStop = stops.find((x) => x > db.step) ?? 20
+  function finishTour() {
+    if (db.tour === 'voll') scene(0, 0, true)
+    else save('Vorführung abgeschlossen')
+  }
+  function next(quiet = false) {
     const r = db.events[0],
       s = ++db.step,
       a = r.entries.find((a) => !a.guest),
@@ -1850,8 +1983,10 @@ function App() {
     if (s >= 20) {
       db.step = -1
       save()
+      finishTour()
       return
     }
+    if (quiet) return
     db.role = [0, 0, 1, 1, 2, 2, 1, 1, 2, 3, 3, 1, 3, 3, 3, 3, 0, 3, 3, 0][s]
     if ([12, 13, 17].includes(s))
       setTimeout(() => document.querySelector('.cases')?.scrollIntoView({ block: 'center' }), 300)
@@ -1866,10 +2001,16 @@ function App() {
       r,
     )
   }
-  function scene(id: number, slide = 0) {
+  function scene(id: number, slide = 0, chained = false) {
     if (!slide) {
-      if (!confirm('Szenario mit neuen Beispieldaten starten? Lokale Änderungen werden ersetzt.')) return
+      if (
+        !chained &&
+        !confirm('Szenario mit neuen Beispieldaten starten? Lokale Änderungen werden ersetzt.')
+      )
+        return
+      const mode = chained ? 'voll' : 'standard'
       db = seed()
+      db.tour = mode
       remount()
       resetFilters()
       C('D1')
@@ -1881,7 +2022,8 @@ function App() {
     if (slide >= s.pages.length) {
       db.scenario = -1
       db.frozen = false
-      save()
+      if (db.tour === 'voll' && id + 1 < scenes.length) return scene(id + 1, 0, true)
+      save(db.tour === 'voll' ? 'Ausführliche Vorführung abgeschlossen' : '')
       return
     }
     db.scenario = id
@@ -1932,16 +2074,51 @@ function App() {
       }
     }
     if (id === 6 && slide === 1) db.verified = [0]
+    if (id === 7) {
+      let a = r.entries.find((a) => !a.guest)
+      if (!a) a = admit(r, 'D1', '1', 'Nein')
+      if (a) {
+        a.type = 'Traktor'
+        if (slide === 0) a.state = 'Bestätigt'
+        else checkIn(a)
+        r.selectedPass = a.id
+      }
+    }
+    if (id === 8) {
+      r.watch = Math.max(
+        0,
+        timeline(r.route, r.pace).findIndex((a) => a.min > r.elapsed + 4),
+      )
+      if (slide === 1) {
+        r.delay = 10
+        r.issues.unshift({
+          id: r.issues.length + 1,
+          category: 'Verzögerung',
+          note: 'Halt an der Kreuzung, Querverkehr wird abgeleitet',
+          priority: 'Normal',
+          owner: 'Einsatzleitung',
+          place: position(r.route, r.elapsed, r.pace).name,
+          status: 'In Bearbeitung',
+          opened: Date.now(),
+          history: [now() + ' · Einsatzleitung'],
+        })
+        r.messages.unshift({
+          body: 'Kurzer Halt · rund zehn Minuten später',
+          time: now(),
+          to: 'Öffentlich',
+          urgent: true,
+          read: false,
+        })
+      }
+    }
     go(s.pages[slide], r)
   }
   const pause = () => {
     db.frozen = !db.frozen
     save()
   }
-  const demo = (
-    <>
-      <h3>Präsentationsstudio</h3>
-      <small>Lokale Simulation · Perspektive wechseln</small>
+  const profilePicker = (
+    <div className="stack">
       <label>
         Demo-Profil
         <select
@@ -1978,6 +2155,19 @@ function App() {
         Rollen im Veranstalterportal simulieren
       </label>
       <small>Lokale Vorschau ohne Zugriffsschutz</small>
+    </div>
+  )
+  const demo = (
+    <>
+      <button className="studio-link" onClick={() => go('studio')}>
+        <Play />
+        <span>
+          Präsentationsstudio öffnen
+          <small>Vorführmodi, Szenarien und Rollen im Überblick</small>
+        </span>
+        <ChevronRight />
+      </button>
+      {profilePicker}
       <div className="roles">
         {roles.map((a, i) => (
           <button key={a} className={db.role === i ? 'accent' : ''} onClick={() => role(i)}>
@@ -1989,7 +2179,7 @@ function App() {
         <>
           <Play /> Präsentation {db.step < 0 ? 'starten' : 'neu starten'}
         </>,
-        () => reset(true),
+        () => reset(true, 'standard'),
         'gold',
       )}
       {db.step >= 0 &&
@@ -2107,6 +2297,7 @@ function App() {
       {link('Hilfe', 'help')}
       {link('Veranstaltungsarchiv', 'archive')}
       {link('Kalender', 'calendar')}
+      {link('Präsentationsstudio', 'studio', 'gold')}
     </>
   )
   const views: Record<string, ReactNode> = {
@@ -2151,6 +2342,17 @@ function App() {
     ),
 
     profile,
+    studio: (
+      <Studio
+        startTour={(m) => reset(true, m)}
+        startScene={(i) => scene(i)}
+        role={role}
+        activeRole={db.role}
+        reset={() => reset()}
+        exportData={() => download('demo.json', JSON.stringify(db))}
+        profile={profilePicker}
+      />
+    ),
     garage,
     ride,
     portal,
@@ -2256,9 +2458,12 @@ function App() {
           role={roles[db.role]}
           title={steps[db.step]}
           step={db.step}
-          next={db.step === 19 ? 'Fertig' : steps[db.step + 1]}
+          index={Math.max(0, stops.indexOf(db.step))}
+          total={stops.length}
+          mode={tours[(db.tour as TourMode) in tours ? (db.tour as TourMode) : 'standard'].title}
+          next={upcomingStop >= 20 ? 'Fertig' : steps[upcomingStop]}
           hide={db.settings.includes('Demo-Hinweise ausblenden')}
-          advance={next}
+          advance={advance}
           close={() => {
             db.step = -1
             db.frozen = false
@@ -2270,7 +2475,13 @@ function App() {
         data-view={p}
         key={resetId + p + e.id}
         className={
-          officePages.includes(p) || p === 'control' ? 'workspace' : p === 'home' ? '' : 'wrap block'
+          officePages.includes(p) || p === 'control'
+            ? 'workspace'
+            : p === 'home'
+              ? ''
+              : p === 'studio'
+                ? 'wrap block studio-main'
+                : 'wrap block'
         }
       >
         <Suspense fallback={<div className="box">Karte wird geladen …</div>}>
@@ -2293,10 +2504,44 @@ function App() {
           )}
         </Suspense>
       </main>
-      <footer className="wrap between">
-        {mark}
-        <small>Presentation Edition 0.3.0 · Alle Daten simuliert</small>
-        {link('Hilfe & Datenschutz', 'help')}
+      <footer className="site-footer">
+        <div className="wrap">
+          <div className="foot-brand">
+            {mark}
+            <p>Eine Plattform. Viele Regionen. Tausende Lichter.</p>
+          </div>
+          <nav aria-label="Fußzeile">
+            <div>
+              <b>Entdecken</b>
+              {button('Veranstaltungen', () => discover('events'), 'text')}
+              {button('Live-Fahrten', () => discover('live'), 'text')}
+              {button('Deutschlandkarte', () => discover('map'), 'text')}
+              {button('Archiv', () => discover('archive'), 'text')}
+            </div>
+            <div>
+              <b>Mitmachen</b>
+              {link('Meine Garage', 'garage', 'text')}
+              {link('Mein Bereich', 'profile', 'text')}
+              {link('Nachrichten', 'news', 'text')}
+            </div>
+            <div>
+              <b>Veranstalter</b>
+              {button('Veranstalterportal', () => role(2), 'text')}
+              {button('Leitstelle', () => role(3), 'text')}
+              {link('Präsentationsstudio', 'studio', 'text')}
+            </div>
+            <div>
+              <b>Plattform</b>
+              {link('Hilfe & Datenschutz', 'help', 'text')}
+              {button('Administration', () => role(5), 'text')}
+            </div>
+          </nav>
+          <small className="foot-legal">
+            Signature Edition 0.4.0 · Vorführanwendung mit fiktiven Daten und lokaler Simulation. Keine
+            Zahlungsabwicklung, keine behördlichen Genehmigungen, kein Ersatz für den Notruf. Karten ©
+            OpenStreetMap-Mitwirkende, Landesumriss Natural Earth.
+          </small>
+        </div>
       </footer>
       <div className="bottom">
         {officePages.includes(p) || p === 'control'

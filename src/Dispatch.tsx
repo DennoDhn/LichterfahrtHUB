@@ -423,7 +423,9 @@ export function Dispatch({
   focus,
   setFocus,
   trigger,
+  chain,
 }: {
+  chain: ReactNode
   w: Work
   controls: ReactNode
   picker: ReactNode
@@ -563,39 +565,6 @@ export function Dispatch({
               </button>
             ))}
           </div>
-          <details open className="simulator">
-            <summary>
-              <Settings2 /> Simulation steuern
-            </summary>
-            {controls}
-            <div className="row">
-              <button
-                onClick={() => {
-                  show(0)
-                  trigger()
-                  document.querySelector('.console')?.scrollIntoView({ block: 'nearest' })
-                }}
-              >
-                <Siren /> Panne auslösen
-              </button>
-              <button onClick={() => go('editor')}>Route bearbeiten</button>
-              {e.tours
-                .filter((t) => t.kind === 'Alternative')
-                .map((t) => (
-                  <button
-                    key={t.name}
-                    onClick={() => save(activate(e, t.points, t.name, t.speed ?? e.pace))}
-                  >
-                    {t.name} aktivieren
-                  </button>
-                ))}
-              {e.alt.length > 1 && (
-                <button onClick={() => save(activate(e, e.alt, 'Ausweichroute', e.pace))}>
-                  Ausweichroute aktivieren
-                </button>
-              )}
-            </div>
-          </details>
         </section>
         <section className="console">
           <div className="switches">
@@ -689,6 +658,46 @@ export function Dispatch({
           )}
         </section>
       </div>
+      <details open className="simulator sim-dock">
+        <summary>
+          <Settings2 /> Simulator
+          <small>Nur Vorführung · keine echten Fahrzeugdaten</small>
+        </summary>
+        <div className="sim-grid">
+          <div>
+            <h4>Fahrtsteuerung</h4>
+            {controls}
+            <div className="row">
+              <button
+                onClick={() => {
+                  show(0)
+                  trigger()
+                  document.querySelector('.console')?.scrollIntoView({ block: 'nearest' })
+                }}
+              >
+                <Siren /> Panne auslösen
+              </button>
+              <button onClick={() => go('editor')}>Route bearbeiten</button>
+              {e.tours
+                .filter((t) => t.kind === 'Alternative')
+                .map((t) => (
+                  <button
+                    key={t.name}
+                    onClick={() => save(activate(e, t.points, t.name, t.speed ?? e.pace))}
+                  >
+                    {t.name} aktivieren
+                  </button>
+                ))}
+              {e.alt.length > 1 && (
+                <button onClick={() => save(activate(e, e.alt, 'Ausweichroute', e.pace))}>
+                  Ausweichroute aktivieren
+                </button>
+              )}
+            </div>
+          </div>
+          {chain}
+        </div>
+      </details>
     </section>
   )
 }

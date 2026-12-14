@@ -220,12 +220,12 @@ export function Dashboard({
               ? 'Abgeschlossen'
               : remaining <= 0
                 ? 'Starttermin verstrichen'
-                : Math.floor(remaining / 1440) +
-                  ' T ' +
+                : 'Start in ' +
+                  (remaining >= 1440 ? Math.floor(remaining / 1440) + ' Tg. ' : '') +
                   Math.floor((remaining % 1440) / 60) +
-                  ' Std ' +
+                  ' Std. ' +
                   (remaining % 60) +
-                  ' Min bis Start'}
+                  ' Min.'}
         </div>
       </section>
       <Metrics

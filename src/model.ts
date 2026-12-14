@@ -168,6 +168,7 @@ export function create(i: number, id = i) {
     speed: 20,
     watch: 3,
     alarm: false,
+    chain: -1,
   }
 }
 export type Ride = ReturnType<typeof create>
@@ -189,6 +190,7 @@ export function seed() {
     user: false,
     selected: 0,
     step: -1,
+    tour: 'standard' as string,
     hints: true,
     verified: [] as number[],
     settings: [] as string[],
@@ -240,7 +242,11 @@ export function restore() {
         )
           return seed()
         d.preferences ??= {}
-        d.events.forEach((r) => (r.hidden ??= false))
+        d.tour ??= 'standard'
+        d.events.forEach((r) => {
+          r.hidden ??= false
+          r.chain ??= -1
+        })
         return d
       }
       const fresh = seed()

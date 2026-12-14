@@ -11,6 +11,8 @@ import {
   Flag,
   Radio,
   Globe,
+  QrCode,
+  Clock3,
 } from 'lucide-react'
 export const scenes = [
   {
@@ -95,6 +97,30 @@ export const scenes = [
     help: [
       'Der deutschlandweite Überblick bündelt alle Organisationen.',
       'Die erste Organisation ist im Demo-Modell verifiziert.',
+    ],
+  },
+  {
+    title: 'Digitaler Teilnehmerausweis',
+    icon: QrCode,
+    id: 0,
+    pages: ['pass', 'pass', 'registry'],
+    role: 1,
+    help: [
+      'Startnummer, Gruppe, Aufstellbereich und Sammelpunkt stehen auf einem Pass.',
+      'Der QR-Code wurde am Sammelpunkt geprüft. Der Status lautet jetzt Eingecheckt.',
+      'Das Check-in-Team sieht den neuen Status sofort in der Teilnehmerliste.',
+    ],
+  },
+  {
+    title: 'Ankunftsprognose für Zuschauer',
+    icon: Clock3,
+    id: 1,
+    pages: ['ride', 'control', 'ride'],
+    role: 0,
+    help: [
+      'Eine Familie wählt ihren Streckenpunkt und sieht die erwartete Ankunft der Spitze.',
+      'Die Leitstelle meldet einen Halt von zehn Minuten und informiert die Öffentlichkeit.',
+      'Die Prognose am gewählten Punkt verschiebt sich, der Hinweis erscheint im Ticker.',
     ],
   },
 ]
