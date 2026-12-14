@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { type ReactNode } from 'react'
 import {
   LayoutDashboard,
   CalendarDays,
@@ -17,13 +17,11 @@ import {
   Clock3,
   Check,
   ChevronRight,
-  ClipboardCheck,
   Tractor,
   MapPin,
   UserCircle,
   CalendarClock,
   ListChecks,
-  ShieldCheck,
   FilePlus2,
 } from 'lucide-react'
 import { statuses, timeline } from './model'
@@ -601,89 +599,6 @@ export function PartnersPanel({ w }: { w: Work }) {
           <button className="gold">Speichern</button>
           <small>Keine Zahlungen oder echten Kontodaten.</small>
         </form>
-      </div>
-    </>
-  )
-}
-export function Admin({ w, children }: { w: Work; children: ReactNode }) {
-  const { db, go } = w
-  const [q, Q] = useState('')
-  return (
-    <>
-      <div className="between">
-        <div>
-          <small>
-            <ShieldCheck /> Plattformadministration · Demo
-          </small>
-          <h2>Deutschland im Überblick</h2>
-        </div>
-        {children}
-      </div>
-      <Metrics
-        items={[
-          ['Organisationen', db.orgs.length, Building2],
-          ['Veranstaltungen', db.events.length, CalendarDays],
-          ['Live', db.events.filter((r) => r.status === 1).length, Radio],
-          ['Bestätigt', db.events.reduce((n, r) => n + placed(r).length, 0), ClipboardCheck],
-        ]}
-      />
-      <div className="board">
-        <div className="panel">
-          <input
-            type="search"
-            aria-label="Verwaltung durchsuchen"
-            placeholder="Region oder Fahrt suchen"
-            value={q}
-            onChange={(x) => Q(x.target.value)}
-          />
-          {db.events
-            .filter((r) =>
-              (r.name + r.state + db.orgs[r.org].name).toLowerCase().includes(q.toLowerCase()),
-            )
-            .map((r) => (
-              <div className="line" key={r.id}>
-                <div>
-                  {r.name}
-                  <small>
-                    {r.state} · {statuses[r.status]} · {r.entries.length} Anmeldungen
-                    {r.hidden ? ' · Ausgeblendet' : ''}
-                  </small>
-                </div>
-                <div className="row">
-                  <button onClick={() => go('portal', r)}>Verwalten</button>
-                  <button
-                    disabled={r.status === 3}
-                    onClick={() => {
-                      r.hidden = !r.hidden
-                      w.save(r.hidden ? 'Öffentlich ausgeblendet' : 'Öffentlich sichtbar')
-                    }}
-                  >
-                    {r.status === 3 ? 'Entwurf' : r.hidden ? 'Freigeben' : 'Ausblenden'}
-                  </button>
-                </div>
-              </div>
-            ))}
-        </div>
-        <div className="panel">
-          <h3>Organisationsprüfung</h3>
-          {db.orgs.map((o) => (
-            <div key={o.id} className="line">
-              <div>
-                {o.name}
-                <small>{o.members.length} Mitglieder</small>
-              </div>
-              <button
-                disabled={db.verified.includes(o.id)}
-                onClick={() => {
-                  db.verified.push(o.id)
-                  w.save()
-                }}
-              >
-                {db.verified.includes(o.id) ? 'Verifiziert' : 'Verifizieren'}
-              </button>
-            </div>
-          ))}
-        </div>
       </div>
     </>
   )

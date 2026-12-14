@@ -1150,3 +1150,70 @@ p.need {
     padding: var(--s4);
   }
 }
+
+/* ---------- Plattformadministration ---------- */
+.platform-kicker {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--mg-champagne);
+}
+.platform-tabs {
+  margin: var(--s4) 0;
+  max-width: 100%;
+}
+.bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s2);
+}
+.bars li {
+  display: grid;
+  grid-template-columns: minmax(120px, 34%) 1fr 48px;
+  gap: var(--s3);
+  align-items: center;
+  font-size: var(--t-sm);
+}
+.bars i {
+  display: block;
+  height: 10px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--mg-gold-dark), var(--mg-champagne));
+  min-width: 2px;
+}
+.bars b {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.muted {
+  color: var(--mg-silver);
+  font-size: var(--t-sm);
+}
+.table-scroll {
+  overflow-x: auto;
+}
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--t-sm);
+}
+.data-table th,
+.data-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--mg-line);
+  text-align: left;
+  vertical-align: top;
+}
+.data-table thead th {
+  color: var(--mg-silver);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.data-table tbody th {
+  white-space: nowrap;
+}
+.diag {
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+}

@@ -1,4 +1,5 @@
-import { Office, officePages, Dashboard, Admin, Members, Schedule, PartnersPanel } from './Office'
+import { Office, officePages, Dashboard, Members, Schedule, PartnersPanel } from './Office'
+import { Admin } from './Platform'
 import { Lineup, Roster } from './Roster'
 import { Dispatch, Field, Messages, Posts, CaseExtras } from './Dispatch'
 import { scenes, SceneBar } from './Scenes'
