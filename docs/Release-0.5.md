@@ -99,8 +99,8 @@ Die 22 Abläufe in `tests/workflows.js`:
 
 ## Technisch blockiert
 
-* **Remote-Tag `v0.4.0`**: Lokal ist er vorhanden (annotiert, auf dem veröffentlichten Commit `bfa49df`). `git push origin refs/tags/v0.4.0` scheitert in dieser Umgebung mit HTTP 403 am Proxy. Das Anlegen über die GitHub-API wurde nicht ausgeführt. Er kann mit `git push origin v0.4.0` von einem anderen Rechner nachgereicht werden. `v0.5.0` wird lokal ebenso auf den veröffentlichten Commit gesetzt.
-* **Live-Prüfung** von `dennodhn.github.io`: Der Host ist aus dieser Umgebung nicht erreichbar. Geprüft wurde der identische Build lokal unter `/LichterfahrtHUB/`.
+* **Remote-Tag `v0.4.0`**: Lokal ist er vorhanden (annotiert, auf dem veröffentlichten Commit `bfa49df`). `git push origin refs/tags/v0.4.0` scheitert in dieser Umgebung mit HTTP 403 am Proxy. Das Anlegen über die GitHub-API wurde nicht ausgeführt. Er kann mit `git push origin v0.4.0` von einem anderen Rechner nachgereicht werden. `v0.5.0` liegt lokal annotiert auf dem Commit, der als main veröffentlicht ist. Der Push beider Tags (`git push origin v0.4.0 v0.5.0`) scheiterte am 14.12.2026 erneut mit HTTP 403. Die Branches `main` und `develop/0.5.0` wurden dagegen regulär (Fast-Forward von `bfa49df`) übertragen.
+* **Live-Prüfung** von `dennodhn.github.io`: Der Host ist aus dieser Umgebung nicht erreichbar. Auch den Status des Pages-Builds lässt der Proxy über die GitHub-API nicht abfragen (HTTP 403). Geprüft wurde der identische Build lokal unter `/LichterfahrtHUB/`. Ob GitHub Pages den Stand ausgeliefert hat, ist deshalb noch manuell zu bestätigen.
 * **Firefox und WebKit**: In der Umgebung ist nur Chromium installiert. Eine Nachinstallation war nicht vorgesehen. Die Browsermatrix ist deshalb nur für Chromium automatisiert.
 * **OSM-Kacheln** (`tile.openstreetmap.org`) sind blockiert. Alle Bilder und Tests zeigen daher die Offline-Grundkarte.
 
