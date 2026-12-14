@@ -1,3 +1,5 @@
+import { presets, timeline, type Point } from './geometry'
+export * from './geometry'
 export const regions = `Schwanewede|Niedersachsen|28790|53.23|8.59
 Hamburg|Hamburg|20095|53.55|10
 München|Bayern|80331|48.14|11.58
@@ -52,41 +54,6 @@ export const road = [
   'Rettungsweg',
   'Ziel',
 ]
-export type Point = { lat: number; lng: number; name: string; stop: number; kind: string }
-export function distance(a: Point, b: Point) {
-  return (
-    111.195 * Math.hypot(a.lat - b.lat, (a.lng - b.lng) * Math.cos(((a.lat + b.lat) * Math.PI) / 360))
-  )
-}
-export function timeline(route: Point[]) {
-  let km = 0,
-    min = 0
-  return route.map((p, i) => {
-    if (i) {
-      const d = distance(route[i - 1], p)
-      km += d
-      min += d * 5 + route[i - 1].stop
-    }
-    return { ...p, km, min }
-  })
-}
-export function position(route: Point[], t: number) {
-  const list = timeline(route)
-  for (let i = 1; i < list.length; i++) {
-    const a = list[i - 1],
-      b = list[i]
-    if (t < b.min) {
-      const f = Math.max(0, (t - a.min - a.stop) / (b.min - a.min - a.stop || 1))
-      return {
-        ...a,
-        lat: a.lat + (b.lat - a.lat) * f,
-        lng: a.lng + (b.lng - a.lng) * f,
-        km: a.km + (b.km - a.km) * f,
-      }
-    }
-  }
-  return list.at(-1)!
-}
 export type Issue = {
   id: number
   category: string
@@ -98,6 +65,7 @@ export type Issue = {
   history: string[]
 }
 export type Entry = {
+  guest?: string
   id: string
   car: string
   state: string
@@ -125,6 +93,7 @@ export function create(i: number, id = i) {
     kind: road[[0, 1, 6, 2, 7, 1, 10][j]],
     stop: j === 3 ? 3 : 0,
   }))
+  if (presets[i]) route.forEach((v, j) => Object.assign(v, presets[i][j]))
   const status = id !== i ? 3 : i > 13 ? 2 : i > 0 && i < 4 ? 1 : 0
   return {
     id,
@@ -150,7 +119,18 @@ export function create(i: number, id = i) {
     draft: structuredClone(route),
     alt: [] as Point[],
     terms: 'Beleuchtung sichern und Rettungswege freihalten.',
-    entries: [] as Entry[],
+    selectedPass: '',
+    entries: (status === 1 || status === 2
+      ? Array.from({ length: 6 + i }, (_, j) => ({
+          id: 'LH-' + id + '-' + String(j + 1).padStart(2, '0'),
+          guest: 'Demo-Team ' + (j + 1),
+          car: types[(i + (j % 2)) % 4] + ' · DEMO ' + (j + 10),
+          people: String(j % 3),
+          trailer: 'Nein',
+          state: status === 1 ? 'Eingecheckt' : 'Teilgenommen',
+          group: j % 2 ? 'B' : 'A',
+        }))
+      : []) as Entry[],
     issues: [] as Issue[],
     messages: [] as Message[],
     post: 'Eingeteilt',
@@ -164,6 +144,7 @@ export function create(i: number, id = i) {
     sponsor: 'Lichtwerk ' + city,
     elapsed: status === 1 ? 5 + i * 4 : 0,
     delay: 0,
+    waited: 0,
     paused: false,
     lost: false,
     speed: 20,
@@ -210,8 +191,56 @@ export function restore() {
       ) &&
       d.cars &&
       d.events.some((e) => e.id === d.selected)
-    )
+    ) {
+      for (const r of d.events) {
+        r.waited ??= 0
+        r.selectedPass ??= ''
+        if (
+          r.id < 4 &&
+          r.route.length === 7 &&
+          r.route[1].lng === +regions[r.id][4] + 0.023 &&
+          r.route.every(
+            (p, i) =>
+              p.lat === +regions[r.id][3] + [0, 0.009, 0.025, 0.019, -0.006, -0.016, -0.011][i] &&
+              p.lng === +regions[r.id][4] + [0, 0.023, 0.032, 0.068, 0.076, 0.043, 0.012][i],
+          )
+        ) {
+          const isOriginal = JSON.stringify(r.draft) === JSON.stringify(r.route)
+          const preset = create(r.id)
+          if (
+            r.route.every(
+              (p, i) =>
+                p.stop === (i === 3 ? 3 : 0) &&
+                p.kind === preset.route[i].kind &&
+                p.name ===
+                  (r.id === 0
+                    ? [
+                        'Festplatz',
+                        'Mühlenweg',
+                        'Markt',
+                        'Kirchplatz',
+                        'Am Wald',
+                        'Dorfstraße',
+                        'Festwiese',
+                      ]
+                    : [
+                        'Festplatz ' + r.city,
+                        'Ringstraße',
+                        'Rathaus',
+                        'Stadtpark',
+                        'Allee',
+                        'Markt',
+                        'Zielwiese',
+                      ])[i],
+            )
+          ) {
+            r.route = preset.route
+            if (isOriginal) r.draft = preset.draft
+          }
+        }
+      }
       return d
+    }
   } catch {
     console.warn('Lokale Daten nicht lesbar')
   }
@@ -221,6 +250,7 @@ export function tick(e: Ride, seconds: number) {
   if (e.status !== 1 || e.paused || e.lost) return
   let dt = (seconds * e.speed) / 60
   const wait = Math.min(dt, e.delay)
+  e.waited = (e.waited || 0) + wait
   e.delay -= wait
   dt -= wait
   e.elapsed = Math.min(e.elapsed + dt, timeline(e.route).at(-1)!.min + 4)

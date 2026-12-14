@@ -1,3 +1,20 @@
+import { available, accepted, admit, checkIn } from './participation'
+import { Guide } from './Guide'
+import { mode, pathOf } from './geometry'
+import {
+  SlidersHorizontal,
+  TicketCheck,
+  ShieldCheck,
+  Siren,
+  Navigation,
+  Gauge,
+  Flag,
+  Clock3,
+  UsersRound,
+  ChevronRight,
+  LayoutDashboard,
+  CircleCheck,
+} from 'lucide-react'
 import Calendar from './Calendar'
 import { Report, Materials, Partners } from './Extras'
 import { CheckIn } from './CheckIn'
@@ -29,6 +46,7 @@ import {
 } from 'lucide-react'
 import '@fontsource-variable/manrope/index.css'
 import './style.css'
+import './premium.css'
 import {
   restore,
   seed,
@@ -101,7 +119,7 @@ const date = (e: Ride) =>
     month: 'long',
     year: 'numeric',
   })
-const accepted = ['Bestätigt', 'Eingecheckt', 'Teilgenommen']
+
 const count = (e: Ride) => e.entries.filter((a) => accepted.includes(a.state)).length
 const photo = (i: number) => './' + i + '.webp'
 const options = (a: string[]) => a.map((v) => <option key={v}>{v}</option>)
@@ -114,6 +132,17 @@ function download(name: string, data: string) {
 }
 function App() {
   const [, refresh] = useReducer((x) => x + 1, 0)
+  const [filters, showFilters] = useState(false)
+  const [online, connect] = useState(navigator.onLine)
+  useEffect(() => {
+    const update = () => connect(navigator.onLine)
+    window.addEventListener('online', update)
+    window.addEventListener('offline', update)
+    return () => {
+      window.removeEventListener('online', update)
+      window.removeEventListener('offline', update)
+    }
+  }, [])
   const [page, id] = location.hash.slice(1).split('/')
   const p = pages.includes(page) ? page : 'home'
   const e = db.events.find((a) => a.id === Number(id)) || db.events.find((a) => a.id === db.selected)!
@@ -148,6 +177,18 @@ function App() {
     if (to === 'join' || to === 'pass') db.role = 1
     if (to === 'control') db.role = 3
     if (to === 'post') db.role = 4
+    if (to === 'editor') db.role = 2
+    if (to === 'join') {
+      const c =
+        db.cars.find((c) => c.id === car && available(r, c.id)) ||
+        db.cars.find((c) => available(r, c.id))
+      if (c) {
+        C(c.id)
+        P(c.people)
+        T(c.trailer)
+      }
+    }
+    if (to === 'control') I(0)
     db.selected = r.id
     setModal('')
     H(-1)
@@ -172,7 +213,10 @@ function App() {
       n = 0
     const timer = setInterval(() => {
       const t = performance.now()
-      db.events.forEach((r) => tick(r, Math.min(1, (t - last) / 1000)))
+      db.events.forEach((r) => {
+        tick(r, Math.min(1, (t - last) / 1000))
+        if (r.id === 0 && db.step >= 9 && db.step <= 13) r.elapsed = Math.min(r.elapsed, 12)
+      })
       last = t
       if (++n % 20 === 0) save()
       else if (live && ['ride', 'post', 'control'].includes(p)) refresh()
@@ -187,7 +231,12 @@ function App() {
   const live = e.status === 1
   const chosen = db.cars.find((c) => c.id === car) || db.cars[0]
   const vehicle = (id: string) => db.cars.find((c) => c.id === id)?.name || id
-  const entry = e.entries[0]
+  const own = e.entries.filter((a) => !a.guest)
+  const entry = own.find((a) => a.id === e.selectedPass) || own[0]
+  function passOf(r: Ride, id: string) {
+    r.selectedPass = id
+    go('pass', r)
+  }
   const line = timeline(e.route),
     end = line.at(-1)!,
     current = position(e.route, e.elapsed),
@@ -195,6 +244,7 @@ function App() {
   const eta = Math.ceil(point.min - e.elapsed + e.delay)
   const time = (min: number) => new Date('2026-01-01T' + e.start + ':00Z').getTime() + min * 60000
   const hm = (min: number) => new Date(time(min)).toISOString().slice(11, 16)
+  const shift = Math.ceil((e.waited || 0) + e.delay)
   const visible = db.events.filter((r) => r.status !== 3)
   const running = visible.filter((r) => r.status === 1)
   const button = (title: ReactNode, action: () => void, cls = '', disabled = false) => (
@@ -412,7 +462,11 @@ function App() {
           ? distance(r.route[0], origin.route[0]) <= +radius
           : (r.city + r.zip + r.name + r.state).toLowerCase().includes(q)),
     )
-    .sort((a, b) => (sort === 'Datum' ? a.date.localeCompare(b.date) : a.city.localeCompare(b.city)))
+    .sort((a, b) =>
+      sort === 'Datum'
+        ? Number(a.status === 2) - Number(b.status === 2) || a.date.localeCompare(b.date)
+        : a.city.localeCompare(b.city),
+    )
   function chooser(label: string, v: string, arr: string[], fn: (s: string) => void) {
     return (
       <select aria-label={label} value={v} onChange={(x) => fn(x.target.value)}>
@@ -433,7 +487,12 @@ function App() {
               : 'Veranstaltungen'}
       </h2>
       {search}
-      <div className="row filters">
+      <button className="filter-toggle" aria-expanded={filters} onClick={() => showFilters(!filters)}>
+        <SlidersHorizontal /> Filter & Sortierung{' '}
+        <b>{[region, kind, filter, radius, day].filter(Boolean).length || ''}</b>
+        <ChevronDown />
+      </button>
+      <div className={'row filters ' + (filters ? 'shown' : '')}>
         {chooser('Bundesland', region, regions.map((r) => r[1]).sort(), R)}
         {chooser('Fahrzeug', kind, types, K)}
         {chooser('Status', filter, [...statuses.slice(0, 3), 'Anmeldung offen'], F)}
@@ -446,7 +505,9 @@ function App() {
         <p>Für den Umkreis bitte einen vollständigen Demo-Ort oder eine Demo-PLZ eingeben.</p>
       )}
       <div className="between">
-        <h3>{results.length} Fahrten</h3>
+        <h3>
+          {results.length} {results.length === 1 ? 'Fahrt' : 'Fahrten'}
+        </h3>
         <div className="row">
           {p !== 'events' && link('Liste', 'events')}
           {p !== 'map' &&
@@ -475,24 +536,29 @@ function App() {
     </>
   )
   function register() {
-    if (!chosen || e.status || !on(0) || entry) return
-    e.entries.push({
-      id: 'LH-' + e.id + '-01',
-      car: chosen.id,
-      state: 'Eingereicht',
-      group: 'A',
-      people,
-      trailer,
-    })
+    if (!chosen || !admit(e, chosen.id, people, trailer)) return
     db.role = 1
     go('pass')
   }
-  function updateState(state: string) {
-    entry.state = state
+  function updateState(state: string, a = entry) {
+    if (state === 'Eingecheckt') {
+      if (!checkIn(a)) {
+        msg('Bitte zuerst die Teilnahme bestätigen.')
+        return
+      }
+    } else a.state = state
     save(state)
   }
   const join = (
-    <div className="box narrow">
+    <div className="box narrow wizard">
+      <div
+        className="cover"
+        style={{
+          backgroundImage: 'linear-gradient(0deg,#101b2b,transparent),url(' + photo(e.photo) + ')',
+        }}
+      >
+        <TicketCheck /> Teilnahme
+      </div>
       <small>
         {e.name} · Schritt {stage + 1} von 4
       </small>
@@ -500,12 +566,17 @@ function App() {
       <h2>
         {['Fahrzeug auswählen', 'Angaben prüfen', 'Teilnahmebedingungen', 'Zusammenfassung'][stage]}
       </h2>
+      {stage === 0 && !db.cars.some((c) => available(e, c.id)) && (
+        <p>Füge ein weiteres Fahrzeug hinzu, um es hier anzumelden.</p>
+      )}
       {stage === 0 ? (
         <>
           {db.cars.map((c) => (
             <button
               key={c.id}
-              className={chosen?.id === c.id ? 'accent' : ''}
+              disabled={!available(e, c.id)}
+              aria-pressed={chosen?.id === c.id}
+              className={'pick ' + (chosen?.id === c.id ? 'accent' : '')}
               onClick={() => {
                 C(c.id)
                 P(c.people)
@@ -513,7 +584,13 @@ function App() {
               }}
             >
               <Tractor />
-              {c.name} · {c.plate}
+              <span>
+                {c.name}
+                <small>
+                  {c.type} · {c.plate}
+                </small>
+              </span>
+              {chosen?.id === c.id && <CircleCheck />}
             </button>
           ))}
           {button('Fahrzeug hinzufügen', () => {
@@ -528,14 +605,16 @@ function App() {
       )}
       {stage === 1 ? (
         <>
-          {select('Anhänger', trailer, ['Nein', 'Ja'], T)}
+          <label>Anhänger{select('Anhänger', trailer, ['Nein', 'Ja'], T)}</label>
           <label>
             Begleitpersonen
             <input type="number" min="0" max="9" value={people} onChange={(x) => P(x.target.value)} />
           </label>
         </>
       ) : stage === 2 ? (
-        <p>{e.terms}</p>
+        <p>
+          <ShieldCheck /> {e.terms}
+        </p>
       ) : stage === 3 ? (
         <p>
           {date(e)} · {e.start} Uhr
@@ -555,7 +634,7 @@ function App() {
             +people < 0 ||
             +people > 9 ||
             !on(0) ||
-            !!entry ||
+            !available(e, chosen.id) ||
             !!e.status,
         )}
       </div>
@@ -565,14 +644,41 @@ function App() {
     p !== 'pass' ? null : entry ? (
       <div className="box narrow ticket">
         <img src={photo(e.photo)} alt="" />
-        <small>DEMO · {entry.id}</small>
+        <small>
+          <TicketCheck /> Teilnehmerpass · DEMO · {entry.id}
+        </small>
         <h2>{e.name}</h2>
-        <h3>№ 01 · Alex Demo</h3>
-        {vehicle(entry.car)} · {entry.state}
+        {own.length > 1 && (
+          <select
+            aria-label="Pass wechseln"
+            value={entry.id}
+            onChange={(x) => passOf(e, x.target.value)}
+          >
+            {own.map((a) => (
+              <option key={a.id} value={a.id}>
+                {vehicle(a.car)} · {a.state}
+              </option>
+            ))}
+          </select>
+        )}
+        <div className="identity">
+          <b>{entry.id.split('-').at(-1)}</b>
+          <div>
+            Alex Demo<small>{vehicle(entry.car)}</small>
+          </div>
+          <strong>{entry.state}</strong>
+        </div>
         {accepted.includes(entry.state) && (
           <>
-            {on(3) && <QRCodeSVG value={entry.id} size={160} marginSize={4} />}
-            <p>
+            {on(3) && (
+              <div className="code">
+                <QRCodeSVG value={entry.id} size={160} marginSize={4} />
+                <small>
+                  {date(e)} · {e.start} Uhr
+                </small>
+              </div>
+            )}
+            <p className="venue">
               {on(2) && 'Gruppe ' + entry.group + ' · '}Bereich 1 · {line[0].name}
               <br />
               Check-in {hm(-60)} Uhr · {org(e)}
@@ -584,7 +690,9 @@ function App() {
         )}
         {!accepted.includes(entry.state) &&
           entry.state !== 'Storniert' &&
+          entry.state !== 'Abgelehnt' &&
           button('Stornieren', () => updateState('Storniert'))}
+        {!e.status && on(0) && link('Weiteres Fahrzeug anmelden', 'join')}
         {button('Zum Veranstalter', () => role(2))}
         {button('Problem melden', () => setModal('Vorfall'))}
         {link('Meine Nachrichten', 'news')}
@@ -595,7 +703,9 @@ function App() {
   const garage = p === 'garage' && (
     <>
       <div className="between">
-        <h2>Meine Garage</h2>
+        <h2>
+          <Tractor /> Meine Garage
+        </h2>
         {button(
           'Fahrzeug hinzufügen',
           () => {
@@ -605,6 +715,7 @@ function App() {
           'gold',
         )}
       </div>
+      {!db.cars.length && <p>Deine Garage ist leer. Lege dein erstes Demo-Fahrzeug an.</p>}
       <div className="cards">
         {db.cars.map((c) => (
           <article key={c.id}>
@@ -614,7 +725,10 @@ function App() {
                 {c.type} · {c.status}
               </small>
               <h3>{c.name}</h3>
-              {c.plate} · {c.size}
+              <span className="plate">{c.plate}</span> {c.size}
+              <small>
+                {c.people} Begleitpersonen · Anhänger {c.trailer}
+              </small>
               <p>{c.decor}</p>
               <div className="row">
                 {button('Bearbeiten', () => {
@@ -650,10 +764,24 @@ function App() {
         </select>
       </label>
       {field('Hersteller und Modell', 'name', model?.name)}
-      {field('Fiktives Kennzeichen', 'plate', model?.plate || 'DEMO 02')}
+      {field(
+        'Fiktives Kennzeichen',
+        'plate',
+        model?.plate || 'DEMO ' + String(db.cars.length + 1).padStart(2, '0'),
+      )}
       {field('Maße', 'size', model?.size || '5 × 2 × 3 m')}
       {field('Dekoration', 'decor', model?.decor || 'Lichterkette')}
-      {field('Begleitpersonen', 'people', model?.people || '0', 'number')}
+      <label>
+        Begleitpersonen
+        <input
+          name="people"
+          type="number"
+          required
+          min={0}
+          max={9}
+          defaultValue={model?.people || '0'}
+        />
+      </label>
       <label>
         Anhänger
         <select name="trailer" defaultValue={model?.trailer}>
@@ -664,6 +792,12 @@ function App() {
     </>,
     'Speichern',
     (v) => {
+      if (
+        db.cars.some((a) => a !== model && a.plate.trim().toUpperCase() === v.plate.trim().toUpperCase())
+      ) {
+        alert('Dieses Demo-Kennzeichen ist bereits vergeben.')
+        return
+      }
       const c = Object.assign(model || { id: crypto.randomUUID() }, v) as typeof chosen
       if (!model) db.cars.push(c)
       C(c.id)
@@ -743,14 +877,23 @@ function App() {
     </div>
   )
   const schedule = (
-    <div className="box">
-      <h3>Durchfahrt · Plan</h3>
+    <div className="box schedule">
+      <h3>
+        <Clock3 /> {live ? 'Durchfahrt · Prognose' : 'Durchfahrt · Plan'}
+      </h3>
       {line.map((a, i) => (
-        <button key={i} className="line" onClick={() => H(i)}>
+        <button
+          key={i}
+          className="line"
+          onClick={() => {
+            H(i)
+            document.querySelector('.atlas')?.scrollIntoView({ block: 'center' })
+          }}
+        >
           {i + 1}. {a.name}
           <small>
             {a.stop ? '+' + a.stop + ' min ' : ''}
-            {hm(a.min)}
+            {hm(a.min + (live && a.min > e.elapsed ? shift : 0))}
           </small>
         </button>
       ))}
@@ -758,7 +901,7 @@ function App() {
   )
   const progress = Math.round((current.km / (end.km || 1)) * 100)
   const radar = live && on(1) && (
-    <div className="box">
+    <div className="box radar">
       <div className="between">
         <h3>
           <Radio /> {on(10) ? 'Zuschauer-Radar' : 'Konvoi'}
@@ -772,7 +915,7 @@ function App() {
           : e.paused
             ? 'Simulation pausiert'
             : 'GPS-Simulation · verbunden'}{' '}
-        · +{Math.ceil(e.delay)} min
+        · +{shift} min
       </p>
       {on(10) && (
         <>
@@ -796,7 +939,7 @@ function App() {
               ? 'Prognose ausgesetzt'
               : point.min <= e.elapsed
                 ? 'Spitze angekommen'
-                : 'Ankunft in ca. ' + eta + ' Minuten'}
+                : hm(point.min + shift) + ' Uhr · in ca. ' + eta + ' Min.'}
           </h3>
           {button(
             <>
@@ -826,14 +969,21 @@ function App() {
         : db.role === 4
           ? [recipients[0], recipients[1], recipients[5]]
           : db.role === 1
-            ? [recipients[0], recipients[2], 'Gruppe ' + entry?.group]
+            ? [
+                ...new Set([
+                  recipients[0],
+                  ...own
+                    .filter((a) => !['Storniert', 'Abgelehnt'].includes(a.state))
+                    .flatMap((a) => [recipients[2], 'Gruppe ' + a.group]),
+                ]),
+              ]
             : [recipients[0]]
     const items = e.messages.filter(
       (m) => allowed.includes(m.to) && (publicOnly || target === 'Alle' || target === m.to),
     )
     return (
       on(6) && (
-        <div className="box">
+        <div className="box ticker">
           <h3>
             {publicOnly
               ? 'Live-Ticker'
@@ -928,14 +1078,21 @@ function App() {
           {gallery}
         </>
       )}
-      {metrics}
-      <div className="split">
+      {!live && metrics}
+      <div className="split live-layout">
         <div>
           <Atlas ride={e} focus={focus} />
-          {live ? feed(true) : info}
+          {live ? (
+            <>
+              {radar}
+              {feed(true)}
+            </>
+          ) : (
+            info
+          )}
         </div>
         <div>
-          {radar}
+          {live && metrics}
           {schedule}
         </div>
       </div>
@@ -944,6 +1101,8 @@ function App() {
     </>
   )
   function statusChange(n: number) {
+    if (n === 1 && e.status !== 1)
+      Object.assign(e, { elapsed: 0, delay: 0, waited: 0, paused: false, lost: false })
     e.status = n
     if (n === 2)
       e.entries.forEach((a) => {
@@ -952,7 +1111,7 @@ function App() {
     save(statuses[n])
   }
   function start() {
-    Object.assign(e, { elapsed: 0, paused: false, lost: false, delay: 0 })
+    Object.assign(e, { elapsed: 0, paused: false, lost: false, delay: 0, waited: 0 })
     statusChange(1)
   }
   const controls = (
@@ -1040,11 +1199,18 @@ function App() {
     (v) => report(v.category, v.note, v.place, v.priority),
   )
   const incidents = (
-    <div className="box">
+    <div className="box cases">
       <div className="between">
-        <h3>Vorfälle · {e.issues.filter((a) => states.indexOf(a.status) < 4).length} offen</h3>
+        <h3>
+          <Siren /> Vorfälle · {e.issues.filter((a) => states.indexOf(a.status) < 4).length} offen
+        </h3>
         {button('Melden', () => setModal('Vorfall'))}
       </div>
+      {!e.issues.length && (
+        <small>
+          <CircleCheck /> Keine Vorfälle gemeldet
+        </small>
+      )}
       {e.issues.map((a, i) => (
         <section key={a.id}>
           <button className="line" onClick={() => I(i)}>
@@ -1082,9 +1248,12 @@ function App() {
   )
   const postInfo = on(5) && (
     <div className="box">
-      <h3>Posten #01 · {line[postIndex].name}</h3>
+      <h3>
+        <Flag /> Posten #01 · {line[postIndex].name}
+      </h3>
       <p>
-        {e.crew} · Meldezeit {hm(-45)} · Durchfahrt {hm(line[postIndex].min)} · Kontakt {org(e)}
+        {e.crew} · Meldezeit {hm(-45)} · Durchfahrt {hm(line[postIndex].min + (live ? shift : 0))} ·
+        Kontakt {org(e)}
       </p>
       {select(
         'Postenstatus',
@@ -1101,7 +1270,13 @@ function App() {
         ],
         (v) => {
           e.post = v
-          save()
+          if (on(6))
+            send(
+              'Posten 01 · ' + line[postIndex].name + ' · ' + v,
+              'Team',
+              v === 'Unterstützung erforderlich',
+            )
+          else save('Postenstatus aktualisiert')
         },
       )}
       <p>Keine Befugnis zur Verkehrsregelung.</p>
@@ -1132,7 +1307,9 @@ function App() {
   )
   const post = p === 'post' && (
     <>
-      <h2>Einsatz & Aufgaben</h2>
+      <h2>
+        <Flag /> Einsatz & Aufgaben
+      </h2>
       {picker}
       <div className="split">
         <div>
@@ -1161,7 +1338,24 @@ function App() {
             : document.documentElement.requestFullscreen?.(),
         )}
       </div>
-      {controls}
+      <div className="instrument">
+        <span>
+          <Navigation />
+          {!live ? 'Bereit' : e.lost ? 'Signalverlust' : e.paused ? 'Pausiert' : 'GPS · Demo'}
+        </span>
+        <span>
+          <Gauge />
+          {progress}%
+        </span>
+        <span>
+          <Clock3 />+{shift} min
+        </span>
+        <span>
+          <Flag />
+          {end.km.toFixed(1)} km
+        </span>
+      </div>
+      <div className="commands">{controls}</div>
       <div className="split">
         <div>
           <Atlas ride={e} focus={focus} />
@@ -1178,7 +1372,10 @@ function App() {
                   <button
                     key={a}
                     className="line"
-                    onClick={() => H(line.findIndex((l) => l.name === pos.name))}
+                    onClick={() => {
+                      H(-2 - i)
+                      document.querySelector('.atlas')?.scrollIntoView({ block: 'center' })
+                    }}
                   >
                     {a} · {pos.name}{' '}
                     <small>
@@ -1211,16 +1408,22 @@ function App() {
   )
   const draft = timeline(e.draft)
   function publish() {
+    if (draft.at(-1)!.km < 0.01 || draft.some((a) => !a.name.trim())) {
+      msg('Strecke und Punktnamen prüfen')
+      return
+    }
     e.route = structuredClone(e.draft)
     e.watch = Math.min(e.watch, e.route.length - 1)
     save('Route veröffentlicht')
   }
   const editor = p === 'editor' && (
     <>
-      <h2>Tourenplanung</h2>
+      <h2>
+        <Route /> Tourenplanung
+      </h2>
       {picker}
       <p>
-        Karte antippen, um Punkte hinzuzufügen. Marker ziehen, um sie zu verschieben. Luftlinien · 12
+        Karte antippen, um Punkte hinzuzufügen. Marker ziehen, um sie zu verschieben. {mode(draft)} · 12
         km/h · Entwurf lokal gespeichert.
       </p>
       <div className="split">
@@ -1231,6 +1434,13 @@ function App() {
           </h3>
           <div className="row">
             {button('Route veröffentlichen', publish, 'gold')}
+            {button('Entwurf zurücksetzen', () => {
+              if (confirm('Letzten veröffentlichten Stand laden?')) {
+                e.draft = structuredClone(e.route)
+                H(-1)
+                save('Entwurf zurückgesetzt')
+              }
+            })}
             {button('Alternative speichern', () => {
               e.alt = structuredClone(e.draft)
               save('Alternative gesichert')
@@ -1244,14 +1454,19 @@ function App() {
               download(
                 'route.gpx',
                 '<gpx version="1.1" creator="HUB" xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg>' +
-                  draft.map((a) => '<trkpt lat="' + a.lat + '" lon="' + a.lng + '"/>').join('') +
+                  pathOf(draft)
+                    .map((a) => '<trkpt lat="' + a.lat + '" lon="' + a.lng + '"/>')
+                    .join('') +
                   '</trkseg></trk></gpx>',
               ),
             )}
             {button('GeoJSON', () =>
               download(
                 'route.geojson',
-                JSON.stringify({ type: 'LineString', coordinates: draft.map((a) => [a.lng, a.lat]) }),
+                JSON.stringify({
+                  type: 'LineString',
+                  coordinates: pathOf(draft).map((a) => [a.lng, a.lat]),
+                }),
               ),
             )}
           </div>
@@ -1262,7 +1477,10 @@ function App() {
             return (
               <div key={i} className="box">
                 <div className="between">
-                  {button('#' + (i + 1) + ' · ' + hm(a.min), () => H(i))}
+                  {button('#' + (i + 1) + ' · ' + hm(a.min), () => {
+                    H(i)
+                    document.querySelector('.atlas')?.scrollIntoView({ block: 'center' })
+                  })}
                   {button(
                     '↑',
                     () => {
@@ -1369,7 +1587,9 @@ function App() {
   const portal = p === 'portal' && (
     <>
       <div className="between">
-        <h2>Veranstalterportal</h2>
+        <h2>
+          <LayoutDashboard /> Veranstalterportal
+        </h2>
         {button(
           <>
             <Plus /> Neue Veranstaltung
@@ -1394,8 +1614,17 @@ function App() {
           statusChange(statuses.indexOf(v)),
         )}
       </div>
+      <div className="event-strip">
+        <div>
+          {status(e)}
+          <h3>{e.name}</h3>
+          <span>
+            {date(e)} · {e.start} Uhr
+          </span>
+        </div>
+      </div>
       {metrics}
-      <div className="row">
+      <div className="row quick">
         {button('Bearbeiten', () => setModal('Bearbeiten'))}
         {button('Duplizieren', () => {
           const r = {
@@ -1410,6 +1639,7 @@ function App() {
             fav: false,
             elapsed: 0,
             delay: 0,
+            waited: 0,
             paused: false,
             lost: false,
           }
@@ -1419,18 +1649,37 @@ function App() {
         {e.status === 3
           ? button('Veröffentlichen', () => statusChange(0), 'gold')
           : link('Öffentliche Ansicht', 'ride')}
-        {link('Tourenplanung', 'editor')}
-        {button('Leitstelle', () => role(3), 'gold')}
+        {link(
+          <>
+            <Route /> Tourenplanung
+          </>,
+          'editor',
+        )}
+        {button(
+          <>
+            <Radio /> Leitstelle
+          </>,
+          () => role(3),
+          'gold',
+        )}
       </div>
       <div className="split">
         <div>
           <div className="box">
-            <h3>Anmeldungen · {e.entries.length}</h3>
-            {!entry && <p>Noch keine Anmeldung. {link('Zur Veranstaltung', 'ride', 'text')}</p>}
+            <h3>
+              <UsersRound /> Anmeldungen · {e.entries.length}
+            </h3>
+            {!e.entries.length && (
+              <p>Noch keine Anmeldung. {link('Zur Veranstaltung', 'ride', 'text')}</p>
+            )}
             {e.entries.map((a) => (
-              <div key={a.id}>
+              <div className="roster" key={a.id}>
+                <small>
+                  № {a.id.split('-').at(-1)} · {a.guest || 'Alex Demo'}
+                </small>
                 <p>
-                  Alex Demo · {vehicle(a.car)} · {a.people} Begleitpersonen · Anhänger {a.trailer}
+                  {' '}
+                  {vehicle(a.car)} · {a.people} Begleitpersonen · Anhänger {a.trailer}
                 </p>
                 <div className="row">
                   {select(
@@ -1446,7 +1695,7 @@ function App() {
                       'Teilgenommen',
                       'Storniert',
                     ],
-                    updateState,
+                    (v) => updateState(v, a),
                   )}
                   {on(2) &&
                     select('Gruppe', a.group, ['A', 'B'], (v) => {
@@ -1454,11 +1703,12 @@ function App() {
                       save()
                     })}
                   {!accepted.includes(a.state) &&
-                    button('Bestätigen', () => updateState('Bestätigt'), 'gold')}
-                  {link('Pass anzeigen', 'pass')}
+                    a.state !== 'Storniert' &&
+                    button('Bestätigen', () => updateState('Bestätigt', a), 'gold')}
+                  {!a.guest && button('Pass anzeigen', () => passOf(e, a.id))}
                 </div>
                 {on(3) && a.state === 'Bestätigt' && (
-                  <CheckIn key={a.id} code={a.id} confirm={() => updateState('Eingecheckt')} />
+                  <CheckIn key={a.id} code={a.id} confirm={() => updateState('Eingecheckt', a)} />
                 )}
               </div>
             ))}
@@ -1530,7 +1780,8 @@ function App() {
       <h2>Mein Bereich</h2>
       <div className="box">
         <h3>
-          {db.user ? 'Alex Demo' : 'Gast'} · {roles[db.role]}
+          <img className="avatar" src={photo(0)} alt="" /> {db.user ? 'Alex Demo' : 'Gast'} ·{' '}
+          {roles[db.role]}
         </h3>
         <div className="row">
           {db.user
@@ -1551,7 +1802,12 @@ function App() {
             </>,
             () => discover('favorites'),
           )}
-          {link('Nachrichten', 'news')}
+          {link(
+            <>
+              <Bell /> Nachrichten <ChevronRight />
+            </>,
+            'news',
+          )}
           {link('Hilfe & Datenschutz', 'help')}
         </div>
         {['Nachrichtenvorschau', 'Demo-Hinweise ausblenden'].map((a) => (
@@ -1566,14 +1822,21 @@ function App() {
         ))}
       </div>
       <h3>Meine Anmeldungen</h3>
-      {db.events
-        .filter((r) => r.entries.length)
-        .map((r) => (
-          <button key={r.id} className="line" onClick={() => go('pass', r)}>
-            {r.name} · {r.entries[0].state}
-            <ArrowRight />
-          </button>
-        ))}
+      {db.events.flatMap((r) =>
+        r.entries
+          .filter((a) => !a.guest)
+          .map((a) => (
+            <button key={a.id} className="line" onClick={() => passOf(r, a.id)}>
+              <span>
+                {r.name}
+                <small>
+                  {vehicle(a.car)} · {a.state}
+                </small>
+              </span>
+              <ArrowRight />
+            </button>
+          )),
+      )}
       {link('Fahrt auswählen', 'events')}
     </>
   )
@@ -1592,20 +1855,13 @@ function App() {
       s = ++db.step,
       a = r.entries[0],
       b = r.issues[0]
-    if (s === 3 && !a)
-      r.entries.push({
-        id: 'LH-0-01',
-        car: chosen?.id || 'D1',
-        state: 'Eingereicht',
-        group: 'A',
-        people,
-        trailer,
-      })
+    if (s === 3 && !a) admit(r, chosen?.id || 'D1', people, trailer)
     if (s === 5 && a) a.state = 'Bestätigt'
-    if (s === 7 && a) a.state = 'Eingecheckt'
+    if (s === 7 && a) checkIn(a)
     if (s === 9) Object.assign(r, { status: 1, elapsed: 5, speed: 20, paused: false })
-    if (s === 10) r.elapsed = Math.max(9, r.elapsed)
+    if (s === 10) r.elapsed = 9
     if (s === 11) {
+      r.elapsed = 12
       r.issues.unshift({
         id: r.issues.length + 1,
         category: 'Fahrzeugpanne',
@@ -1628,6 +1884,8 @@ function App() {
       r.paused = true
     }
     if (s === 15)
+      setTimeout(() => document.querySelector('.ticker')?.scrollIntoView({ block: 'center' }), 300)
+    if (s === 15)
       r.messages.unshift({
         time: now(),
         to: 'Öffentlich',
@@ -1638,11 +1896,15 @@ function App() {
     if (s === 17 && b) assign(b, states[4])
     if (s === 18) {
       r.paused = false
+      r.waited = (r.waited || 0) + r.delay
       r.delay = 0
     }
     if (s === 19) {
+      r.elapsed = timeline(r.route).at(-1)!.min + 4
       r.status = 2
-      if (a) a.state = 'Teilgenommen'
+      r.entries.forEach((a) => {
+        if (a.state === 'Eingecheckt') a.state = 'Teilgenommen'
+      })
     }
     if (s >= 20) {
       db.step = -1
@@ -1650,6 +1912,12 @@ function App() {
       return
     }
     db.role = [0, 0, 1, 1, 2, 2, 1, 1, 2, 3, 3, 1, 3, 3, 3, 3, 0, 3, 3, 0][s]
+    if ([12, 13, 17].includes(s))
+      setTimeout(() => document.querySelector('.cases')?.scrollIntoView({ block: 'center' }), 300)
+    if ([14, 16, 18].includes(s))
+      setTimeout(() => document.querySelector('.radar')?.scrollIntoView({ block: 'center' }), 300)
+    if ([4, 5].includes(s))
+      setTimeout(() => document.querySelector('.roster')?.scrollIntoView({ block: 'center' }), 300)
     go(
       'home ride join pass portal portal pass pass editor control control pass control control control control ride control control ride'.split(
         ' ',
@@ -1699,7 +1967,14 @@ function App() {
       <h3>Wie funktioniert die Vorführung?</h3>Demo öffnen und Präsentation starten. Jeder Schritt führt
       die nächste Aktion mit Beispieldaten aus.<h3>Was wird gespeichert?</h3>Lokale Demo · keine echten
       Konten, Standorte oder Zahlungen. Nur fiktive Angaben verwenden. Unter Demo lassen sich die Daten
-      zurücksetzen. Der Browser speichert App-Dateien offline.{warning}
+      zurücksetzen. Der Browser speichert App-Dateien offline.
+      <h3>Woher kommen die Karten?</h3>Die Detailkarten laden online Kartenkacheln von{' '}
+      <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
+        OpenStreetMap
+      </a>
+      . Dabei erhält der Dienst die IP-Adresse und den angefragten Kartenausschnitt. Der HUB fragt keinen
+      Gerätestandort ab. Vier Beispielrouten wurden mit OSRM berechnet. Änderungen können Luftlinien
+      enthalten. Keine Strecke ist als genehmigt ausgewiesen. {warning}
     </div>
   )
   const auth = (
@@ -1737,6 +2012,8 @@ function App() {
       {link('Veranstalter', 'portal')}
       {link('Garage', 'garage')}
       {link('Hilfe', 'help')}
+      {link('Veranstaltungsarchiv', 'archive')}
+      {link('Kalender', 'calendar')}
     </>
   )
   const views: Record<string, ReactNode> = {
@@ -1753,7 +2030,9 @@ function App() {
     help,
     news: (
       <>
-        <h2>Nachrichten</h2>
+        <h2>
+          <Bell /> Nachrichten
+        </h2>
         {picker}
         {feed() || <p>Meldungen sind deaktiviert.</p>}
       </>
@@ -1777,10 +2056,7 @@ function App() {
   }
   const mark = (
     <a className="brand" href="#home">
-      <span>
-        <Tractor />
-        <Sparkles />
-      </span>
+      <img src="./mark.svg" alt="" width="62" height="48" />
       <div>
         Lichterfahrt<b>HUB</b>
         <small>Deutschland</small>
@@ -1824,27 +2100,43 @@ function App() {
           </div>
         </div>
       </header>
-      {!navigator.onLine && <center>Offline · lokale Demo</center>}
+      {!online && <center>Offline · lokale Demo</center>}
       {db.step >= 0 && (
-        <div className="guide">
-          <span>
-            {db.step + 1}/20 {!db.settings.includes('Demo-Hinweise ausblenden') && steps[db.step]}
-          </span>
-          {button(db.step === 19 ? 'Fertig' : steps[db.step + 1] + ' →', next, 'gold')}
-          {button('×', () => {
+        <Guide
+          role={roles[db.role]}
+          title={steps[db.step]}
+          step={db.step}
+          next={db.step === 19 ? 'Fertig' : steps[db.step + 1]}
+          hide={db.settings.includes('Demo-Hinweise ausblenden')}
+          advance={next}
+          close={() => {
             db.step = -1
             save()
-          })}
-        </div>
+          }}
+        />
       )}
-      <main key={p + e.id} className={p === 'home' ? '' : 'wrap block'}>
+      <main data-view={p} key={p + e.id} className={p === 'home' ? '' : 'wrap block'}>
         <Suspense fallback={<div className="box">Karte wird geladen …</div>}>
+          {['portal', 'control', 'post', 'editor'].includes(p) && (
+            <div className="subnav">
+              {[
+                ['portal', 'Übersicht'],
+                ['editor', 'Route'],
+                ['control', 'Leitstelle'],
+                ['post', 'Einsatz'],
+              ].map(([to, name]) => (
+                <button key={to} aria-current={p === to ? 'page' : undefined} onClick={() => go(to)}>
+                  {name}
+                </button>
+              ))}
+            </div>
+          )}
           {p === 'home' ? home : views[p] || listing}
         </Suspense>
       </main>
       <footer className="wrap between">
         {mark}
-        <small>Presentation Edition 0.1.0 · Alle Daten simuliert</small>
+        <small>Presentation Edition 0.2.0 · Alle Daten simuliert</small>
         {link('Hilfe & Datenschutz', 'help')}
       </footer>
       <div className="bottom">

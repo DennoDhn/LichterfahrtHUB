@@ -34,13 +34,24 @@ export default function Calendar({ events, go }: { events: Ride[]; go: (r: Ride)
             <section key={i} style={{ gridColumn: i ? undefined : offset + 1 }}>
               {i + 1}
               {items.map((r) => (
-                <button key={r.id} onClick={() => go(r)} title={r.name}>
-                  {r.city}
+                <button key={r.id} onClick={() => go(r)} title={r.name} aria-label={r.name}>
+                  <span>{r.city}</span>
+                  <b aria-hidden="true">•</b>
                 </button>
               ))}
             </section>
           )
         })}
+      </div>
+      <div className="agenda">
+        {events
+          .filter((r) => r.date.startsWith(year + '-' + String(m + 1).padStart(2, '0')))
+          .map((r) => (
+            <button key={r.id} className="line" onClick={() => go(r)}>
+              {r.date.slice(-2)}. {r.city}
+              <small>{r.start} Uhr</small>
+            </button>
+          ))}
       </div>
     </div>
   )

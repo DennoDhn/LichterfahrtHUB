@@ -12,9 +12,10 @@ export function CheckIn({ code, confirm }: { code: string; confirm: () => void }
     let stopped = false,
       stream: MediaStream | undefined,
       timer = 0
-    const detector = new Reader({ formats: ['qr_code'] })
+    const ReaderClass = Reader
     async function run() {
       try {
+        const detector = new ReaderClass({ formats: ['qr_code'] })
         stream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: { ideal: 'environment' } },
           audio: false,

@@ -32,3 +32,43 @@ test('Interpolation mit Halt', () => {
   expect(position(route, 1).km).toBeCloseTo(0.2)
   expect(distance(route[0], route[0])).toBe(0)
 })
+import { admit, checkIn } from '../src/participation'
+import { mode, pathOf } from '../src/geometry'
+test('Zwei Fahrzeuge erhalten getrennte Ausweise und Freigaben', () => {
+  const r = seed().events[0]
+  const first = admit(r, 'A', '0', 'Nein')!,
+    second = admit(r, 'B', '1', 'Ja')!
+  expect(admit(r, 'A', '0', 'Nein')).toBeUndefined()
+  expect(first.id).not.toBe(second.id)
+  expect(checkIn(first)).toBe(false)
+  second.state = 'Bestätigt'
+  expect(checkIn(second)).toBe(true)
+  expect(first.state).toBe('Eingereicht')
+})
+test('Geometrie, Export und Fahrt folgen derselben Straße', () => {
+  for (const e of seed().events.slice(0, 4)) {
+    expect(mode(e.route)).toBe('Straßenverlauf')
+    expect(pathOf(e.route).length).toBeGreaterThan(30)
+    const t = timeline(e.route)
+    for (const point of t) expect(position(e.route, point.min).km).toBeCloseTo(point.km)
+    e.route[1].lat += 0.01
+    expect(mode(e.route)).toBe('Straße + Luftlinie')
+  }
+})
+test('Wartezeit bleibt nach dem Halt in der Uhrzeit erhalten', () => {
+  const e = seed().events[1]
+  e.delay = 5
+  tick(e, 18)
+  expect(e.waited).toBe(5)
+  expect(e.delay).toBe(0)
+  expect(e.elapsed).toBe(10)
+})
+test('Kein Einreichen bei geschlossener Teilnahme oder doppelter Anmeldung', () => {
+  const r = seed().events[0]
+  r.off.push('Anmeldung')
+  expect(admit(r, 'A', '0', 'Nein')).toBeUndefined()
+  r.off = []
+  r.status = 1
+  expect(admit(r, 'B', '1', 'Ja')).toBeUndefined()
+  expect(r.entries).toHaveLength(0)
+})
