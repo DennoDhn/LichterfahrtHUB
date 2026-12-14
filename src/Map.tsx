@@ -1,22 +1,23 @@
 import { useEffect, useRef, useState } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
-import { position, pathOf, mode, type Ride, type Point } from './model'
+import {fleet} from './convoy'
+import { pathOf, mode, type Ride, type Point } from './model'
 import { Maximize, Minimize, Layers, LocateFixed } from 'lucide-react'
 const icon = (html: string, cls = '') => L.divIcon({ className: 'pin ' + cls, html, iconSize: [28, 28] })
-const labels = ['Spitze', 'Gruppe A', 'Gruppe B', 'Schluss']
+
 export default function Atlas({
   ride,
   events,
   open,
-  edit,
+  staff,edit,
   change,
   focus = -1,
 }: {
   ride?: Ride
   events?: Ride[]
   open?: (e: Ride) => void
-  edit?: boolean
+  staff?:boolean;edit?: boolean
   change?: () => void
   focus?: number
 }) {
@@ -28,6 +29,8 @@ export default function Atlas({
     [full, setFull] = useState(false),
     [follow, track] = useState(-1)
   const tracking = ride && ride.status === 1 && !edit && !ride.off.includes('Tracking')
+  const slots=ride?fleet(ride):[]
+  const labels=slots.map(a=>a.title)
   const route = ride && (edit ? ride.draft : ride.route)
   const signature = JSON.stringify(
     route?.map((p) => [p.lat, p.lng, p.name]) || events?.map((e) => [e.id, e.status]),
@@ -132,10 +135,17 @@ export default function Atlas({
         })
       if (events) marker.on('click', () => open!(events[i]))
     })
+    if(staff&&ride&&!ride.off.includes('Posten'))ride.posts.forEach((post,i)=>{
+      const point=pts[post.point]
+      if(!point)return
+      const tag=document.createElement('span')
+      tag.textContent=post.team+' · '+post.state
+      L.marker(point,{icon:L.divIcon({className:'stationpin',html:'P'+(i+1),iconSize:[30,21],iconAnchor:[-12,31]}),title:'Posten '+(i+1)}).bindTooltip(tag).addTo(m)
+    })
     cars.current = tracking
       ? labels.map((s, i) =>
-          L.marker(position(pts, ride.elapsed - i), {
-            icon: icon(['▲', 'A', 'B', '●'][i], 'car c' + i),
+          L.marker(slots[i].pos, {
+            icon: icon(i===0?'▲':i===slots.length-1?'●':String(i), 'car c' + i),
             zIndexOffset: 1000 - i,
             title: s,
           })
@@ -147,7 +157,7 @@ export default function Atlas({
     m.on('dragstart', () => track(-1))
     const declutter = () => {
       const spots: L.Point[] = []
-      for (const i of [0, 3, 1, 2]) {
+      for (const i of [0,slots.length-1,...slots.slice(1,-1).map((_,i)=>i+1)]) {
         const car = cars.current[i]
         if (!car) continue
         const point = m.latLngToLayerPoint(car.getLatLng())
@@ -169,11 +179,11 @@ export default function Atlas({
       m.remove()
       map.current = null
     }
-  }, [signature, ride?.status, edit, ride?.id, ride?.off.join(), tiles])
+  }, [signature, ride?.status, edit, ride?.id, ride?.off.join(),labels.join(),staff?JSON.stringify(ride?.posts):null,tiles])
   useEffect(() => {
     if (route)
       cars.current.forEach((c, i) => {
-        const pos = position(route, ride!.elapsed - i)
+        const pos=slots[i].pos
         c.setLatLng(pos)
         if (i === follow)
           map.current?.setView(pos, Math.max(map.current.getZoom(), 15), { animate: false })

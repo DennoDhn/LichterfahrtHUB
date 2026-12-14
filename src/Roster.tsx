@@ -1,0 +1,77 @@
+import {useState} from 'react'
+import {ArrowDown,ArrowUp,GripVertical,Car,Tractor,Truck,UsersRound,Printer,Download,Pencil,CheckCheck,Flag,Clock,Search} from 'lucide-react'
+import {type Entry,types} from './model'
+import {available,checkIn} from './participation'
+import {driver,numberOf,placed,reorder,avatar,vehicleLength,planLength} from './organization'
+import {CheckIn} from './CheckIn'
+import {type Work,carName,csv,data} from './work'
+import {Metrics} from './Office'
+
+const states=['Eingereicht','In Prüfung','Warteliste','Bestätigt','Abgelehnt','Eingecheckt','Teilgenommen','Storniert']
+export function Roster({w}:{w:Work}){
+const {e,db,save,go}=w
+const [q,Q]=useState(''),[status,S]=useState(''),[sort,O]=useState('Startnummer'),[tab,T]=useState('Teilnehmer'),[picked,P]=useState<string[]>([]),[edit,E]=useState(''),[group,G]=useState('')
+const rows=e.entries.filter(a=>(!group||a.group===group)&&(!status||status===a.state)&&[driver(a),carName(db,a),numberOf(a),a.type,a.group].join(' ').toLowerCase().includes(q.toLowerCase()))
+.sort((a,b)=>sort==='Name'?driver(a).localeCompare(driver(b)):sort==='Gruppe'?a.group.localeCompare(b.group):numberOf(a)-numberOf(b))
+const selection=rows.filter(a=>picked.includes(a.id))
+function batch(state:string){
+let count=0
+for(const a of selection){
+if(state==='Eingecheckt'){if(checkIn(a))count++}
+else if(!['Eingecheckt','Teilgenommen','Storniert'].includes(a.state)){a.state=state;count++}
+}
+P([]);save(count+' von '+selection.length+' geändert')
+}
+function pass(a:Entry){e.selectedPass=a.id;db.person=a.user??0;go('pass')}
+const checked=e.entries.filter(a=>a.state==='Eingecheckt').length
+return <>
+<div className="between"><h2>Teilnehmerverwaltung</h2><div className="row"><button onClick={()=>csv([['Start','Fahrer','Fahrzeug','Gruppe','Status','Begleitung','Anhänger'],...rows.map(a=>[String(numberOf(a)),driver(a),carName(db,a),a.group,a.state,a.people,a.trailer])])}><Download/> CSV</button><button onClick={()=>window.print()}><Printer/> Drucken</button></div></div>
+<Metrics items={[[ 'Anmeldungen',e.entries.length,UsersRound],['Bestätigt',placed(e).length,CheckCheck],['Anwesend',checked,Flag],['Warteliste',e.entries.filter(a=>a.state==='Warteliste').length,Clock]]}/>
+<div className="panel registry"><div className="switches">{['Teilnehmer','Fahrer','Fahrzeuge','Check-in'].map(t=><button key={t} aria-pressed={tab===t} onClick={()=>{T(t);S('');P([])}}>{t}</button>)}</div>
+<div className="row searchbar"><label><Search/><input aria-label="Teilnehmer suchen" type="search" placeholder="Name, Nummer, Fahrzeug" value={q} onChange={x=>Q(x.target.value)}/></label>
+<select aria-label="Status filtern" value={status} onChange={x=>S(x.target.value)}><option value="">Alle Status</option>{states.map(s=><option key={s}>{s}</option>)}</select>
+<select aria-label="Gruppe filtern" value={group} onChange={x=>G(x.target.value)}><option value="">Alle Gruppen</option>{e.groups.map(g=><option key={g.name}>{g.name}</option>)}</select>
+<select aria-label="Sortieren" value={sort} onChange={x=>O(x.target.value)}>{['Startnummer','Name','Gruppe'].map(s=><option key={s}>{s}</option>)}</select></div>
+<div className="row bulk"><label><input type="checkbox" aria-label="Alle sichtbaren auswählen" checked={!!rows.length&&selection.length===rows.length} onChange={x=>P(x.target.checked?rows.map(a=>a.id):[])}/>{selection.length} / {rows.length}</label>
+{selection.length>0&&<>{['Bestätigt','Warteliste','Abgelehnt',...(!e.off.includes('Check-in')?['Eingecheckt']:[])].map((s,i)=><button key={s} onClick={()=>batch(s)}>{['Bestätigen','Warteliste','Ablehnen','Einchecken'][i]}</button>)}
+<select aria-label="Gruppe zuweisen" value="" onChange={x=>{selection.forEach(a=>a.group=x.target.value);P([]);save('Gruppe zugewiesen')}}><option value="" disabled>Gruppe zuweisen</option>{e.groups.map(g=><option key={g.name}>{g.name}</option>)}</select></>}</div>
+{!rows.length&&<p>Keine passenden Anmeldungen.</p>}
+{rows.map(a=><section className="person" key={a.id}><div>
+<input aria-label={'Auswahl '+driver(a)} type="checkbox" checked={picked.includes(a.id)} onChange={()=>P(picked.includes(a.id)?picked.filter(v=>v!==a.id):[...picked,a.id])}/>
+<b>#{numberOf(a)}</b><span className="initials">{avatar(driver(a))}</span><div><strong>{tab==='Fahrzeuge'?carName(db,a):driver(a)}</strong><small>{tab==='Fahrzeuge'?driver(a)+' · '+vehicleLength(a)+' m':carName(db,a)}{tab==='Fahrer'?' · '+a.people+' Begleitpersonen':''}</small></div>
+<small>Gr. {a.group}</small><span className={'state st'+states.indexOf(a.state)}>{a.state}</span>
+{tab==='Check-in'&&a.state==='Bestätigt'&&!e.off.includes('Check-in')?<button onClick={()=>{checkIn(a);save('Eingecheckt')}}>Einchecken</button>:<button aria-label={'Bearbeiten '+driver(a)} onClick={()=>E(edit===a.id?'':a.id)}><Pencil/></button>}</div>
+{edit===a.id&&<div className="editrow"><form className="formgrid" onSubmit={x=>{x.preventDefault();const v=data(x.currentTarget)
+if(e.entries.some(b=>a!==b&&numberOf(b)===+v.number))return save('Startnummer bereits vergeben')
+if(v.car!==a.car&&!available(e,v.car))return save('Fahrzeug bereits vergeben')
+const car=db.cars.find(c=>c.id===v.car)
+Object.assign(a,v,{number:+v.number,length:car?parseFloat(car.size)||5:+v.length,type:car?.type||v.type});E('');save('Eintrag gespeichert')}}>
+<label>Fahrer<input name="driver" required defaultValue={driver(a)}/></label><label>Startnummer<input name="number" required type="number" min="1" max="9999" defaultValue={numberOf(a)}/></label>
+<label>Fahrzeug{a.guest?<input name="car" required defaultValue={a.car}/>:<select name="car" defaultValue={a.car}>{db.cars.filter(c=>c.owner===(a.user??0)&&(a.car===c.id||available(e,c.id))).map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select>}</label>
+{a.guest&&<><label>Fahrzeugart<select name="type" defaultValue={a.type}>{types.map(t=><option key={t}>{t}</option>)}</select></label><label>Länge (m)<input name="length" type="number" min="1" max="35" step=".1" defaultValue={a.length||5}/></label></>}
+<label>Status<select name="state" defaultValue={a.state}>{states.filter(v=>v!=='Eingecheckt'||a.state==='Eingecheckt'||a.state==='Bestätigt'&&!e.off.includes('Check-in')).map(v=><option key={v}>{v}</option>)}</select></label>
+<label>Gruppe<select name="group" defaultValue={a.group}>{e.groups.map(g=><option key={g.name}>{g.name}</option>)}</select></label><label>Begleitung<input type="number" min="0" max="9" name="people" defaultValue={a.people}/></label>
+<label>Anhänger<select name="trailer" defaultValue={a.trailer}><option>Nein</option><option>Ja</option></select></label>
+<button className="gold">Speichern</button></form>
+{!a.guest&&<button onClick={()=>pass(a)}>Pass anzeigen</button>}
+{a.state==='Bestätigt'&&!e.off.includes('Check-in')&&<CheckIn code={a.id} confirm={()=>{checkIn(a);save('Eingecheckt')}}/>}</div>}</section>)}
+</div></>
+}
+export function Lineup({w}:{w:Work}){
+const {e,save}=w,[drag,D]=useState('')
+const rows=placed(e),locked=e.status===1&&!e.paused
+const move=(a:Entry,b:Entry)=>{if(!locked&&a&&b&&a!==b){a.group=b.group;reorder(e.entries,e.entries.indexOf(a),e.entries.indexOf(b));save('Aufstellung aktualisiert')}}
+const ordered=e.groups.flatMap(g=>rows.filter(a=>a.group===g.name))
+return <><div className="between"><h2>Fahrzeugaufstellung</h2><button onClick={()=>w.go('registry')}>Teilnehmerliste</button></div>
+<div className="instrument"><span><Truck/>{rows.length} Fahrzeuge</span><span>{e.groups.length} Gruppen</span><span>Planlänge {planLength(e).toFixed(1)} m</span><label>Abstand in m <input type="number" value={e.gap} min="0" max="100" onChange={x=>{e.gap=Math.min(100,Math.max(0,+x.target.value));save()}}/></label></div>
+<p>{locked?'Für Änderungen zuerst die Simulation pausieren.':'Ziehen oder mit den Pfeiltasten-Schaltflächen verschieben. Anhänger werden mit 5 m angesetzt.'}</p>
+<form className="row" onSubmit={x=>{x.preventDefault();const name=data(x.currentTarget).name.trim();if(!name||e.groups.some(g=>g.name===name))return save('Anderen Gruppennamen wählen');e.groups.push({name,leader:'',speed:e.pace,area:'Platz '+(e.groups.length+1)});x.currentTarget.reset();save('Gruppe erstellt')}}><input required name="name" placeholder="Neue Gruppe" maxLength={14}/><button disabled={locked}>Gruppe erstellen</button></form>
+{e.groups.map((g,i)=>{const team=ordered.filter(a=>a.group===g.name)
+return <section className="panel lane" key={g.name}><div className="between"><h3>Gruppe {g.name} · {team.length}</h3><div className="row">{[-1,1].map(n=><button key={n} disabled={locked||!e.groups[i+n]} aria-label={'Gruppe '+g.name+(n<0?' hoch':' runter')} onClick={()=>{reorder(e.groups,i,i+n);save()}}>{n<0?<ArrowUp/>:<ArrowDown/>}</button>)}</div></div>
+<div className="row"><label>Gruppenleitung<select value={team.some(a=>a.id===g.leader)?g.leader:''} onChange={x=>{g.leader=x.target.value;save()}}><option value="">Offen</option>{team.map(a=><option key={a.id} value={a.id}>{driver(a)}</option>)}</select></label><label>Aufstellbereich<input value={g.area} onChange={x=>{g.area=x.target.value;save()}}/></label><label>Max. km/h<input type="number" min="2" max="25" disabled={locked} value={g.speed} onChange={x=>{g.speed=Math.min(25,Math.max(2,+x.target.value));save()}}/></label></div>
+{team.map(a=>{const j=ordered.indexOf(a),Icon=a.type==='Traktor'?Tractor:a.type==='Lkw'?Truck:Car
+return <div key={a.id} className="convoy-row" draggable={!locked} onDragStart={x=>{D(a.id);x.dataTransfer.setData('text/plain',a.id)}} onDragOver={x=>x.preventDefault()} onDrop={x=>{x.preventDefault();const from=ordered.find(b=>b.id===drag);if(from)move(from,a);D('')}}>
+<GripVertical/><b>#{numberOf(a)}</b><Icon/><div><strong>{carName(w.db,a)}</strong><small>{!j?'Führung':j===ordered.length-1?'Schluss':g.leader===a.id?'Gruppenleitung':a.type==='Pkw'?'Begleitung':a.type} · {driver(a)} · {vehicleLength(a)} m {a.trailer==='Ja'?'inkl. Anhänger':''}</small></div>
+{[-1,1].map(n=><button key={n} aria-label={'Fahrzeug '+numberOf(a)+(n<0?' vor':' zurück')} disabled={locked||!ordered[j+n]} onClick={()=>move(a,ordered[j+n])}>{n<0?<ArrowUp/>:<ArrowDown/>}</button>)}</div>})}
+{!team.length&&<p>Fahrzeuge über die Teilnehmerliste zuweisen.</p>}</section>})}</>
+}

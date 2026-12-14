@@ -3,7 +3,7 @@ export const accepted = ['Bestätigt', 'Eingecheckt', 'Teilgenommen']
 export function available(event: Ride, id: string) {
   return !event.entries.some((a) => a.car === id && !['Storniert', 'Abgelehnt'].includes(a.state))
 }
-export function admit(event: Ride, car: string, people: string, trailer: string) {
+export function admit(event: Ride, car: string, people: string, trailer: string,user=0) {
   if (
     event.status !== 0 ||
     event.off.includes('Anmeldung') ||
@@ -12,10 +12,12 @@ export function admit(event: Ride, car: string, people: string, trailer: string)
     !/^\d$/.test(people)
   )
     return
-  const number = String(event.entries.length + 1).padStart(2, '0')
+  const number=String(event.entries.length+1).padStart(2,'0')
+  let start=1
+  while(event.entries.some(a=>a.number===start))start++
   const a: Entry = {
     id: 'LH-' + event.id + '-' + number,
-    car,
+    car,user,number:start,date:new Date().toISOString().slice(0,10),
     state: 'Eingereicht',
     group: 'A',
     people,

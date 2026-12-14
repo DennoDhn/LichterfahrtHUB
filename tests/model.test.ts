@@ -65,10 +65,11 @@ test('Wartezeit bleibt nach dem Halt in der Uhrzeit erhalten', () => {
 })
 test('Kein Einreichen bei geschlossener Teilnahme oder doppelter Anmeldung', () => {
   const r = seed().events[0]
+  const before = r.entries.length
   r.off.push('Anmeldung')
   expect(admit(r, 'A', '0', 'Nein')).toBeUndefined()
   r.off = []
   r.status = 1
   expect(admit(r, 'B', '1', 'Ja')).toBeUndefined()
-  expect(r.entries).toHaveLength(0)
+  expect(r.entries).toHaveLength(before)
 })

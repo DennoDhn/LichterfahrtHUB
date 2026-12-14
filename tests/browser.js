@@ -25,7 +25,7 @@ for (const width of [1440, 390, 320, 375, 430, 768, 1024, 1920]) {
 }
 page.setDefaultTimeout(4500)
 page.on('dialog', (d) => d.accept())
-const state = () => page.evaluate(() => JSON.parse(localStorage.getItem('lichterhub-v2')))
+const state = () => page.evaluate(() => JSON.parse(localStorage.getItem('lichterhub-v3')))
 const event = async () => (await state()).events[0]
 const route = async (s) => {
   await page.goto(url + '#' + s + '/0')
@@ -59,11 +59,11 @@ for (const a of [
   'Demo-Check-in',
 ])
   await click(a)
-assert.equal((await event()).entries[0].state, 'Eingecheckt')
+assert.equal((await event()).entries.find(a=>!a.guest).state, 'Eingecheckt')
 await shot('pass')
 await click('Weiteres Fahrzeug anmelden')
 for (const action of ['Weiter', 'Weiter', 'Akzeptieren', 'Anmeldung absenden']) await click(action)
-const two = (await event()).entries
+const two = (await event()).entries.filter(a=>!a.guest)
 assert.equal(two.length, 2)
 assert.notEqual(two[0].id, two[1].id)
 assert.notEqual(two[0].car, two[1].car)

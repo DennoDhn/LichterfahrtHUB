@@ -22,7 +22,7 @@ const value = [
   'Die Fahrt ist beendet und im Archiv verfügbar.',
 ]
 export function Guide({
-  step,
+  frozen,pause,step,
   role,
   title,
   next,
@@ -30,7 +30,7 @@ export function Guide({
   advance,
   close,
 }: {
-  step: number
+  frozen:boolean;pause:()=>void;step: number
   role: string
   title: string
   next: string
@@ -46,7 +46,7 @@ export function Guide({
         </small>
         {!hide && <span>{value[step]}</span>}
       </div>
-      <button className="gold" onClick={advance}>
+      <button className="freeze" onClick={pause}>{frozen?'Fortsetzen':'Pause' }</button><button className="gold" disabled={frozen} onClick={advance}>
         {next}
         <ChevronRight />
       </button>
