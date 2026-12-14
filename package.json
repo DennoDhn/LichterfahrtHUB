@@ -1,6 +1,6 @@
 {
   "name": "lichterfahrthub",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,6 +11,7 @@
     "e2e": "node tests/browser.js",
     "pages": "npm run build && node publish.js",
     "e2e:org": "node tests/organization.js",
+    "e2e:signature": "node tests/signature.js",
     "visual": "node tests/visual.js hub-screens"
   },
   "dependencies": {

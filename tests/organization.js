@@ -155,7 +155,7 @@ try {
   await p.getByPlaceholder('Interne Notiz').fill('Testbericht')
   await click('Dokumentieren')
   assert((await ride(1)).issues[0].history.at(-1).includes('Testbericht'))
-  for (let i = 0; i < 7; i++) {
+  for (let i = 0; i < 9; i++) {
     await click('Demo')
     await p.locator('.scenarios button').nth(i).click()
     await p.locator('.scene').waitFor()
@@ -166,7 +166,7 @@ try {
     assert.equal((await state()).scenario, -1)
   }
   assert.deepEqual(errors, [])
-  console.log('Organisation, Disposition und 7 Szenarien OK')
+  console.log('Organisation, Disposition und 9 Szenarien OK')
 } finally {
   await b.close()
 }

@@ -3,7 +3,7 @@ import { mkdirSync } from 'node:fs'
 const root = process.env.URL || 'http://localhost:4174/LichterfahrtHUB/'
 const out = '/tmp/' + process.argv[2]
 mkdirSync(out, { recursive: true })
-const browser = await chromium.launch({ executablePath: '/usr/bin/chromium', args: ['--no-sandbox'] })
+const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/chromium', args: ['--no-sandbox'] })
 let bad = 0
 try {
   for (const width of [390, 820, 1440]) {
@@ -17,7 +17,7 @@ try {
     })
     await p.goto(root)
     await p.waitForSelector('h1', { timeout: 10000 })
-    for (const view of 'home events live map calendar ride join garage profile portal registry convoy organization schedule settings files partners crew inbox control editor post news favorites archive help admin pass'.split(
+    for (const view of 'home events live map calendar ride join garage profile portal registry convoy organization schedule settings files partners crew inbox control editor post news favorites archive help admin studio pass'.split(
       ' ',
     )) {
       if (view === 'pass') {
