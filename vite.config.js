@@ -1,1 +1,1 @@
-export default {build:{rollupOptions:{input:'app.html'}}}
+export default { build: { rollupOptions: { input: 'app.html' } } }
