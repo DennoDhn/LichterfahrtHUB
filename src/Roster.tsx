@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { VehicleIcon } from './Brand'
 import {
   ArrowDown,
   ArrowUp,
@@ -40,7 +41,9 @@ export function Roster({ w }: { w: Work }) {
     [tab, T] = useState('Teilnehmer'),
     [picked, P] = useState<string[]>([]),
     [edit, E] = useState(''),
-    [group, G] = useState('')
+    [group, G] = useState(''),
+    [focus, F] = useState('')
+  const wide = useWide()
   const rows = e.entries
     .filter(
       (a) =>
@@ -60,6 +63,13 @@ export function Roster({ w }: { w: Work }) {
     )
   const selection = rows.filter((a) => picked.includes(a.id))
   function batch(state: string) {
+    const verb = {
+      Bestätigt: 'bestätigen',
+      Warteliste: 'auf die Warteliste setzen',
+      Abgelehnt: 'ablehnen',
+      Eingecheckt: 'einchecken',
+    }[state]
+    if (!confirm(selection.length + ' ausgewählte Anmeldungen ' + verb + '?')) return
     let count = 0
     for (const a of selection) {
       if (state === 'Eingecheckt') {
@@ -78,6 +88,86 @@ export function Roster({ w }: { w: Work }) {
     go('pass')
   }
   const checked = e.entries.filter((a) => a.state === 'Eingecheckt').length
+  const current = e.entries.find((a) => a.id === focus) || (wide ? rows[0] : undefined)
+  function quick(a: Entry, state: string) {
+    if (state === 'Eingecheckt') checkIn(a)
+    else a.state = state
+    save(driver(a) + ': ' + state)
+  }
+  const detail = (a: Entry) => (
+    <div className="entry-detail" role="region" aria-label={'Details ' + driver(a)}>
+      <div className="entry-head">
+        <span className="glyph">
+          <VehicleIcon type={a.type || 'Sonstige'} size={34} />
+        </span>
+        <div>
+          <small>
+            Startnummer #{numberOf(a)} · Gruppe {a.group}
+          </small>
+          <b>{driver(a)}</b>
+          <span>{carName(db, a)}</span>
+        </div>
+        <span className={'state st' + states.indexOf(a.state)}>{a.state}</span>
+      </div>
+      <dl className="entry-facts">
+        <div>
+          <dt>Fahrzeugart</dt>
+          <dd>{a.type || 'Sonstige'}</dd>
+        </div>
+        <div>
+          <dt>Länge</dt>
+          <dd>
+            {vehicleLength(a)} m <small>{a.length != null ? 'angegeben' : 'geschätzt'}</small>
+          </dd>
+        </div>
+        <div>
+          <dt>Anhänger</dt>
+          <dd>{a.trailer}</dd>
+        </div>
+        <div>
+          <dt>Begleitung</dt>
+          <dd>{a.people} Personen</dd>
+        </div>
+        <div>
+          <dt>Angemeldet</dt>
+          <dd>{a.date || 'Altbestand'}</dd>
+        </div>
+        <div>
+          <dt>Herkunft</dt>
+          <dd>{a.guest ? 'Beispieldatensatz' : 'Plattformkonto'}</dd>
+        </div>
+      </dl>
+      <div className="entry-actions">
+        {['Eingereicht', 'In Prüfung', 'Warteliste'].includes(a.state) && (
+          <button className="gold" onClick={() => quick(a, 'Bestätigt')}>
+            <CheckCheck /> Zulassen
+          </button>
+        )}
+        {['Eingereicht', 'In Prüfung'].includes(a.state) && (
+          <button onClick={() => quick(a, 'Warteliste')}>
+            <Clock /> Warteliste
+          </button>
+        )}
+        {a.state === 'Bestätigt' && !e.off.includes('Check-in') && (
+          <button className="gold" onClick={() => quick(a, 'Eingecheckt')}>
+            <Flag /> Anwesend melden
+          </button>
+        )}
+        <button
+          aria-label={'Eintrag bearbeiten ' + driver(a)}
+          onClick={() => E(edit === a.id ? '' : a.id)}
+        >
+          <Pencil /> Bearbeiten
+        </button>
+        {!a.guest && <button onClick={() => pass(a)}>Pass öffnen</button>}
+      </div>
+    </div>
+  )
+  const attendance = e.groups.map((g) => {
+    const list = placed(e).filter((a) => a.group === g.name)
+    const here = list.filter((a) => ['Eingecheckt', 'Teilgenommen'].includes(a.state)).length
+    return { g: g.name, total: list.length, here }
+  })
   return (
     <>
       <div className="between">
@@ -114,269 +204,309 @@ export function Roster({ w }: { w: Work }) {
           ['Warteliste', e.entries.filter((a) => a.state === 'Warteliste').length, Clock],
         ]}
       />
-      <div className="panel registry">
-        <div className="switches">
-          {['Teilnehmer', 'Fahrer', 'Fahrzeuge', 'Check-in'].map((t) => (
-            <button
-              key={t}
-              aria-pressed={tab === t}
-              onClick={() => {
-                T(t)
-                S('')
-                P([])
-              }}
-            >
-              {t}
-            </button>
-          ))}
-        </div>
-        <div className="row searchbar">
-          <label>
-            <Search />
-            <input
-              aria-label="Teilnehmer suchen"
-              type="search"
-              placeholder="Name, Nummer, Fahrzeug"
-              value={q}
-              onChange={(x) => Q(x.target.value)}
-            />
-          </label>
-          <select aria-label="Status filtern" value={status} onChange={(x) => S(x.target.value)}>
-            <option value="">Alle Status</option>
-            {states.map((s) => (
-              <option key={s}>{s}</option>
-            ))}
-          </select>
-          <select aria-label="Gruppe filtern" value={group} onChange={(x) => G(x.target.value)}>
-            <option value="">Alle Gruppen</option>
-            {e.groups.map((g) => (
-              <option key={g.name}>{g.name}</option>
-            ))}
-          </select>
-          <select aria-label="Sortieren" value={sort} onChange={(x) => O(x.target.value)}>
-            {['Startnummer', 'Name', 'Gruppe'].map((s) => (
-              <option key={s}>{s}</option>
-            ))}
-          </select>
-        </div>
-        <div className="row bulk">
-          <label>
-            <input
-              type="checkbox"
-              aria-label="Alle sichtbaren auswählen"
-              checked={!!rows.length && selection.length === rows.length}
-              onChange={(x) => P(x.target.checked ? rows.map((a) => a.id) : [])}
-            />
-            {selection.length} / {rows.length}
-          </label>
-          {selection.length > 0 && (
-            <>
-              {[
-                'Bestätigt',
-                'Warteliste',
-                'Abgelehnt',
-                ...(!e.off.includes('Check-in') ? ['Eingecheckt'] : []),
-              ].map((s, i) => (
-                <button key={s} onClick={() => batch(s)}>
-                  {['Bestätigen', 'Warteliste', 'Ablehnen', 'Einchecken'][i]}
-                </button>
-              ))}
-              <select
-                disabled={e.status === 1}
-                aria-label="Gruppe zuweisen"
-                value=""
-                onChange={(x) => {
-                  selection.forEach((a) => (a.group = x.target.value))
+      <section className="attendance" aria-label="Anwesenheit nach Gruppen">
+        {attendance.map(({ g, total, here }) => (
+          <div key={g}>
+            <small>Gruppe {g}</small>
+            <b>
+              {here}/{total}
+            </b>
+            <progress value={here} max={total || 1} aria-label={'Anwesenheit Gruppe ' + g} />
+            <span>{total ? Math.round((here / total) * 100) : 0} % anwesend</span>
+          </div>
+        ))}
+      </section>
+      <div className={'registry-split' + (wide && current ? ' has-detail' : '')}>
+        <div className="panel registry">
+          <div className="switches">
+            {['Teilnehmer', 'Fahrer', 'Fahrzeuge', 'Check-in'].map((t) => (
+              <button
+                key={t}
+                aria-pressed={tab === t}
+                onClick={() => {
+                  T(t)
+                  S('')
                   P([])
-                  save('Gruppe zugewiesen')
                 }}
               >
-                <option value="" disabled>
-                  Gruppe zuweisen
-                </option>
-                {e.groups.map((g) => (
-                  <option key={g.name}>{g.name}</option>
-                ))}
-              </select>
-            </>
-          )}
-        </div>
-        {!rows.length && <p>Keine passenden Anmeldungen.</p>}
-        {rows.map((a) => (
-          <section className="person" key={a.id}>
-            <div>
+                {t}
+              </button>
+            ))}
+          </div>
+          <div className="row searchbar">
+            <label>
+              <Search />
               <input
-                aria-label={'Auswahl ' + driver(a)}
-                type="checkbox"
-                checked={picked.includes(a.id)}
-                onChange={() =>
-                  P(picked.includes(a.id) ? picked.filter((v) => v !== a.id) : [...picked, a.id])
-                }
+                aria-label="Teilnehmer suchen"
+                type="search"
+                placeholder="Name, Nummer, Fahrzeug"
+                value={q}
+                onChange={(x) => Q(x.target.value)}
               />
-              <b>#{numberOf(a)}</b>
-              <span className="initials">{avatar(driver(a))}</span>
-              <div>
-                <strong>{tab === 'Fahrzeuge' ? carName(db, a) : driver(a)}</strong>
-                <small>
-                  {tab === 'Fahrzeuge' ? driver(a) + ' · ' + vehicleLength(a) + ' m' : carName(db, a)}
-                  {tab === 'Fahrer' ? ' · ' + a.people + ' Begleitpersonen' : ''}
-                </small>
-              </div>
-              <small>Gr. {a.group}</small>
-              <span className={'state st' + states.indexOf(a.state)}>{a.state}</span>
-              {tab === 'Check-in' && a.state === 'Bestätigt' && !e.off.includes('Check-in') ? (
-                <button
-                  onClick={() => {
-                    checkIn(a)
-                    save('Eingecheckt')
-                  }}
-                >
-                  Einchecken
-                </button>
-              ) : (
-                <button
-                  aria-label={'Bearbeiten ' + driver(a)}
-                  onClick={() => E(edit === a.id ? '' : a.id)}
-                >
-                  <Pencil />
-                </button>
-              )}
-            </div>
-            {edit === a.id && (
-              <div className="editrow">
-                <form
-                  className="formgrid"
-                  onSubmit={(x) => {
-                    x.preventDefault()
-                    const v = data(x.currentTarget)
-                    if (e.entries.some((b) => a !== b && numberOf(b) === +v.number))
-                      return save('Startnummer bereits vergeben')
+            </label>
+            <select aria-label="Status filtern" value={status} onChange={(x) => S(x.target.value)}>
+              <option value="">Alle Status</option>
+              {states.map((s) => (
+                <option key={s}>{s}</option>
+              ))}
+            </select>
+            <select aria-label="Gruppe filtern" value={group} onChange={(x) => G(x.target.value)}>
+              <option value="">Alle Gruppen</option>
+              {e.groups.map((g) => (
+                <option key={g.name}>{g.name}</option>
+              ))}
+            </select>
+            <select aria-label="Sortieren" value={sort} onChange={(x) => O(x.target.value)}>
+              {['Startnummer', 'Name', 'Gruppe'].map((s) => (
+                <option key={s}>{s}</option>
+              ))}
+            </select>
+          </div>
+          <div className="row bulk">
+            <label>
+              <input
+                type="checkbox"
+                aria-label="Alle sichtbaren auswählen"
+                checked={!!rows.length && selection.length === rows.length}
+                onChange={(x) => P(x.target.checked ? rows.map((a) => a.id) : [])}
+              />
+              {selection.length} / {rows.length}
+            </label>
+            {selection.length > 0 && (
+              <>
+                {[
+                  'Bestätigt',
+                  'Warteliste',
+                  'Abgelehnt',
+                  ...(!e.off.includes('Check-in') ? ['Eingecheckt'] : []),
+                ].map((s, i) => (
+                  <button key={s} onClick={() => batch(s)}>
+                    {['Bestätigen', 'Warteliste', 'Ablehnen', 'Einchecken'][i]}
+                  </button>
+                ))}
+                <select
+                  disabled={e.status === 1}
+                  aria-label="Gruppe zuweisen"
+                  value=""
+                  onChange={(x) => {
                     if (
-                      e.status === 1 &&
-                      e.elapsed > 0 &&
-                      (v.group !== a.group || v.car !== a.car || v.trailer !== a.trailer)
+                      !confirm(
+                        selection.length + ' Anmeldungen in Gruppe ' + x.target.value + ' verschieben?',
+                      )
                     )
-                      return save('Die Aufstellung ist während der Fahrt gesperrt')
-                    if (v.car !== a.car && !available(e, v.car)) return save('Fahrzeug bereits vergeben')
-                    const car = db.cars.find((c) => c.id === v.car)
-                    Object.assign(a, v, {
-                      number: +v.number,
-                      length: car ? parseFloat(car.size) || 5 : +v.length,
-                      type: car?.type || v.type,
-                    })
-                    E('')
-                    save('Eintrag gespeichert')
+                      return
+                    selection.forEach((a) => (a.group = x.target.value))
+                    P([])
+                    save('Gruppe zugewiesen')
                   }}
                 >
-                  <label>
-                    Fahrer
-                    <input name="driver" required defaultValue={driver(a)} />
-                  </label>
-                  <label>
-                    Startnummer
-                    <input
-                      name="number"
-                      required
-                      type="number"
-                      min="1"
-                      max="9999"
-                      defaultValue={numberOf(a)}
-                    />
-                  </label>
-                  <label>
-                    Fahrzeug
-                    {a.guest ? (
-                      <input name="car" required defaultValue={a.car} />
-                    ) : (
-                      <select name="car" defaultValue={a.car}>
-                        {db.cars
-                          .filter(
-                            (c) => c.owner === (a.user ?? 0) && (a.car === c.id || available(e, c.id)),
-                          )
-                          .map((c) => (
-                            <option key={c.id} value={c.id}>
-                              {c.name}
-                            </option>
-                          ))}
-                      </select>
-                    )}
-                  </label>
-                  {a.guest && (
-                    <>
-                      <label>
-                        Fahrzeugart
-                        <select name="type" defaultValue={a.type}>
-                          {types.map((t) => (
-                            <option key={t}>{t}</option>
-                          ))}
-                        </select>
-                      </label>
-                      <label>
-                        Länge (m)
-                        <input
-                          name="length"
-                          type="number"
-                          min="1"
-                          max="35"
-                          step=".1"
-                          defaultValue={a.length || 5}
-                        />
-                      </label>
-                    </>
-                  )}
-                  <label>
-                    Status
-                    <select name="state" defaultValue={a.state}>
-                      {states
-                        .filter(
-                          (v) =>
-                            v !== 'Eingecheckt' ||
-                            a.state === 'Eingecheckt' ||
-                            (a.state === 'Bestätigt' && !e.off.includes('Check-in')),
-                        )
-                        .map((v) => (
-                          <option key={v}>{v}</option>
-                        ))}
-                    </select>
-                  </label>
-                  <label>
-                    Gruppe
-                    <select name="group" defaultValue={a.group}>
-                      {e.groups.map((g) => (
-                        <option key={g.name}>{g.name}</option>
-                      ))}
-                    </select>
-                  </label>
-                  <label>
-                    Begleitung
-                    <input type="number" min="0" max="9" name="people" defaultValue={a.people} />
-                  </label>
-                  <label>
-                    Anhänger
-                    <select name="trailer" defaultValue={a.trailer}>
-                      <option>Nein</option>
-                      <option>Ja</option>
-                    </select>
-                  </label>
-                  <button className="gold">Speichern</button>
-                </form>
-                {!a.guest && <button onClick={() => pass(a)}>Pass anzeigen</button>}
-                {a.state === 'Bestätigt' && !e.off.includes('Check-in') && (
-                  <CheckIn
-                    code={a.id}
-                    confirm={() => {
+                  <option value="" disabled>
+                    Gruppe zuweisen
+                  </option>
+                  {e.groups.map((g) => (
+                    <option key={g.name}>{g.name}</option>
+                  ))}
+                </select>
+              </>
+            )}
+          </div>
+          {!rows.length && <p>Keine passenden Anmeldungen.</p>}
+          {rows.map((a) => (
+            <section className={'person' + (current?.id === a.id ? ' focused' : '')} key={a.id}>
+              <div
+                onClick={(x) =>
+                  !(x.target as HTMLElement).closest('button,input,select') &&
+                  F(current?.id === a.id && !wide ? '' : a.id)
+                }
+              >
+                <input
+                  aria-label={'Auswahl ' + driver(a)}
+                  type="checkbox"
+                  checked={picked.includes(a.id)}
+                  onChange={() =>
+                    P(picked.includes(a.id) ? picked.filter((v) => v !== a.id) : [...picked, a.id])
+                  }
+                />
+                <b>#{numberOf(a)}</b>
+                <span className="initials">{avatar(driver(a))}</span>
+                <div>
+                  <strong>{tab === 'Fahrzeuge' ? carName(db, a) : driver(a)}</strong>
+                  <small>
+                    {tab === 'Fahrzeuge' ? driver(a) + ' · ' + vehicleLength(a) + ' m' : carName(db, a)}
+                    {tab === 'Fahrer' ? ' · ' + a.people + ' Begleitpersonen' : ''}
+                  </small>
+                </div>
+                <small>Gr. {a.group}</small>
+                <span className={'state st' + states.indexOf(a.state)}>{a.state}</span>
+                {tab === 'Check-in' && a.state === 'Bestätigt' && !e.off.includes('Check-in') ? (
+                  <button
+                    onClick={() => {
                       checkIn(a)
                       save('Eingecheckt')
                     }}
-                  />
+                  >
+                    Einchecken
+                  </button>
+                ) : (
+                  <button
+                    aria-label={'Bearbeiten ' + driver(a)}
+                    onClick={() => E(edit === a.id ? '' : a.id)}
+                  >
+                    <Pencil />
+                  </button>
                 )}
               </div>
-            )}
-          </section>
-        ))}
+              {!wide && focus === a.id && detail(a)}
+              {edit === a.id && (
+                <div className="editrow">
+                  <form
+                    className="formgrid"
+                    onSubmit={(x) => {
+                      x.preventDefault()
+                      const v = data(x.currentTarget)
+                      if (e.entries.some((b) => a !== b && numberOf(b) === +v.number))
+                        return save('Startnummer bereits vergeben')
+                      if (
+                        e.status === 1 &&
+                        e.elapsed > 0 &&
+                        (v.group !== a.group || v.car !== a.car || v.trailer !== a.trailer)
+                      )
+                        return save('Die Aufstellung ist während der Fahrt gesperrt')
+                      if (v.car !== a.car && !available(e, v.car))
+                        return save('Fahrzeug bereits vergeben')
+                      const car = db.cars.find((c) => c.id === v.car)
+                      Object.assign(a, v, {
+                        number: +v.number,
+                        length: car ? parseFloat(car.size) || 5 : +v.length,
+                        type: car?.type || v.type,
+                      })
+                      E('')
+                      save('Eintrag gespeichert')
+                    }}
+                  >
+                    <label>
+                      Fahrer
+                      <input name="driver" required defaultValue={driver(a)} />
+                    </label>
+                    <label>
+                      Startnummer
+                      <input
+                        name="number"
+                        required
+                        type="number"
+                        min="1"
+                        max="9999"
+                        defaultValue={numberOf(a)}
+                      />
+                    </label>
+                    <label>
+                      Fahrzeug
+                      {a.guest ? (
+                        <input name="car" required defaultValue={a.car} />
+                      ) : (
+                        <select name="car" defaultValue={a.car}>
+                          {db.cars
+                            .filter(
+                              (c) => c.owner === (a.user ?? 0) && (a.car === c.id || available(e, c.id)),
+                            )
+                            .map((c) => (
+                              <option key={c.id} value={c.id}>
+                                {c.name}
+                              </option>
+                            ))}
+                        </select>
+                      )}
+                    </label>
+                    {a.guest && (
+                      <>
+                        <label>
+                          Fahrzeugart
+                          <select name="type" defaultValue={a.type}>
+                            {types.map((t) => (
+                              <option key={t}>{t}</option>
+                            ))}
+                          </select>
+                        </label>
+                        <label>
+                          Länge (m)
+                          <input
+                            name="length"
+                            type="number"
+                            min="1"
+                            max="35"
+                            step=".1"
+                            defaultValue={a.length || 5}
+                          />
+                        </label>
+                      </>
+                    )}
+                    <label>
+                      Status
+                      <select name="state" defaultValue={a.state}>
+                        {states
+                          .filter(
+                            (v) =>
+                              v !== 'Eingecheckt' ||
+                              a.state === 'Eingecheckt' ||
+                              (a.state === 'Bestätigt' && !e.off.includes('Check-in')),
+                          )
+                          .map((v) => (
+                            <option key={v}>{v}</option>
+                          ))}
+                      </select>
+                    </label>
+                    <label>
+                      Gruppe
+                      <select name="group" defaultValue={a.group}>
+                        {e.groups.map((g) => (
+                          <option key={g.name}>{g.name}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      Begleitung
+                      <input type="number" min="0" max="9" name="people" defaultValue={a.people} />
+                    </label>
+                    <label>
+                      Anhänger
+                      <select name="trailer" defaultValue={a.trailer}>
+                        <option>Nein</option>
+                        <option>Ja</option>
+                      </select>
+                    </label>
+                    <button className="gold">Speichern</button>
+                  </form>
+                  {!a.guest && <button onClick={() => pass(a)}>Pass anzeigen</button>}
+                  {a.state === 'Bestätigt' && !e.off.includes('Check-in') && (
+                    <CheckIn
+                      code={a.id}
+                      confirm={() => {
+                        checkIn(a)
+                        save('Eingecheckt')
+                      }}
+                    />
+                  )}
+                </div>
+              )}
+            </section>
+          ))}
+        </div>
+        {wide && current && <div className="detail-pane">{detail(current)}</div>}
       </div>
     </>
   )
+}
+function useWide() {
+  const query = '(min-width: 1101px)'
+  const [wide, set] = useState(() => typeof matchMedia === 'function' && matchMedia(query).matches)
+  useEffect(() => {
+    if (typeof matchMedia !== 'function') return
+    const q = matchMedia(query)
+    const f = () => set(q.matches)
+    q.addEventListener('change', f)
+    return () => q.removeEventListener('change', f)
+  }, [])
+  return wide
 }
 export function Lineup({ w }: { w: Work }) {
   const { e, save } = w,

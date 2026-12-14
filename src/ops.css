@@ -429,3 +429,126 @@ p.need {
 .creator-steps button {
   position: relative;
 }
+
+/* ---------- Teilnehmerverwaltung ---------- */
+.attendance {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--s3);
+  margin: var(--s4) 0;
+}
+.attendance > div {
+  display: grid;
+  gap: 4px;
+  padding: var(--s3) var(--s4);
+  border-radius: var(--r-md);
+  background: var(--mg-deep);
+  border: 1px solid var(--mg-line);
+}
+.attendance small,
+.attendance span {
+  color: var(--mg-silver);
+  font-size: var(--t-xs);
+}
+.attendance b {
+  font-size: var(--t-lg);
+  font-variant-numeric: tabular-nums;
+}
+.attendance progress {
+  width: 100%;
+  accent-color: var(--ok);
+  height: 6px;
+}
+.registry-split.has-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: var(--s5);
+  align-items: start;
+}
+.detail-pane {
+  position: sticky;
+  top: 88px;
+}
+.person.focused > div:first-child {
+  background: var(--mg-elevated);
+  box-shadow: inset 3px 0 0 var(--mg-champagne);
+}
+.person > div:first-child {
+  cursor: pointer;
+}
+.entry-detail {
+  display: grid;
+  gap: var(--s4);
+  padding: var(--s5);
+  border-radius: var(--r-lg);
+  background: linear-gradient(180deg, var(--mg-surface), var(--mg-deep));
+  border: 1px solid var(--mg-gold-line);
+}
+.person .entry-detail {
+  margin: var(--s2) 0 var(--s3);
+  padding: var(--s4);
+}
+.entry-head {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: var(--s3);
+  align-items: center;
+}
+.entry-head .glyph {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--r-md);
+  background: var(--mg-black);
+  color: var(--mg-champagne);
+}
+.entry-head > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.entry-head small,
+.entry-head span:not(.state) {
+  color: var(--mg-silver);
+  font-size: var(--t-sm);
+}
+.entry-head b {
+  font-size: var(--t-lg);
+}
+.entry-head .state {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+.entry-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s3);
+  margin: 0;
+}
+.entry-facts div {
+  display: grid;
+  gap: 2px;
+}
+.entry-facts dt {
+  color: var(--mg-silver);
+  font-size: var(--t-xs);
+}
+.entry-facts dd {
+  margin: 0;
+  font-weight: 600;
+}
+.entry-facts dd small {
+  color: var(--mg-silver);
+  font-weight: 400;
+}
+.entry-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+.entry-actions button {
+  min-height: 44px;
+  flex: 1 1 140px;
+  justify-content: center;
+}
