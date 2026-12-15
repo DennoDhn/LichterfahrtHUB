@@ -26,10 +26,21 @@ import {
 import Calendar from './Calendar'
 import { Report, Materials } from './Extras'
 import { CheckIn } from './CheckIn'
-import { lazy, Suspense, useReducer, useState, useEffect, type ReactNode } from 'react'
+import {
+  lazy,
+  Suspense,
+  useReducer,
+  useState,
+  useEffect,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react'
+import { captureInstall, env as installEnv, mayNudge, prefs } from './install'
+import { app, onBeforeUpdate, onUpdate, startRelease, updateState as releaseState } from './release'
 import { createRoot } from 'react-dom/client'
 import {
   Tractor,
+  Download,
   Sparkles,
   Radio,
   Search,
@@ -92,7 +103,34 @@ const ShiftPlan = lazy(() => import('./Crew').then((m) => ({ default: m.ShiftPla
 const Admin = lazy(() => import('./Platform').then((m) => ({ default: m.Admin })))
 const Dispatch = lazy(() => import('./Control').then((m) => ({ default: m.Dispatch })))
 const RouteStudio = lazy(() => import('./RouteStudio').then((m) => ({ default: m.RouteStudio })))
+// Willkommen, Installation, Update und Systembereich werden erst bei Bedarf geladen.
+const Welcome = lazy(() => import('./Onboarding').then((m) => ({ default: m.Welcome })))
+const InstallSheet = lazy(() => import('./Onboarding').then((m) => ({ default: m.InstallSheet })))
+const UpdateNotice = lazy(() => import('./Onboarding').then((m) => ({ default: m.UpdateNotice })))
+const SystemPanel = lazy(() => import('./Onboarding').then((m) => ({ default: m.SystemPanel })))
+captureInstall()
+// Lagen vor diesem Besuch schon Demodaten vor? Dann fragt der Präsentationsstart vor dem Zurücksetzen.
+const hadData = (() => {
+  try {
+    return localStorage.getItem(key) !== null
+  } catch {
+    return false
+  }
+})()
+// Willkommen höchstens einmal pro Sitzung, Installationshinweis höchstens einmal pro Sitzung.
+const SEEN = 'lichterhub-session-ui'
+const seen = (k: string) => (sessionStorage.getItem(SEEN) || '').split(',').includes(k)
+const markSeen = (k: string) =>
+  sessionStorage.setItem(SEEN, [...(sessionStorage.getItem(SEEN) || '').split(','), k].join(','))
 let db = restore()
+// Vor einer Aktualisierung sofort speichern, damit keine Sekunde Demo-Zustand verloren geht.
+onBeforeUpdate(() => {
+  try {
+    localStorage.setItem(key, JSON.stringify(db))
+  } catch {
+    /* Speicher voll oder gesperrt: der letzte periodische Stand bleibt erhalten. */
+  }
+})
 bindClock(() => db.clock)
 const pages = [
   ...officePages,
@@ -298,6 +336,39 @@ function App() {
     const t = setTimeout(() => msg(''), 3200)
     return () => clearTimeout(t)
   }, [toast])
+  const presenting = db.step >= 0 || db.scenario >= 0
+  const [welcome, setWelcome] = useState(
+    () => !prefs().welcomeNever && !seen('welcome') && db.step < 0 && db.scenario < 0,
+  )
+  const [install, setInstall] = useState<'' | 'auto' | 'manual'>('')
+  const ready = useSyncExternalStore(onUpdate, () => releaseState().ready)
+  // Installationshinweis erst nach Nutzung (drei Seitenwechsel oder 45 Sekunden), nie während einer Vorführung.
+  const [visits, countVisit] = useReducer((x) => x + 1, 0)
+  const [timeUp, setTimeUp] = useState(false)
+  useEffect(() => {
+    const t = setTimeout(() => setTimeUp(true), 45000)
+    return () => clearTimeout(t)
+  }, [])
+  useEffect(() => countVisit(), [p])
+  useEffect(() => {
+    if (install || seen('install')) return
+    const engaged = timeUp || visits > 3
+    if (
+      mayNudge(installEnv(), prefs(), {
+        now: Date.now(),
+        presenting,
+        welcomeOpen: welcome || !!modal,
+        engaged,
+      })
+    ) {
+      markSeen('install')
+      setInstall('auto')
+    }
+  }, [timeUp, visits, presenting, welcome, modal, install])
+  const closeWelcome = () => {
+    markSeen('welcome')
+    setWelcome(false)
+  }
   useEffect(() => {
     // Wiederanlauf: Führung und Szenario stehen im gespeicherten Zustand; nichts wird erneut ausgeführt.
     if (db.step >= 0) msg('Vorführung nach dem Neuladen fortgesetzt · ' + steps[db.step])
@@ -1752,6 +1823,11 @@ function App() {
   const portal = p === 'portal' && (
     <Dashboard w={w} actions={actions} requests={requests} tasks={tasks} />
   )
+  const system = (
+    <Suspense fallback={null}>
+      <SystemPanel presenting={presenting} openInstall={() => setInstall('manual')} />
+    </Suspense>
+  )
   const settings = (
     <>
       <h2>Einstellungen</h2>
@@ -1768,6 +1844,7 @@ function App() {
           </label>
         ))}
       </div>
+      {system}
     </>
   )
   const admin = p === 'admin' && (
@@ -1842,10 +1919,11 @@ function App() {
           )),
       )}
       {link('Fahrt auswählen', 'events')}
+      {system}
     </>
   )
-  function reset(guide = false, mode: TourMode = 'standard') {
-    if (!confirm('Alle lokalen Änderungen durch die Beispieldaten ersetzen?')) return
+  function reset(guide = false, mode: TourMode = 'standard', asked = false) {
+    if (!asked && !confirm('Alle lokalen Änderungen durch die Beispieldaten ersetzen?')) return
     db = seed()
     db.tour = mode
     remount()
@@ -2315,6 +2393,15 @@ function App() {
       {link('Veranstaltungsarchiv', 'archive')}
       {link('Kalender', 'calendar')}
       {link('Präsentationsstudio', 'studio', 'gold')}
+      {button(
+        <>
+          <Download /> App installieren
+        </>,
+        () => {
+          setModal('')
+          setInstall('manual')
+        },
+      )}
     </>
   )
   const views: Record<string, ReactNode> = {
@@ -2572,11 +2659,12 @@ function App() {
             <div>
               <b>Plattform</b>
               {link('Hilfe & Datenschutz', 'help', 'text')}
+              {button('App installieren', () => setInstall('manual'), 'text')}
               {button('Administration', () => role(5), 'text')}
             </div>
           </nav>
           <small className="foot-legal">
-            Platinum Presentation Edition 0.6.0 · Demo-Zeit {clockStamp()}
+            {app.edition} {app.version} · Build {app.build} · Demo-Zeit {clockStamp()}
             {db.clock.mode === 'system' ? ' (Systemzeit)' : ' (simuliert)'} · Vorführanwendung mit
             fiktiven Daten und lokaler Simulation. Keine Zahlungsabwicklung, keine behördlichen
             Genehmigungen, kein Ersatz für den Notruf. Karten © OpenStreetMap-Mitwirkende, Landesumriss
@@ -2627,12 +2715,25 @@ function App() {
         </dialog>
       )}
       {toast && <aside role="status">{toast}</aside>}
+      <Suspense fallback={null}>
+        {welcome && (
+          <Welcome
+            hadData={hadData}
+            onClose={closeWelcome}
+            onTour={() => {
+              // Ohne Vordaten ist der Bestand ohnehin der Ausgangszustand; mit Vordaten hat das Fenster gefragt.
+              closeWelcome()
+              reset(true, 'standard', true)
+            }}
+          />
+        )}
+        {install && !welcome && (
+          <InstallSheet auto={install === 'auto'} onClose={() => setInstall('')} />
+        )}
+        {ready && <UpdateNotice presenting={presenting} />}
+      </Suspense>
     </>
   )
 }
 createRoot(document.getElementById('root')!).render(<App />)
-if (
-  'serviceWorker' in navigator &&
-  (location.pathname.endsWith('/') || location.pathname.endsWith('index.html'))
-)
-  navigator.serviceWorker?.register('./sw.js')
+startRelease()

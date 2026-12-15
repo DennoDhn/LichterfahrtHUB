@@ -47,6 +47,8 @@ Jedes Profil hat eigene Einstellungen, Favoriten und Radarziele. Der Nachrichten
 
 `main.tsx` lädt Veranstalter-Unterseiten, Teilnehmer und Konvoi, Assistent, Schichtplan, Leitstelle, Administration, Studio, QR-Generator und Leaflet über `React.lazy`. Das Veranstalterportal hat eine eigene Suspense-Grenze, damit die Seitenleiste beim Nachladen stehen bleibt. Der Service Worker speichert alle Chunks für den Offline-Betrieb.
 
+**Versionen und Aktualisierung (0.6.1).** `vite.config.js` legt zur Buildzeit Name, Edition, Version und Build-ID fest (`__APP_INFO__`, `version.json`). `cache.js` füllt `sw.template.js` mit der Build-ID und der Dateiliste: ein Cache `lh-<Build-ID>` je Build. Der neue Service Worker wartet nach der Installation; `src/release.ts` erkennt ihn, zeigt den Hinweis und schickt erst nach „Jetzt aktualisieren“ `activate-update`. Danach genau ein Neuladen (Sperre in `sessionStorage`). Vorher wird der Demo-Zustand gespeichert. Präsentation und offene Dialoge sperren die Übernahme. `src/install.ts` kapselt Erkennung und Anzeigeregeln (rein und unit-getestet), `src/Onboarding.tsx` die nachgeladenen Oberflächen. Hinweis-Einstellungen liegen unter `lichterhub-ui`, getrennt von `lichterhub-v3`.
+
 ## Simulation
 
 Ein Zeitgeber aktualisiert jede aktive Fahrt separat. Ein Zeitschritt multipliziert Sekunden mit dem Zeitfaktor und rechnet in Minuten um. Verzögerungen verbrauchen zuerst Wartezeit. Die Prognose enthält bereits abgewartete und noch ausstehende Verzögerung. Pause und GPS-Ausfall halten den Modellzustand fest. Bei Signalverlust wird die Prognose ausgesetzt. Die Studio-Pause hält alle Simulationen an.

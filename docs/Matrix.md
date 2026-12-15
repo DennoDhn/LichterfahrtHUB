@@ -1,4 +1,4 @@
-# Funktionsmatrix 0.6.0
+# Funktionsmatrix 0.6.1
 
 | Bereich | Was sich vorführen lässt | Grenzen |
 |---|---|---|
@@ -18,6 +18,6 @@
 | Partner und Spenden | Lokale Signets, Kategorien, Zuordnung zu Fahrten derselben Organisation, Begünstigte, Empfänger, Zweck, Sammelstelle, Musterportal und ungültige Musterdaten | Nur .invalid und DE00 DEMO. Keine Zahlung, Logo-Uploads oder Spendensummen. |
 | Administration | Eigener Bereich mit Übersicht (Anmeldungen je Land, Status), Moderation mit Rückfrage, Organisationsprüfung, Nutzer- und Mitgliedschaftsmatrix, Modulnutzung, Support-Ansicht, lokale Diagnose, Version und JSON-Export | Alle Werte aus dem Browser. Keine Supporttickets, keine Systemüberwachung, keine serverseitige Prüfung oder Zugriffssicherheit. |
 | Präsentation | Eigenes Studio mit Kurz-, Standard- und ausführlichem Modus, Demo-Zeit-Steuerung, Problem-Lösung-Hinweisen, 17 Einzelszenarien, einer 20-Schritte-Führung, Produktgeschichte in 13 Kapiteln, Wiederanlauf nach Neuladen, Nutzenhinweise, Pause, Neustart, Rollen, Vollbild je nach Browser und freies Erkunden | Die Führung löst vorbereitete Aktionen aus. Manuelle Abzweigungen können den Verlauf verändern. Neustart ersetzt nach Bestätigung alle lokalen Änderungen. |
-| PWA und Tests | Relativer Projektpfad, Service Worker, Offline-Grundkarte (Natural Earth), lokale Speicherung, 17 Modelltests, vier Browserläufe inkl. 22 Workflows, axe-core-Prüfung ohne schwere Befunde | Nur Chromium automatisiert (Firefox/WebKit in der Umgebung nicht installiert). Kein formelles WCAG-Audit, keine Tests auf physischen Geräten, keine geprüfte PWA-Installation. |
+| PWA und Tests | Relativer Projektpfad, Service Worker je Build mit kontrollierter Aktualisierung, Build-ID, Installationsanleitung je Gerät und Browser, Willkommensfenster, Systembereich, Offline-Grundkarte (Natural Earth), lokale Speicherung, 23 Modelltests, fünf Browserläufe inkl. 23 Workflows und 16 PWA-Abläufen mit zwei Builds, axe-core-Prüfung ohne schwere Befunde | Nur Chromium automatisiert (Firefox/WebKit in der Umgebung nicht installiert); Geräte nur simuliert. Kein formelles WCAG-Audit, keine Tests auf physischen Geräten, keine geprüfte echte PWA-Installation. iOS erkennt eine Installation im Browser-Tab nicht. |
 
 Die Edition ist zur Vorstellung mit fiktiven Daten gedacht. Weder Verkehrsplanung noch eine reale Einsatzführung dürfen sich auf die simulierten Informationen stützen.

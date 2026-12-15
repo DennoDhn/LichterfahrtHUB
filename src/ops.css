@@ -1864,3 +1864,412 @@ p.need {
     font-size: var(--t-xs);
   }
 }
+
+/* ===================================================================
+   0.6.1 · Willkommen, Installation, Update, Systembereich
+   Bottom Sheet auf dem Smartphone, zentriertes Fenster ab 700 px.
+   =================================================================== */
+dialog.sheet {
+  width: min(100% - 24px, 520px);
+  max-height: min(92dvh, 760px);
+  padding: 0;
+  overflow: auto;
+  color: var(--mg-white);
+  background:
+    radial-gradient(120% 60% at 100% 0%, #eac77514, transparent 60%),
+    linear-gradient(160deg, var(--mg-elevated), var(--mg-deep) 70%);
+  border: 1px solid var(--mg-gold-line);
+  border-radius: 22px;
+  box-shadow:
+    0 30px 80px #000a,
+    inset 0 1px 0 #ffffff12;
+}
+dialog.sheet::backdrop {
+  background: #02060ccc;
+  backdrop-filter: blur(6px);
+}
+dialog.sheet[open] {
+  animation: sheet-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+  }
+}
+.sheet-body {
+  position: relative;
+  padding: var(--s6) var(--s5) var(--s5);
+}
+.sheet-body > * + * {
+  margin-top: var(--s4);
+}
+.sheet h2 {
+  margin: var(--s4) 0 0;
+  font-size: clamp(24px, 6vw, 30px);
+  letter-spacing: -0.02em;
+}
+.sheet p {
+  color: #c7d2e0;
+  margin-bottom: 0;
+}
+.sheet-close {
+  position: absolute;
+  top: var(--s3);
+  right: var(--s3);
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #ffffff0d;
+  border: 1px solid var(--mg-line-strong);
+}
+.sheet-close svg {
+  width: 20px;
+  height: 20px;
+}
+.welcome-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  padding-right: 48px;
+}
+.welcome-brand span {
+  display: grid;
+  line-height: 1.2;
+}
+.welcome-brand b {
+  font-size: 19px;
+}
+.welcome-brand em {
+  font-style: normal;
+  color: var(--mg-champagne);
+}
+.install-head img {
+  flex: none;
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px var(--mg-gold-line);
+}
+.install-head span {
+  display: grid;
+  gap: 2px;
+}
+.install-head b {
+  font-size: 19px;
+}
+.install-head small {
+  color: var(--mg-silver);
+  font-size: var(--t-sm);
+  line-height: 1.45;
+}
+.welcome-brand small {
+  color: var(--mg-champagne);
+  font-size: var(--t-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.welcome-lead {
+  font-size: var(--t-md);
+  line-height: 1.6;
+}
+.welcome-facts {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--s3);
+}
+.welcome-facts li {
+  display: flex;
+  gap: var(--s3);
+  align-items: flex-start;
+  font-size: var(--t-sm);
+  color: #d5deea;
+}
+.welcome-facts svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  color: var(--mg-champagne);
+}
+.welcome-actions {
+  display: grid;
+  gap: var(--s3);
+}
+.welcome-actions button,
+.install-go,
+.install-foot button:not(.text) {
+  width: 100%;
+  min-height: 52px;
+  justify-content: center;
+  gap: var(--s2);
+}
+.welcome-actions button.gold {
+  flex-wrap: wrap;
+  padding-block: var(--s3);
+}
+.welcome-actions button small {
+  flex-basis: 100%;
+  text-align: center;
+  font-weight: 600;
+  color: inherit;
+  opacity: 0.8;
+  font-size: var(--t-xs);
+}
+.welcome-never {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  min-height: 44px;
+  color: var(--mg-silver);
+  font-size: var(--t-sm);
+}
+.welcome-never input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--mg-champagne);
+}
+.install-head {
+  display: flex;
+  gap: var(--s3);
+  align-items: center;
+  padding-right: 48px;
+}
+.install-steps {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--s2);
+  counter-reset: none;
+}
+.install-steps li {
+  display: flex;
+  gap: var(--s4);
+  align-items: center;
+  padding: var(--s3) var(--s4);
+  border: 1px solid var(--mg-line);
+  border-radius: 14px;
+  background: #050a1259;
+}
+.install-steps li > span:last-child {
+  display: grid;
+  gap: 2px;
+}
+.install-steps small {
+  color: var(--mg-silver);
+  font-size: var(--t-sm);
+  line-height: 1.45;
+}
+.glyph {
+  position: relative;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  color: var(--mg-champagne);
+  background: linear-gradient(150deg, #eac77526, #eac77508);
+  border: 1px solid var(--mg-gold-line);
+}
+.glyph svg {
+  width: 22px;
+  height: 22px;
+}
+.glyph i {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font: 800 11px/1 inherit;
+  font-style: normal;
+  color: var(--mg-black);
+  background: var(--mg-champagne);
+}
+.install-state {
+  padding: var(--s3) var(--s4);
+  border-radius: 12px;
+  background: #ffffff0a;
+  border: 1px solid var(--mg-line-strong);
+  font-size: var(--t-sm);
+}
+.install-state.ok {
+  border-color: #34d39966;
+  color: #b9f5d8;
+}
+.install-foot {
+  display: grid;
+  gap: var(--s2);
+  justify-items: center;
+}
+.install-foot .text {
+  min-height: 44px;
+  color: var(--mg-silver);
+}
+
+/* Update-Hinweis: unaufdringlich unten rechts bzw. über der Navigationsleiste. */
+.update-notice {
+  position: fixed;
+  top: auto;
+  left: auto;
+  transform: none;
+  z-index: 60;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom));
+  width: min(420px, calc(100% - 32px));
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--s3) var(--s4);
+  padding: var(--s4);
+  border-radius: 18px;
+  background: linear-gradient(160deg, var(--mg-elevated), var(--mg-deep));
+  border: 1px solid var(--mg-gold-line);
+  box-shadow: 0 20px 50px #000a;
+  animation: sheet-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.update-notice > svg {
+  width: 24px;
+  height: 24px;
+  color: var(--mg-champagne);
+  margin-top: 2px;
+}
+.update-notice div {
+  display: grid;
+  gap: 2px;
+}
+.update-notice small {
+  color: var(--mg-silver);
+  font-size: var(--t-sm);
+}
+.update-notice .update-block {
+  color: var(--warn);
+}
+.update-notice .row {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: var(--s2);
+  justify-content: flex-end;
+}
+.update-notice .row button {
+  min-height: 44px;
+}
+
+/* Systembereich */
+.system-panel h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+.system-panel h3 svg {
+  width: 20px;
+  height: 20px;
+  color: var(--mg-champagne);
+}
+.system-panel dl {
+  display: grid;
+  margin: var(--s3) 0;
+}
+.system-panel dl > div {
+  display: grid;
+  grid-template-columns: minmax(110px, 34%) 1fr;
+  gap: var(--s3);
+  padding: var(--s2) 0;
+  border-bottom: 1px solid var(--mg-line);
+}
+.system-panel dt {
+  color: var(--mg-silver);
+  font-size: var(--t-sm);
+}
+.system-panel dd {
+  margin: 0;
+  font-size: var(--t-sm);
+}
+.system-panel code {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  color: var(--mg-champagne);
+}
+.system-panel .row {
+  flex-wrap: wrap;
+}
+.system-panel .row button {
+  min-height: 44px;
+  gap: var(--s2);
+}
+.sys-ok,
+.sys-warn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.sys-ok svg,
+.sys-warn svg {
+  width: 16px;
+  height: 16px;
+}
+.sys-ok svg {
+  color: var(--ok);
+}
+.sys-warn svg {
+  color: var(--warn);
+}
+.sys-message,
+.sys-note {
+  font-size: var(--t-sm);
+  color: var(--mg-silver);
+}
+@media (max-width: 699px) {
+  dialog.sheet {
+    width: 100%;
+    max-width: 100%;
+    max-height: 94dvh;
+    margin: auto 0 0;
+    border-radius: 24px 24px 0 0;
+    border-bottom: 0;
+  }
+  dialog.sheet[open] {
+    animation-name: sheet-up;
+  }
+  @keyframes sheet-up {
+    from {
+      transform: translateY(100%);
+    }
+  }
+  .sheet-body {
+    padding: var(--s6) max(var(--s5), env(safe-area-inset-left))
+      calc(var(--s5) + env(safe-area-inset-bottom));
+  }
+  .sheet-body:before {
+    content: '';
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    width: 42px;
+    height: 4px;
+    margin-left: -21px;
+    border-radius: 2px;
+    background: #ffffff2e;
+  }
+  .update-notice {
+    left: 12px;
+    right: 12px;
+    width: auto;
+    bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog.sheet[open],
+  .update-notice {
+    animation: none;
+  }
+}
+.sheet h2 + p {
+  margin-top: var(--s2);
+}

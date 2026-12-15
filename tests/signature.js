@@ -6,6 +6,10 @@ const b = await chromium.launch({
   args: ['--no-sandbox'],
 })
 const p = await b.newPage({ viewport: { width: 1440, height: 960 }, reducedMotion: 'reduce' })
+// Willkommensfenster und Installationshinweis haben eigene Tests (tests/pwa.js).
+await p.addInitScript(() =>
+  localStorage.setItem('lichterhub-ui', JSON.stringify({ welcomeNever: true, installNever: true })),
+)
 p.setDefaultTimeout(8000)
 const errors = []
 p.on('pageerror', (e) => errors.push(e.message))
@@ -60,7 +64,8 @@ try {
   const incident = r.issues.find((a) => a.category === 'Fahrzeugpanne')
   assert.equal(incident.status, 'Abgeschlossen')
   assert(r.messages.some((m) => m.to === 'Öffentlich' && m.body.includes('sechs Minuten')))
-  assert(r.waited + r.delay >= 6)
+  // Summe zweier Gleitkommazahlen: kleine Toleranz statt exakter 6.
+  assert(r.waited + r.delay >= 6 - 1e-6)
   // Pass with fields and a garage history entry
   await p.evaluate(() => localStorage.removeItem('lichterhub-v3'))
   await p.goto(root + '#home/0')

@@ -1,6 +1,6 @@
 {
   "name": "lichterfahrthub",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -13,7 +13,8 @@
     "e2e:org": "node tests/organization.js",
     "e2e:signature": "node tests/signature.js",
     "e2e:workflows": "node tests/workflows.js",
-    "visual": "node tests/visual.js hub-screens"
+    "visual": "node tests/visual.js hub-screens",
+    "e2e:pwa": "node tests/pwa.js"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.3.2",

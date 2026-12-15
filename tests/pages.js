@@ -10,6 +10,10 @@ const b = await chromium.launch({
 })
 try {
   const page = await b.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })
+  // Willkommensfenster und Installationshinweis haben eigene Tests (tests/pwa.js).
+  await page.addInitScript(() =>
+    localStorage.setItem('lichterhub-ui', JSON.stringify({ welcomeNever: true, installNever: true })),
+  )
   const errors = []
   page.setDefaultTimeout(15000)
   page.on('pageerror', (error) => errors.push(error.message))
@@ -54,7 +58,7 @@ try {
   await page.locator('.gridmap').waitFor()
   console.log('Offline', await page.locator('.legend').innerText())
   await page.getByRole('button', { name: 'Demo', exact: true }).click()
-  assert.equal(await page.locator('.scenarios button').count(), 7)
+  assert.equal(await page.locator('.scenarios button').count(), 17)
   assert.deepEqual(errors, [])
   console.log('Pages OK')
 } finally {

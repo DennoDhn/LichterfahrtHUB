@@ -5,6 +5,10 @@ const browser = await chromium.launch({
   args: ['--no-sandbox'],
 })
 const page = await browser.newPage()
+// Willkommensfenster und Installationshinweis haben eigene Tests (tests/pwa.js).
+await page.addInitScript(() =>
+  localStorage.setItem('lichterhub-ui', JSON.stringify({ welcomeNever: true, installNever: true })),
+)
 const errors = []
 page.on('pageerror', (e) => {
   errors.push(e.message)

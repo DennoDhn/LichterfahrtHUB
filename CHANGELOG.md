@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.6.1 · Onboarding, PWA-Installation und Updates · 15.12.2026
+
+Kein neues Fachmodul. Details, Testprotokoll und Grenzen in [docs/Release-0.6.1.md](docs/Release-0.6.1.md).
+
+### Neu
+* **Willkommensfenster** für Erstbesucher: Marke, Kurzbeschreibung, Hinweise auf Beispieldaten, lokale Simulation und „keine Registrierung“, Start der geführten Präsentation oder freie Erkundung, „Nicht erneut anzeigen“. Bei vorhandenen Demodaten fragt ein eigenes Fenster vor dem Zurücksetzen.
+* **Installationsanleitung** je Gerät und Browser (`src/install.ts`, `src/Onboarding.tsx`): Systemdialog über `beforeinstallprompt` nach Klick, Teilen-Menü auf iPhone und iPad (auch iPadOS mit Desktop-Kennung), Browsermenü auf Android, Dock in Safari am Mac, Adressleiste am Desktop, Öffnen im Systembrowser bei In-App-Browsern. Status über `display-mode`, `navigator.standalone` und `appinstalled`.
+* **Anzeigeregeln**: automatischer Hinweis höchstens einmal je Sitzung nach etwas Nutzung, nie während einer Vorführung oder neben anderen Fenstern; „Vielleicht später“ 7 Tage, abgelehnter Systemdialog 30 Tage, „Nicht mehr vorschlagen“ dauerhaft. Dauerhafter Eintrag „App installieren“ im Menü, in der Fußzeile, in Profil und Einstellungen.
+* **Versionserkennung**: Build-ID zur Buildzeit (`version.json`, `__APP_INFO__`), Hinweis „Neue Version verfügbar“ mit aktueller und neuer Version, „Jetzt aktualisieren“ und „Später“.
+* **Systembereich „App und System“** in Profil und Einstellungen: Anwendung, Edition, Version, Build-ID, Browser- oder App-Modus, Online/Offline, Service Worker, „Auf Updates prüfen“, „App installieren“.
+
+### Geändert
+* **Service Worker** (`sw.template.js`, `cache.js`, `src/release.ts`): Ein neuer Build wartet, bis die Seite ihn übernimmt, und lädt beim Installieren am HTTP-Cache vorbei. Seiten mischen keine Dateien zweier Builds mehr. Genau ein Neuladen nach der Übernahme, keine Übernahme während einer Präsentation oder bei geöffnetem Eingabefenster. Der Demo-Zustand wird unmittelbar davor gespeichert. Gelöscht werden nur ältere Caches mit Präfix `lh-`.
+* Führungsstart aus dem Willkommensfenster ohne Browserdialog.
+* Manifest mit `id`, Beschreibung und Sprache; Apple-Touch-Icon und Web-App-Titel.
+* Version in Fußzeile und Administration kommt aus dem Build statt aus festen Zeichenketten.
+
+### Tests
+* `tests/install.test.ts` (6 Tests) und `tests/pwa.js` (16 Abläufe mit zwei echten Builds) neu.
+* `tests/signature.js`: Gleitkommavergleich mit Toleranz (sporadischer Fehlschlag). `tests/pages.js`: 17 statt 7 Szenarien.
+
 ## 0.6.0 · Platinum Presentation Edition · 15.12.2026
 
 Feature Freeze: keine neuen Module. Überarbeitet wurden Darstellung, Bedienung, Robustheit und Präsentation des vorhandenen Umfangs.

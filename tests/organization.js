@@ -5,6 +5,10 @@ const b = await chromium.launch({
   args: ['--no-sandbox'],
 })
 const p = await b.newPage({ viewport: { width: 1440, height: 960 }, reducedMotion: 'reduce' })
+// Willkommensfenster und Installationshinweis haben eigene Tests (tests/pwa.js).
+await p.addInitScript(() =>
+  localStorage.setItem('lichterhub-ui', JSON.stringify({ welcomeNever: true, installNever: true })),
+)
 p.setDefaultTimeout(7500)
 const errors = []
 p.on('pageerror', (e) => {

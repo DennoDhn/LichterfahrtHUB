@@ -3,7 +3,10 @@ import { mkdirSync } from 'node:fs'
 const root = process.env.URL || 'http://localhost:4174/LichterfahrtHUB/'
 const out = '/tmp/' + process.argv[2]
 mkdirSync(out, { recursive: true })
-const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/chromium', args: ['--no-sandbox'] })
+const browser = await chromium.launch({
+  executablePath: process.env.CHROME || '/usr/bin/chromium',
+  args: ['--no-sandbox'],
+})
 let bad = 0
 try {
   const widths = (process.env.WIDTHS || '390,820,1440').split(',').map(Number)
@@ -12,6 +15,10 @@ try {
       viewport: { width, height: width < 600 ? 844 : 980 },
       reducedMotion: 'reduce',
     })
+    // Willkommensfenster und Installationshinweis haben eigene Tests (tests/pwa.js).
+    await p.addInitScript(() =>
+      localStorage.setItem('lichterhub-ui', JSON.stringify({ welcomeNever: true, installNever: true })),
+    )
     p.on('pageerror', (e) => {
       bad++
       console.log(e.message)

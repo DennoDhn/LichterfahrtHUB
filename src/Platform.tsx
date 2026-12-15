@@ -16,7 +16,7 @@ import { clockStamp } from './clock'
 import { switchPerson, type Work } from './work'
 import { Metrics } from './Office'
 
-export const version = '0.6.0'
+export const version = __APP_INFO__.version
 const tabs = [
   'Übersicht',
   'Moderation',

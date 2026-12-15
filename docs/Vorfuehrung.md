@@ -4,7 +4,9 @@
 
 Die [Startseite](https://dennodhn.github.io/LichterfahrtHUB/) in einem separaten Browserprofil online laden. Nach Aktivierung des Service Workers einmal neu laden. Am Veranstaltungsort bei Bedarf offline prüfen. Ohne Hintergrundkarten ist das lokale Raster mit Strecken und Markern verfügbar.
 
-Im **Präsentationsstudio** (`#studio/0`) einen Modus wählen: Kurzvorstellung für etwa drei Minuten, Standardvorstellung für die folgenden zehn Minuten oder Ausführliche Vorführung mit anschließenden Vertiefungen. Die Rückfrage bestätigen. Jeder Start einer Führung oder eines einzelnen Szenarios ersetzt sämtliche Änderungen dieses Browserprofils. Bei Bedarf vorher unter Plattformadmin den Datenexport sichern. Eine Wiederaufnahme aus diesem Export ist nicht vorgesehen.
+Alternativ im **Präsentationsstudio** (`#studio/0`) einen Modus wählen: Kurzvorstellung für etwa drei Minuten, Standardvorstellung für die folgenden zehn Minuten oder Ausführliche Vorführung mit anschließenden Vertiefungen. Die Rückfrage bestätigen. Jeder Start einer Führung oder eines einzelnen Szenarios ersetzt sämtliche Änderungen dieses Browserprofils. Bei Bedarf vorher unter Plattformadmin den Datenexport sichern. Eine Wiederaufnahme aus diesem Export ist nicht vorgesehen.
+
+Beim ersten Aufruf erscheint das **Willkommensfenster**. „Geführte Präsentation starten“ beginnt direkt die Standardvorstellung (bei bereits vorhandenen Demodaten nach einer Rückfrage), „Selbst erkunden“ schließt es. Für wiederholte Vorführungen im selben Profil „Nicht erneut anzeigen“ wählen. Während einer laufenden Führung erscheinen weder Willkommens- noch Installationshinweis, und eine neue Version wird erst nach dem Ende übernommen. Version und Build-ID stehen in der Fußzeile und unter Profil → „App und System“. Dort lässt sich vor dem Termin „Auf Updates prüfen“ wählen, damit während der Vorführung kein Hinweis auftaucht.
 
 Wird die Seite während einer Führung versehentlich neu geladen, läuft sie am selben Schritt weiter. Ein Hinweis bestätigt das; nichts wird doppelt ausgeführt.
 
