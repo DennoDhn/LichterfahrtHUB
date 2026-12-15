@@ -1,4 +1,4 @@
-// 0.5.0 Professional Operations Edition: 22 automatisierte Arbeitsabläufe plus Barrierefreiheit.
+// 0.6.0 Platinum Presentation Edition: automatisierte Arbeitsabläufe plus Barrierefreiheit.
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -249,6 +249,25 @@ try {
     assert.equal((await state()).events.length, base + 1)
     assert.equal((await state()).events.filter((r) => r.name === 'Lichterfahrt am Deich').length, 1)
   })
+  await step('Studio: Standardvorstellung läuft nach Neuladen ohne Doppelausführung weiter', async () => {
+    await fresh()
+    await route('studio')
+    await p.locator('.studio-modes button').filter({ hasText: 'Starten' }).nth(1).click()
+    await p.locator('.guide').waitFor()
+    for (let i = 0; i < 4; i++) await p.locator('.guide .gold').click()
+    const before = await state()
+    const title = await p.locator('.guide small').first().textContent()
+    await p.reload()
+    await p.locator('.guide').waitFor()
+    await p.getByText('Vorführung nach dem Neuladen fortgesetzt', { exact: false }).waitFor()
+    const after = await state()
+    assert.equal(after.step, before.step)
+    assert.equal(after.events[0].entries.length, before.events[0].entries.length)
+    assert.equal(after.events[0].issues.length, before.events[0].issues.length)
+    assert.equal(await p.locator('.guide small').first().textContent(), title)
+    await p.locator('.guide .gold').click()
+    assert.equal((await state()).step > before.step, true)
+  })
 
   // Mobile Breiten ohne horizontalen Überlauf
   for (const width of [320, 375, 390]) {
@@ -302,7 +321,7 @@ try {
   console.log(report.join('\n'))
   assert.equal(heavy, 0, 'Schwere Barrieren gefunden')
   assert.deepEqual(errors, [])
-  console.log('Workflows 0.5.0: ' + passed.length + ' Abläufe, mobile Breiten und Barrierefreiheit OK')
+  console.log('Workflows 0.6.0: ' + passed.length + ' Abläufe, mobile Breiten und Barrierefreiheit OK')
 } finally {
   await b.close()
 }

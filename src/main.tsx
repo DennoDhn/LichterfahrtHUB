@@ -298,6 +298,11 @@ function App() {
     const t = setTimeout(() => msg(''), 3200)
     return () => clearTimeout(t)
   }, [toast])
+  useEffect(() => {
+    // Wiederanlauf: Führung und Szenario stehen im gespeicherten Zustand; nichts wird erneut ausgeführt.
+    if (db.step >= 0) msg('Vorführung nach dem Neuladen fortgesetzt · ' + steps[db.step])
+    else if (db.scenario >= 0) msg('Szenario nach dem Neuladen fortgesetzt')
+  }, [])
   const on = (i: number) => !e.off.includes(modules[i])
   const live = e.status === 1
   const garageCars = db.cars.filter((c) => c.owner === db.person)
@@ -1075,8 +1080,22 @@ function App() {
               ? 'Prognose ausgesetzt'
               : point.min <= e.elapsed
                 ? 'Spitze angekommen'
-                : hm(point.min + shift) + ' Uhr · ~' + eta + ' Min.'}
+                : (() => {
+                    // Zeitfenster statt Minutengenauigkeit: Unsicherheit wächst mit der Entfernung.
+                    const spread = Math.max(2, Math.round(eta * 0.15))
+                    const step5 = (m: number, up: boolean) => (up ? Math.ceil(m / 5) : Math.floor(m / 5)) * 5
+                    return (
+                      'ca. ' +
+                      hm(step5(point.min + shift - spread, false)) +
+                      '–' +
+                      hm(step5(point.min + shift + spread, true)) +
+                      ' Uhr'
+                    )
+                  })()}
           </strong>
+          {!e.lost && point.min > e.elapsed && (
+            <small className="eta-note">Spitze in etwa {eta} Min. · Schätzung aus simulierten Positionen</small>
+          )}
         </div>
       </div>
       {on(10) && (
