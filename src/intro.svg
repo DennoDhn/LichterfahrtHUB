@@ -1,0 +1,77 @@
+<svg class="intro" viewBox="0 0 400 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="LichterfahrtHUB Deutschland: ein Lichterkonvoi aus Traktor, Anhänger, Lkw und Pkw fährt auf einer goldenen Lichtspur zum Logo">
+<style>
+.intro{display:block;width:100%;height:auto;overflow:visible}
+.intro .v,.intro .rd{fill:none;stroke:#eac775;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.intro .rd{stroke:#a98136;stroke-width:1.2;opacity:.55}
+.intro .tr{fill:none;stroke:url(#ig);stroke-width:2.4;stroke-linecap:round;stroke-dasharray:520;stroke-dashoffset:520;animation:i-draw 1.1s cubic-bezier(.3,.7,.3,1) .35s forwards}
+.intro .up{fill:none;stroke:url(#ig);stroke-width:1.6;stroke-linecap:round;stroke-dasharray:260;stroke-dashoffset:260;animation:i-draw .8s cubic-bezier(.3,.7,.3,1) 1.7s forwards}
+.intro .lp{opacity:0;animation:i-in .9s ease-out forwards}
+.intro .car{opacity:0;animation:i-car .7s cubic-bezier(.16,1,.3,1) forwards}
+.intro .cv{animation:i-drift 4s cubic-bezier(.65,0,.35,1) 1s both}
+.intro .b{fill:#ffe8b0}.intro .r{fill:#b52d45}
+.intro .tw{animation:i-tw 2.8s ease-in-out 1.4s infinite alternate}
+.intro .tw:nth-of-type(3n){animation-delay:1.9s}.intro .tw:nth-of-type(3n+1){animation-delay:2.3s}
+.intro .bm{opacity:0;animation:i-in .8s ease-out 1.1s forwards}
+.intro .lg{opacity:0;animation:i-up .7s cubic-bezier(.16,1,.3,1) 2s forwards}
+.intro .de{opacity:0;animation:i-in .7s ease-out 2.45s forwards}
+.intro .cl{opacity:0;animation:i-in .7s ease-out 2.8s forwards}
+.intro .mir{opacity:.13}
+@keyframes i-draw{to{stroke-dashoffset:0}}
+@keyframes i-in{to{opacity:1}}
+@keyframes i-car{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+@keyframes i-drift{to{transform:translateX(14px)}}
+@keyframes i-tw{to{opacity:.45}}
+@keyframes i-up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.intro.still *{animation:none!important;opacity:1!important;stroke-dashoffset:0!important;transform:none!important}
+@media (prefers-reduced-motion:reduce){.intro *{animation:none!important;opacity:1!important;stroke-dashoffset:0!important;transform:none!important}.intro .mir{opacity:.13!important}}
+</style>
+<defs>
+<linearGradient id="ig" x1="0" x2="1"><stop offset="0" stop-color="#a98136" stop-opacity="0"/><stop offset=".55" stop-color="#ffe8b0"/><stop offset="1" stop-color="#eac775"/></linearGradient>
+<radialGradient id="ih"><stop offset="0" stop-color="#ffe8b0" stop-opacity=".55"/><stop offset="1" stop-color="#ffe8b0" stop-opacity="0"/></radialGradient>
+<linearGradient id="ib" x1="0" x2="1"><stop offset="0" stop-color="#ffe8b0" stop-opacity=".5"/><stop offset="1" stop-color="#ffe8b0" stop-opacity="0"/></linearGradient>
+</defs>
+<g aria-hidden="true">
+<circle class="lp" cx="44" cy="36" r="2.2" fill="#eac775" style="animation-delay:.05s"/>
+<circle class="lp" cx="92" cy="18" r="1.4" fill="#ffe8b0" style="animation-delay:.2s"/>
+<circle class="lp" cx="318" cy="26" r="2" fill="#eac775" style="animation-delay:.12s"/>
+<circle class="lp" cx="362" cy="58" r="1.3" fill="#b52d45" style="animation-delay:.3s"/>
+<circle class="lp" cx="24" cy="92" r="1.2" fill="#b52d45" style="animation-delay:.38s"/>
+<circle class="lp" cx="372" cy="104" r="1.8" fill="#ffe8b0" style="animation-delay:.45s"/>
+<circle class="lp" cx="140" cy="44" r="5" fill="url(#ih)" style="animation-delay:.25s"/>
+<circle class="lp" cx="268" cy="40" r="7" fill="url(#ih)" style="animation-delay:.4s"/>
+<path class="rd" d="M6 186Q200 178 394 185"/>
+<path class="tr" d="M6 186Q200 178 394 185"/>
+<g id="icv" class="cv">
+<g class="car" style="animation-delay:1.15s">
+<path class="v" d="M22 180v-7q0-3 3-4l9-2 8-7h22l8 7 5 1q3 1 3 4v8zM42 160l-6 7h34l-6-7"/>
+<circle class="v" cx="34" cy="181" r="5"/><circle class="v" cx="68" cy="181" r="5"/>
+<circle class="b tw" cx="46" cy="158" r="1.5"/><circle class="r tw" cx="53" cy="158" r="1.5"/><circle class="b tw" cx="60" cy="158" r="1.5"/>
+</g>
+<g class="car" style="animation-delay:.95s">
+<path class="v" d="M92 180v-34h62v34zM154 180v-24h12l9 11v13z"/>
+<circle class="v" cx="106" cy="182" r="6"/><circle class="v" cx="162" cy="182" r="6"/>
+<circle class="b tw" cx="98" cy="143" r="1.6"/><circle class="r tw" cx="108" cy="143" r="1.6"/><circle class="b tw" cx="118" cy="143" r="1.6"/><circle class="r tw" cx="128" cy="143" r="1.6"/><circle class="b tw" cx="138" cy="143" r="1.6"/><circle class="r tw" cx="148" cy="143" r="1.6"/>
+<path d="M112 163l3 6 6 1-5 4 2 6-6-4-6 4 2-6-5-4 6-1z" fill="#eac775" opacity=".85"/>
+</g>
+<g class="car" style="animation-delay:.8s">
+<path class="v" d="M188 176h50M192 176v-14h42v14M234 172h12"/>
+<circle class="v" cx="205" cy="181" r="5"/><circle class="v" cx="221" cy="181" r="5"/>
+<circle class="b tw" cx="196" cy="159" r="1.4"/><circle class="r tw" cx="206" cy="159" r="1.4"/><circle class="b tw" cx="216" cy="159" r="1.4"/><circle class="r tw" cx="226" cy="159" r="1.4"/>
+</g>
+<g class="car" style="animation-delay:.6s">
+<path class="v" d="M250 172q0-14 14-14t14 14M254 158V133h22l3 25M251 133h29M279 158h27q4 0 4 4v8h-4M276 172h14M296 158v-9"/>
+<circle class="v" cx="264" cy="172" r="12"/><circle class="v" cx="264" cy="172" r="4"/><circle class="v" cx="299" cy="177" r="7"/>
+<circle class="b tw" cx="254" cy="130" r="1.6"/><circle class="r tw" cx="261" cy="130" r="1.6"/><circle class="b tw" cx="268" cy="130" r="1.6"/><circle class="r tw" cx="275" cy="130" r="1.6"/>
+<path d="M311 161l2 4 4 1-4 2-2 4-2-4-4-2 4-1z" fill="#ffe8b0"/>
+<path class="bm" d="M313 164l56-11v24z" fill="url(#ib)"/>
+</g>
+</g>
+<g class="mir" transform="translate(0 372) scale(1 -1)"><use href="#icv"/></g>
+<path class="up" d="M316 168C360 150 352 108 300 104H112"/>
+</g>
+<g class="lg">
+<text x="200" y="76" text-anchor="middle" font-family="Manrope Variable, Manrope, system-ui, sans-serif" font-size="34" font-weight="800" letter-spacing="-1" fill="#f8fafc">Lichterfahrt<tspan fill="#eac775">HUB</tspan></text>
+</g>
+<text class="de" x="200" y="96" text-anchor="middle" font-family="Manrope Variable, Manrope, system-ui, sans-serif" font-size="10" font-weight="700" letter-spacing="6" fill="#ffe8b0">DEUTSCHLAND</text>
+<text class="cl" x="200" y="214" text-anchor="middle" font-family="Manrope Variable, Manrope, system-ui, sans-serif" font-size="12" font-weight="600" fill="#cbd5e1">Wir bringen Deutschland zum Leuchten.</text>
+</svg>

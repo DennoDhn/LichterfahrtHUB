@@ -237,7 +237,6 @@ nav .current {
   padding: 56px 0 68px;
 }
 .eyebrow {
-  text-transform: uppercase;
   font-size: 12px;
   letter-spacing: 2.5px;
   font-weight: 800;
@@ -412,7 +411,6 @@ article strong {
   color: #effff5;
   background: #07291fec;
   border-color: #30d88499;
-  text-transform: uppercase;
   letter-spacing: 1px;
 }
 .s1:before {

@@ -1,5 +1,6 @@
 // Tourenplanung: Werkzeugleiste, Karte im Bearbeitungsmodus, Wegpunktliste und Punkteditor.
 // Aus main.tsx ausgelagert und nachgeladen; Verhalten unverändert.
+import { ask } from './Signature'
 import { lazy, type ReactNode } from 'react'
 import { Route } from 'lucide-react'
 import { Tours, activate } from './Tours'
@@ -69,8 +70,16 @@ export function RouteStudio({
         </span>
         <span className="route-tools">
           {button('Route veröffentlichen', publish, 'gold')}
-          {button('Entwurf zurücksetzen', () => {
-            if (confirm('Letzten veröffentlichten Stand laden?')) {
+          {button('Entwurf zurücksetzen', async () => {
+            if (
+              await ask({
+                title: 'Letzten veröffentlichten Stand laden?',
+                text: 'Alle Änderungen am Routenentwurf seit der letzten Veröffentlichung gehen verloren.',
+                confirm: 'Entwurf zurücksetzen',
+                tone: 'danger',
+                icon: 'reset',
+              })
+            ) {
               e.draftSpeed = e.pace
               e.draft = structuredClone(e.route)
               H(-1)
@@ -210,8 +219,17 @@ export function RouteStudio({
                 )}
                 {button(
                   'Entfernen',
-                  () => {
-                    if (!confirm('Punkt „' + pt.name + '“ aus dem Entwurf entfernen?')) return
+                  async () => {
+                    if (
+                      !(await ask({
+                        title: 'Punkt „' + pt.name + '“ entfernen?',
+                        text: 'Der Punkt wird nur aus dem Entwurf entfernt. Die veröffentlichte Route bleibt unverändert.',
+                        confirm: 'Punkt entfernen',
+                        tone: 'danger',
+                        icon: 'route',
+                      }))
+                    )
+                      return
                     e.draft.splice(sel, 1)
                     H(-1)
                     save()

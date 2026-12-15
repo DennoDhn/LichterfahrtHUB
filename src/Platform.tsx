@@ -1,5 +1,6 @@
 // Plattformadministration (Demo): getrennt vom Veranstalterportal. Alle Werte stammen aus dem
 // lokalen Speicher dieses Browsers. Keine Serverüberwachung, keine echte Zugriffskontrolle.
+import { ask } from './Signature'
 import { useState, type ReactNode } from 'react'
 import {
   ShieldCheck,
@@ -142,8 +143,17 @@ export function Admin({ w, children }: { w: Work; children: ReactNode }) {
                   <button onClick={() => go('portal', r)}>Verwalten</button>
                   <button
                     disabled={r.status === 3}
-                    onClick={() => {
-                      if (!r.hidden && !confirm('„' + r.name + '“ öffentlich ausblenden?')) return
+                    onClick={async () => {
+                      if (
+                        !r.hidden &&
+                        !(await ask({
+                          title: '„' + r.name + '“ öffentlich ausblenden?',
+                          text: 'Die Veranstaltung verschwindet aus Suche, Karte und Startseite. Daten und Anmeldungen bleiben erhalten; „Freigeben“ macht sie wieder sichtbar.',
+                          confirm: 'Ausblenden',
+                          icon: 'alert',
+                        }))
+                      )
+                        return
                       r.hidden = !r.hidden
                       w.save(r.hidden ? 'Öffentlich ausgeblendet' : 'Öffentlich sichtbar')
                     }}

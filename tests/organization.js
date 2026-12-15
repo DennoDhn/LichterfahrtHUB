@@ -1,4 +1,5 @@
 import { chromium } from 'playwright'
+import { autoAsk, answered } from './ask.js'
 import assert from 'node:assert/strict'
 const b = await chromium.launch({
   executablePath: process.env.CHROME || '/usr/bin/chromium',
@@ -15,7 +16,8 @@ p.on('pageerror', (e) => {
   errors.push(e.message)
   console.error(e.message)
 })
-p.on('dialog', (d) => d.accept())
+// Rückfragen des eigenen Dialogsystems automatisch bestätigen (tests/ask.js).
+await p.addInitScript(autoAsk)
 const root = process.env.URL || 'http://localhost:4174/LichterfahrtHUB/'
 const state = () => p.evaluate(() => JSON.parse(localStorage.getItem('lichterhub-v3')))
 const ride = async (i = 0) => (await state()).events[i]
@@ -36,7 +38,7 @@ try {
   await route('admin')
   await p.getByRole('tab', { name: 'Moderation' }).click()
   const liveRow = p.locator('.line').filter({ hasText: 'Hamburger Lichterfahrt' })
-  await click('Ausblenden', liveRow)
+  await answered(p, () => click('Ausblenden', liveRow))
   assert.equal((await ride(1)).status, 1)
   await route('ride', 1)
   await p.getByText('Fahrt nicht veröffentlicht').waitFor()
@@ -61,7 +63,7 @@ try {
   await p.locator('.rail button').filter({ hasText: 'Teilnehmer' }).click()
   await p.getByLabel('Status filtern').selectOption('Eingereicht')
   await p.getByLabel('Alle sichtbaren auswählen').check()
-  await click('Bestätigen')
+  await answered(p, () => click('Bestätigen'))
   assert(!(await ride()).entries.some((a) => a.state === 'Eingereicht'))
   await p.getByLabel('Status filtern').selectOption('')
   const download = p.waitForEvent('download')

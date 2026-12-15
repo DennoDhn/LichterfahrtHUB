@@ -1,3 +1,4 @@
+import { ask } from './Signature'
 import { useState, useEffect, type KeyboardEvent } from 'react'
 import { VehicleIcon } from './Brand'
 import { VehicleProfile } from './Profiles'
@@ -61,14 +62,23 @@ export function Roster({ w }: { w: Work }) {
           : numberOf(a) - numberOf(b),
     )
   const selection = rows.filter((a) => picked.includes(a.id))
-  function batch(state: string) {
+  async function batch(state: string) {
     const verb = {
       Bestätigt: 'bestätigen',
       Warteliste: 'auf die Warteliste setzen',
       Abgelehnt: 'ablehnen',
       Eingecheckt: 'einchecken',
     }[state]
-    if (!confirm(selection.length + ' ausgewählte Anmeldungen ' + verb + '?')) return
+    if (
+      !(await ask({
+        title: selection.length + ' ausgewählte Anmeldungen ' + verb + '?',
+        text: 'Die Änderung gilt für alle markierten Anmeldungen. Bereits eingecheckte, abgeschlossene oder stornierte Anmeldungen bleiben unverändert.',
+        confirm: 'Anmeldungen ' + verb,
+        tone: state === 'Abgelehnt' ? 'danger' : 'default',
+        icon: state === 'Abgelehnt' ? 'alert' : 'info',
+      }))
+    )
+      return
     let count = 0
     for (const a of selection) {
       if (state === 'Eingecheckt') {
@@ -287,14 +297,17 @@ export function Roster({ w }: { w: Work }) {
                   disabled={e.status === 1}
                   aria-label="Gruppe zuweisen"
                   value=""
-                  onChange={(x) => {
+                  onChange={async (x) => {
+                    const group = x.target.value
                     if (
-                      !confirm(
-                        selection.length + ' Anmeldungen in Gruppe ' + x.target.value + ' verschieben?',
-                      )
+                      !(await ask({
+                        title: selection.length + ' Anmeldungen in Gruppe ' + group + ' verschieben?',
+                        text: 'Startnummern bleiben erhalten. Die Aufstellung im Konvoi-Designer passt sich an.',
+                        confirm: 'In Gruppe ' + group + ' verschieben',
+                      }))
                     )
                       return
-                    selection.forEach((a) => (a.group = x.target.value))
+                    selection.forEach((a) => (a.group = group))
                     P([])
                     save('Gruppe zugewiesen')
                   }}

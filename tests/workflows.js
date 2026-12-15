@@ -1,5 +1,6 @@
 // 0.6.0 Platinum Presentation Edition: automatisierte Arbeitsabläufe plus Barrierefreiheit.
 import { chromium } from 'playwright'
+import { autoAsk, answered } from './ask.js'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -20,8 +21,12 @@ p.on('pageerror', (e) => {
   errors.push(e.message)
   console.error(e.stack)
 })
-let answer = true
-p.on('dialog', (d) => (answer ? d.accept() : d.dismiss()))
+// Rückfragen des eigenen Dialogsystems (tests/ask.js); Browserdialoge darf es nicht mehr geben.
+await p.addInitScript(autoAsk)
+p.on('dialog', (d) => {
+  errors.push('Browserdialog: ' + d.message())
+  void d.dismiss()
+})
 const root = process.env.URL || 'http://localhost:4173/'
 const state = () => p.evaluate(() => JSON.parse(localStorage.getItem('lichterhub-v3')))
 const ride = async (i = 0) => (await state()).events[i]
@@ -102,11 +107,9 @@ try {
     await route('create')
     await click('Neuer Entwurf')
     const n = (await state()).drafts.length
-    answer = false
-    await p.locator('.draft-chip.on .icon').click()
+    await answered(p, () => p.locator('.draft-chip.on .icon').click(), false)
     assert.equal((await state()).drafts.length, n)
-    answer = true
-    await p.locator('.draft-chip.on .icon').click()
+    await answered(p, () => p.locator('.draft-chip.on .icon').click())
     assert.equal((await state()).drafts.length, n - 1)
   })
   await step('Teilnehmer: Detailbereich und Zulassung', async () => {
@@ -122,11 +125,9 @@ try {
   await step('Teilnehmer: Sammelaktion verlangt Bestätigung', async () => {
     await p.getByLabel('Status filtern').selectOption('In Prüfung')
     await p.getByLabel('Alle sichtbaren auswählen').check()
-    answer = false
-    await click('Bestätigen')
+    await answered(p, () => click('Bestätigen'), false)
     assert((await ride()).entries.some((a) => a.state === 'In Prüfung'))
-    answer = true
-    await click('Bestätigen')
+    await answered(p, () => click('Bestätigen'))
     assert(!(await ride()).entries.some((a) => a.state === 'In Prüfung'))
     await p.getByLabel('Status filtern').selectOption('')
   })
@@ -233,11 +234,9 @@ try {
     await p.locator('.data-table').waitFor()
     await p.getByRole('tab', { name: 'Moderation' }).click()
     const row = p.locator('.line').filter({ hasText: 'Lichterfahrt Kassel' })
-    answer = false
-    await click('Ausblenden', row)
+    await answered(p, () => click('Ausblenden', row), false)
     assert.equal((await state()).events.find((r) => r.city === 'Kassel').hidden, false)
-    answer = true
-    await click('Ausblenden', row)
+    await answered(p, () => click('Ausblenden', row))
     assert.equal((await state()).events.find((r) => r.city === 'Kassel').hidden, true)
   })
   await step('Studio: Szene „Veranstaltung erstellen“ veröffentlicht genau einmal', async () => {

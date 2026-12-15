@@ -1,0 +1,396 @@
+/* ===================================================================
+   LichterfahrtHUB 0.6.2 · Motion-System und Interaktion
+   Zuständig für: Seitenübergänge, Microinteractions, Lade-, Leer- und
+   Fehlerzustände, das gemeinsame Dialogsystem und die Effektstufen
+   (data-fx am <html>). Tokens: signature.css (:root), Beschreibung:
+   docs/Motion-System.md. Animiert werden nur transform und opacity.
+   =================================================================== */
+
+/* ---------- Seitenübergang: nur nach einer Navigation, nie beim Erststart ---------- */
+html.navigated main {
+  animation: view-in var(--d-page) var(--ease-out) both;
+}
+@keyframes view-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise));
+  }
+}
+html.navigated main .grid > :nth-child(-n + 8),
+html.navigated main .cards > :nth-child(-n + 8) {
+  animation: item-in var(--d-comp) var(--ease-out) both;
+}
+@keyframes item-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+html.navigated main .grid > :nth-child(2),
+html.navigated main .cards > :nth-child(2) {
+  animation-delay: calc(1 * var(--stagger));
+}
+html.navigated main .grid > :nth-child(3),
+html.navigated main .cards > :nth-child(3) {
+  animation-delay: calc(2 * var(--stagger));
+}
+html.navigated main .grid > :nth-child(4),
+html.navigated main .cards > :nth-child(4) {
+  animation-delay: calc(3 * var(--stagger));
+}
+html.navigated main .grid > :nth-child(n + 5),
+html.navigated main .cards > :nth-child(n + 5) {
+  animation-delay: calc(4 * var(--stagger));
+}
+
+/* ---------- Microinteractions ---------- */
+button,
+.chip,
+a.button,
+.brand {
+  transition:
+    transform var(--d-press) var(--ease-std),
+    background-color var(--d-hover) var(--ease-std),
+    border-color var(--d-hover) var(--ease-std),
+    box-shadow var(--d-hover) var(--ease-std),
+    color var(--d-hover) var(--ease-std);
+}
+button:active:not(:disabled),
+.chip:active {
+  transform: scale(0.97);
+  transition-duration: var(--d-press);
+}
+/* Goldene Lichtkante nur für primäre Aktionen */
+button.gold:hover:not(:disabled) {
+  box-shadow:
+    0 0 0 1px #ffe8b0a8 inset,
+    0 10px 26px -8px #f5c45a66;
+}
+button.gold:focus-visible {
+  outline-color: var(--mg-champagne-light);
+}
+input:not([type='checkbox']):not([type='radio']):not([type='range']),
+select,
+textarea {
+  transition:
+    border-color var(--d-hover) var(--ease-std),
+    box-shadow var(--d-hover) var(--ease-std);
+}
+input:not([type='checkbox']):not([type='radio']):not([type='range']):focus,
+select:focus,
+textarea:focus {
+  border-color: var(--mg-champagne);
+  box-shadow: 0 0 0 3px #eac77529;
+  outline: none;
+}
+input[type='checkbox'],
+input[type='radio'],
+input[type='range'] {
+  accent-color: var(--mg-champagne);
+}
+input[type='checkbox']:checked,
+input[type='radio']:checked {
+  animation: tick-in var(--d-comp) var(--ease-out);
+}
+@keyframes tick-in {
+  40% {
+    transform: scale(1.14);
+  }
+}
+[aria-invalid='true'] {
+  animation: nudge 260ms var(--ease-std) 1;
+}
+@keyframes nudge {
+  30% {
+    transform: translateX(-3px);
+  }
+  60% {
+    transform: translateX(2px);
+  }
+}
+/* Animierter Tab-Indikator: goldene Unterkante wächst in den gewählten Reiter */
+.seg [aria-selected='true'] {
+  position: relative;
+}
+.seg [aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 3px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(
+    90deg,
+    var(--mg-gold-dark),
+    var(--mg-champagne-light),
+    var(--mg-gold-dark)
+  );
+  animation: tab-in var(--d-comp) var(--ease-out) both;
+}
+@keyframes tab-in {
+  from {
+    transform: scaleX(0.2);
+    opacity: 0;
+  }
+}
+.badge,
+.state,
+.status {
+  transition:
+    background-color var(--d-comp) var(--ease-std),
+    color var(--d-comp) var(--ease-std),
+    border-color var(--d-comp) var(--ease-std);
+}
+.bar i,
+progress {
+  transition: width var(--d-comp) var(--ease-std);
+}
+/* Meldungen gleiten ein; sie bleiben lesbar und nehmen keine Klicks an */
+aside[role='status'] {
+  animation: toast-in var(--d-comp) var(--ease-out) both;
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+}
+aside[role='status'].ok {
+  border-color: #34d39999;
+}
+
+/* ---------- Ladezustände ---------- */
+.loader {
+  display: grid;
+  justify-items: center;
+  gap: var(--s3);
+  padding: var(--s6) var(--s4);
+  color: var(--mg-silver);
+  font-size: var(--t-sm);
+  min-height: 160px;
+  align-content: center;
+}
+.loader-trail {
+  position: relative;
+  width: min(220px, 60%);
+  height: 2px;
+  border-radius: 2px;
+  background: #ffffff14;
+  overflow: hidden;
+}
+.loader-trail::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, var(--mg-champagne-light), transparent);
+  animation: trail 1.4s var(--ease-std) infinite;
+}
+@keyframes trail {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+.loader-convoy {
+  display: flex;
+  gap: 10px;
+  color: var(--mg-champagne);
+}
+.loader-convoy svg {
+  width: 26px;
+  height: 26px;
+  animation: convoy-roll 1.8s var(--ease-std) infinite;
+}
+.loader-convoy svg:nth-child(2) {
+  animation-delay: 0.15s;
+  opacity: 0.8;
+}
+.loader-convoy svg:nth-child(3) {
+  animation-delay: 0.3s;
+  opacity: 0.6;
+}
+@keyframes convoy-roll {
+  50% {
+    transform: translateX(4px);
+  }
+}
+.loader-error {
+  display: grid;
+  justify-items: center;
+  gap: var(--s3);
+  text-align: center;
+  padding: var(--s6) var(--s4);
+}
+.loader-error p {
+  margin: 0;
+  color: var(--mg-silver);
+  max-width: 44ch;
+}
+/* Skeleton in der späteren Inhaltsstruktur (feste Höhen, kein Layoutsprung) */
+.skel {
+  border-radius: var(--r-md);
+  background: linear-gradient(100deg, #142338 30%, #1c2c40 50%, #142338 70%) 0 0 / 300% 100%;
+  animation: skel 1.6s linear infinite;
+}
+@keyframes skel {
+  to {
+    background-position: -150% 0;
+  }
+}
+.skel-map {
+  min-height: 420px;
+  display: grid;
+  place-items: center;
+  color: var(--mg-silver);
+}
+
+/* ---------- Leerzustände und Erfolg ---------- */
+.empty {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: var(--s3);
+  padding: var(--s6) var(--s4);
+  border: 1px dashed #eac77538;
+  border-radius: var(--r-lg);
+  background: radial-gradient(60% 80% at 50% 0%, #eac7750d, transparent 70%);
+}
+.empty-art {
+  width: 120px;
+  height: 64px;
+  color: var(--mg-champagne);
+}
+.empty h3 {
+  margin: 0;
+}
+.empty p {
+  margin: 0;
+  color: var(--mg-silver);
+  max-width: 46ch;
+}
+.empty .row {
+  justify-content: center;
+}
+.moment {
+  position: relative;
+  isolation: isolate;
+}
+.moment::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 35%, #ffe8b040 50%, transparent 65%) 0 0 / 300% 100%;
+  animation: sheen 1.1s var(--ease-out) 0.15s 1 both;
+}
+@keyframes sheen {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -60% 0;
+    opacity: 0;
+  }
+}
+
+/* ---------- Dialogsystem (Bestätigungen) ---------- */
+dialog.ask .sheet-body {
+  display: grid;
+  gap: var(--s4);
+}
+.ask-head {
+  display: flex;
+  gap: var(--s4);
+  align-items: flex-start;
+  padding-right: 48px;
+}
+.ask-head .glyph {
+  margin-top: 2px;
+}
+.ask-head h2 {
+  margin: 0;
+  font-size: clamp(20px, 5vw, 24px);
+}
+.ask-head p {
+  margin: var(--s2) 0 0;
+}
+dialog.ask.danger .glyph {
+  color: #fca5a5;
+  background: linear-gradient(150deg, #f8717126, #f8717108);
+  border-color: #f8717155;
+}
+.ask-actions {
+  display: flex;
+  gap: var(--s3);
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.ask-actions button {
+  min-height: 48px;
+  min-width: 132px;
+  justify-content: center;
+}
+button.danger {
+  background: #b91c1c;
+  color: #fff;
+  border-color: #f87171;
+}
+button.danger:hover:not(:disabled) {
+  background: #991b1b;
+}
+.ask-field {
+  display: grid;
+  gap: var(--s2);
+}
+.ask-field input {
+  min-height: 48px;
+}
+@media (max-width: 699px) {
+  .ask-actions {
+    flex-direction: column-reverse;
+  }
+  .ask-actions button {
+    width: 100%;
+  }
+}
+
+/* ---------- Effektstufen ---------- */
+/* Verborgener Tab oder Ebene außerhalb des Bildes: dekorative Bewegung anhalten. */
+html[data-hidden] *,
+html[data-hidden] *::before,
+html[data-hidden] *::after,
+.offscreen,
+.offscreen *,
+.offscreen *::before,
+.offscreen *::after {
+  animation-play-state: paused !important;
+}
+/* Leistung: keine dekorativen Dauerbewegungen, funktionale Animationen bleiben. */
+html[data-fx='performance'] .deco,
+html[data-fx='performance'] .deco *,
+html[data-fx='performance'] .deco::before,
+html[data-fx='performance'] .deco::after {
+  animation: none !important;
+}
+html[data-fx='performance'] .fx-cinematic,
+html[data-fx='balanced'] .fx-cinematic {
+  display: none;
+}
+/* Reduzierte Bewegung: Zustände wechseln ohne Bewegung. */
+html[data-fx='reduced'] *,
+html[data-fx='reduced'] *::before,
+html[data-fx='reduced'] *::after {
+  animation-duration: 1ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 1ms !important;
+  scroll-behavior: auto !important;
+}
+html[data-fx='reduced'] .deco-motion {
+  display: none;
+}

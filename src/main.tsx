@@ -36,6 +36,8 @@ import {
   type ReactNode,
 } from 'react'
 import { captureInstall, env as installEnv, mayNudge, prefs } from './install'
+import { ask, AskHost, Boundary, Loader } from './Signature'
+import { startEffects } from './effects'
 import { app, onBeforeUpdate, onUpdate, startRelease, updateState as releaseState } from './release'
 import { createRoot } from 'react-dom/client'
 import {
@@ -66,6 +68,8 @@ import './premium.css'
 import './edition.css'
 import './signature.css'
 import './ops.css'
+import './motion.css'
+import './christmas.css'
 import { TimeControl } from './TimeControl'
 import { publishDraft, lastStep } from './drafts'
 import { fleet } from './convoy'
@@ -109,6 +113,7 @@ const InstallSheet = lazy(() => import('./Onboarding').then((m) => ({ default: m
 const UpdateNotice = lazy(() => import('./Onboarding').then((m) => ({ default: m.UpdateNotice })))
 const SystemPanel = lazy(() => import('./Onboarding').then((m) => ({ default: m.SystemPanel })))
 captureInstall()
+startEffects()
 // Lagen vor diesem Besuch schon Demodaten vor? Dann fragt der Präsentationsstart vor dem Zurücksetzen.
 const hadData = (() => {
   try {
@@ -977,10 +982,17 @@ function App() {
                 })}
                 {button(
                   'Entfernen',
-                  () => {
-                    if (confirm('Fahrzeug entfernen?')) {
+                  async () => {
+                    if (
+                      await ask({
+                        title: '„' + c.name + '“ aus der Garage entfernen?',
+                        text: 'Das Fahrzeug wird aus diesem Profil gelöscht. Fahrzeuge mit Anmeldungen lassen sich nicht entfernen.',
+                        confirm: 'Fahrzeug entfernen',
+                        tone: 'danger',
+                      })
+                    ) {
                       db.cars = db.cars.filter((v) => v !== c)
-                      save()
+                      save('Fahrzeug entfernt')
                     }
                   },
                   '',
@@ -1034,7 +1046,15 @@ function App() {
       if (
         db.cars.some((a) => a !== model && a.plate.trim().toUpperCase() === v.plate.trim().toUpperCase())
       ) {
-        alert('Dieses Demo-Kennzeichen ist bereits vergeben.')
+        void ask({
+          title: 'Kennzeichen bereits vergeben',
+          text:
+            'Das Demo-Kennzeichen „' +
+            v.plate.trim() +
+            '“ gehört schon zu einem anderen Fahrzeug. Bitte ein anderes eintragen.',
+          notice: true,
+          icon: 'alert',
+        })
         return
       }
       const c = Object.assign(model || { id: crypto.randomUUID(), owner: db.person }, v) as typeof chosen
@@ -1098,7 +1118,13 @@ function App() {
               await navigator.clipboard.writeText(location.href)
               msg('Link kopiert')
             } catch {
-              prompt('Link', location.href)
+              void ask({
+                title: 'Link zu dieser Fahrt',
+                text: 'Der Browser erlaubt kein automatisches Kopieren. Adresse markieren und kopieren.',
+                notice: true,
+                icon: 'link',
+                copy: location.href,
+              })
             }
           },
         )}
@@ -1923,7 +1949,16 @@ function App() {
     </>
   )
   function reset(guide = false, mode: TourMode = 'standard', asked = false) {
-    if (!asked && !confirm('Alle lokalen Änderungen durch die Beispieldaten ersetzen?')) return
+    if (!asked) {
+      void ask({
+        title: guide ? 'Vorführung mit Beispieldaten starten?' : 'Beispieldaten wiederherstellen?',
+        text: 'Alle lokalen Änderungen in diesem Browser werden durch die vorbereiteten Beispieldaten ersetzt. Ein Export ist vorher unter Plattformadministration möglich.',
+        confirm: guide ? 'Daten ersetzen und starten' : 'Daten ersetzen',
+        tone: 'danger',
+        icon: 'reset',
+      }).then((ok) => ok && reset(guide, mode, true))
+      return
+    }
     db = seed()
     db.tour = mode
     remount()
@@ -2028,13 +2063,18 @@ function App() {
       r,
     )
   }
-  function scene(id: number, slide = 0, chained = false) {
+  function scene(id: number, slide = 0, chained = false, asked = false) {
     if (!slide) {
-      if (
-        !chained &&
-        !confirm('Szenario mit neuen Beispieldaten starten? Lokale Änderungen werden ersetzt.')
-      )
+      if (!chained && !asked) {
+        void ask({
+          title: 'Szenario „' + scenes[id].title + '“ starten?',
+          text: 'Das Szenario beginnt mit frischen Beispieldaten. Lokale Änderungen in diesem Browser werden ersetzt.',
+          confirm: 'Daten ersetzen und starten',
+          tone: 'danger',
+          icon: 'reset',
+        }).then((ok) => ok && scene(id, 0, false, true))
         return
+      }
       const mode = chained ? 'voll' : 'standard'
       db = seed()
       db.tour = mode
@@ -2608,27 +2648,27 @@ function App() {
                 : 'wrap block'
         }
       >
-        <Suspense fallback={<div className="box loading">Wird geladen …</div>}>
-          {officePages.includes(p) ? (
-            <Office w={w} page={p}>
-              <Suspense fallback={<div className="box loading">Bereich wird geladen …</div>}>
-                {limited ? restriction : views[p]}
-              </Suspense>
-            </Office>
-          ) : limited ? (
-            restriction
-          ) : !listed(e) && ['ride', 'join'].includes(p) ? (
-            <div className="panel">
-              <h2>Fahrt nicht veröffentlicht</h2>
-              <p>Diese Veranstaltung ist derzeit nicht öffentlich verfügbar.</p>
-              {link('Veranstaltungen entdecken', 'events', 'gold')}
-            </div>
-          ) : p === 'home' ? (
-            home
-          ) : (
-            views[p] || listing
-          )}
-        </Suspense>
+        <Boundary key={p}>
+          <Suspense fallback={<Loader kind="convoy" />}>
+            {officePages.includes(p) ? (
+              <Office w={w} page={p}>
+                <Suspense fallback={<Loader />}>{limited ? restriction : views[p]}</Suspense>
+              </Office>
+            ) : limited ? (
+              restriction
+            ) : !listed(e) && ['ride', 'join'].includes(p) ? (
+              <div className="panel">
+                <h2>Fahrt nicht veröffentlicht</h2>
+                <p>Diese Veranstaltung ist derzeit nicht öffentlich verfügbar.</p>
+                {link('Veranstaltungen entdecken', 'events', 'gold')}
+              </div>
+            ) : p === 'home' ? (
+              home
+            ) : (
+              views[p] || listing
+            )}
+          </Suspense>
+        </Boundary>
       </main>
       <footer className="site-footer">
         <div className="wrap">
@@ -2715,6 +2755,7 @@ function App() {
         </dialog>
       )}
       {toast && <aside role="status">{toast}</aside>}
+      <AskHost />
       <Suspense fallback={null}>
         {welcome && (
           <Welcome

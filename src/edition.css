@@ -50,8 +50,7 @@ body:has(.workspace) header .brand small {
   color: var(--gold);
   font-size: 10px;
   font-weight: 840;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
 }
 .rail .label {
   padding: 4px 14px 14px;

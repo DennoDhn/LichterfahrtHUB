@@ -1,6 +1,6 @@
 // Erster Besuch, App-Installation, Update-Hinweis und Systeminformationen.
 // Eigene, zugängliche Dialoge (<dialog> mit showModal) statt Browserdialogen.
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react'
 import {
   AppWindow,
   CircleCheck,
@@ -34,44 +34,7 @@ import {
   type Env,
 } from './install'
 import { app, applyUpdate, blockers, checkForUpdate, onUpdate, updateState, workerMode } from './release'
-
-/** Modaler Dialog: öffnet per showModal, schließt mit Escape, gibt den Fokus zurück. */
-function Modal({
-  label,
-  className,
-  onClose,
-  children,
-}: {
-  label: string
-  className: string
-  onClose: () => void
-  children: ReactNode
-}) {
-  const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
-    const d = ref.current
-    const back = document.activeElement as HTMLElement | null
-    if (d && !d.open) d.showModal()
-    return () => back?.focus?.()
-  }, [])
-  return (
-    <dialog
-      ref={ref}
-      className={className}
-      aria-label={label}
-      onCancel={(e) => {
-        e.preventDefault()
-        onClose()
-      }}
-      onClick={(e) => {
-        // Klick auf den abgedunkelten Hintergrund schließt.
-        if (e.target === ref.current) onClose()
-      }}
-    >
-      <div className="sheet-body">{children}</div>
-    </dialog>
-  )
-}
+import { Modal } from './Signature'
 
 const useInstallEnv = () => {
   const [, tick] = useState(0)

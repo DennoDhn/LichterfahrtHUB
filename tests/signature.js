@@ -1,5 +1,6 @@
 // End-to-end checks for the 0.4.0 Signature Edition flows.
 import { chromium } from 'playwright'
+import { autoAsk } from './ask.js'
 import assert from 'node:assert/strict'
 const b = await chromium.launch({
   executablePath: process.env.CHROME || '/usr/bin/chromium',
@@ -13,7 +14,8 @@ await p.addInitScript(() =>
 p.setDefaultTimeout(8000)
 const errors = []
 p.on('pageerror', (e) => errors.push(e.message))
-p.on('dialog', (d) => d.accept())
+// Rückfragen des eigenen Dialogsystems automatisch bestätigen (tests/ask.js).
+await p.addInitScript(autoAsk)
 const root = process.env.URL || 'http://localhost:4173/'
 const state = () => p.evaluate(() => JSON.parse(localStorage.getItem('lichterhub-v3')))
 const click = (name) => p.getByRole('button', { name, exact: true }).first().click()

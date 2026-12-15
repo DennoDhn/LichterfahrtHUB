@@ -1,4 +1,5 @@
 // Event Creation Studio: sieben Schritte, Entwürfe, Pflichtfeldprüfung, Vorschau, Veröffentlichung.
+import { ask } from './Signature'
 import { useState } from 'react'
 import {
   Check,
@@ -49,8 +50,15 @@ export function Wizard({ w }: { w: Work }) {
           <button
             className="icon"
             aria-label={'Entwurf löschen: ' + (x.values.name || 'Ohne Titel')}
-            onClick={() => {
-              if (!confirm('Entwurf „' + (x.values.name || 'Ohne Titel') + '“ endgültig löschen?'))
+            onClick={async () => {
+              if (
+                !(await ask({
+                  title: 'Entwurf „' + (x.values.name || 'Ohne Titel') + '“ löschen?',
+                  text: 'Der Entwurf wird endgültig gelöscht. Das lässt sich nicht rückgängig machen.',
+                  confirm: 'Endgültig löschen',
+                  tone: 'danger',
+                }))
+              )
                 return
               db.drafts.splice(db.drafts.indexOf(x), 1)
               if (x.id === active) setActive('')
@@ -261,8 +269,16 @@ export function Wizard({ w }: { w: Work }) {
               <button
                 className="gold"
                 disabled={!!gaps.length}
-                onClick={() => {
-                  if (!confirm('Veranstaltung „' + v.name + '“ jetzt veröffentlichen?')) return
+                onClick={async () => {
+                  if (
+                    !(await ask({
+                      title: '„' + v.name + '“ veröffentlichen?',
+                      text: 'Die Veranstaltung erscheint danach in Suche, Karte und Kalender dieser Demo. Keine behördliche Genehmigung, nur der lokale Datenbestand.',
+                      confirm: 'Jetzt veröffentlichen',
+                      icon: 'publish',
+                    }))
+                  )
+                    return
                   publishDraft(w, d)
                 }}
               >

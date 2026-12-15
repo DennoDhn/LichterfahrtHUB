@@ -1,4 +1,5 @@
 import { chromium } from 'playwright'
+import { autoAsk } from './ask.js'
 import assert from 'node:assert/strict'
 const browser = await chromium.launch({
   executablePath: process.env.CHROME || '/usr/bin/chromium',
@@ -28,7 +29,8 @@ for (const width of [1440, 390, 320, 375, 430, 768, 1024, 1920]) {
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
 }
 page.setDefaultTimeout(8500)
-page.on('dialog', (d) => d.accept())
+// Rückfragen des eigenen Dialogsystems automatisch bestätigen (tests/ask.js).
+await page.addInitScript(autoAsk)
 const state = () => page.evaluate(() => JSON.parse(localStorage.getItem('lichterhub-v3')))
 const event = async () => (await state()).events[0]
 const route = async (s) => {
