@@ -21,6 +21,7 @@ import {
   Clock3,
   ChevronRight,
   CircleCheck,
+  TriangleAlert,
 } from 'lucide-react'
 import Calendar from './Calendar'
 import { Report, Materials } from './Extras'
@@ -55,7 +56,7 @@ import './edition.css'
 import './signature.css'
 import './ops.css'
 import { TimeControl } from './TimeControl'
-import { publishDraft } from './drafts'
+import { publishDraft, lastStep } from './drafts'
 import { fleet } from './convoy'
 import { bindClock, advance as advanceClock, clockTime, clockStamp, nowMs } from './clock'
 import {
@@ -2224,7 +2225,7 @@ function App() {
           },
         })
       const d = db.drafts[0]
-      if (slide === 1) d.step = 14
+      if (slide === 1) d.step = lastStep
       if (slide === 2 && d.published === undefined) publishDraft(w, d)
     }
     if (id === 10 && slide === 1)
@@ -2626,6 +2627,23 @@ function App() {
             save()
           }}
         />
+      )}
+      {db.recovered && (
+        <div className="recovery" role="alert">
+          <TriangleAlert aria-hidden="true" />
+          <p>
+            <b>Gespeicherte Daten waren unvollständig.</b> Die Anwendung hat die Beispieldaten geladen.
+            Eine unveränderte Kopie liegt im Browser unter „lichterhub-v3-unlesbar“.
+          </p>
+          <button
+            onClick={() => {
+              db.recovered = false
+              save()
+            }}
+          >
+            Verstanden
+          </button>
+        </div>
       )}
       <main
         data-view={p}

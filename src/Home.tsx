@@ -130,7 +130,7 @@ export function Home({
   const stats = useMemo(
     () => [
       [new Set(events.map((r) => r.state)).size, 'Bundesländer'],
-      [events.filter((r) => r.status < 2).length, 'Veranstaltungen'],
+      [events.filter((r) => r.status < 2).length, 'Geplant & live'],
       [
         events.reduce((n, r) => n + r.entries.filter((a) => accepted.includes(a.state)).length, 0),
         'Fahrzeuge bestätigt',

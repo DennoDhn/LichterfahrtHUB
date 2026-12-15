@@ -11,19 +11,14 @@ export type Field = {
   required?: boolean
   hint?: string
 }
+// Sieben Schritte. Zusammengehörige Angaben aus der 0.5.0 (15 Schritte) sind gebündelt, kein Feld entfällt.
 export const wizardSteps: { title: string; text: string; fields: Field[] }[] = [
   {
     title: 'Grunddaten',
-    text: 'Name und kurze Beschreibung für die öffentliche Seite.',
+    text: 'Name, Beschreibung und verantwortliche Organisation.',
     fields: [
       { key: 'name', label: 'Name der Veranstaltung', required: true },
       { key: 'teaser', label: 'Kurzbeschreibung', type: 'area' },
-    ],
-  },
-  {
-    title: 'Organisation',
-    text: 'Wer veranstaltet und trägt die Verantwortung?',
-    fields: [
       { key: 'org', label: 'Veranstaltende Organisation', type: 'select', required: true },
       {
         key: 'contact',
@@ -33,7 +28,7 @@ export const wizardSteps: { title: string; text: string; fields: Field[] }[] = [
     ],
   },
   {
-    title: 'Ort und Region',
+    title: 'Ort und Termin',
     text: 'Die Region bestimmt Karte, Suche und Startpunkt.',
     fields: [
       {
@@ -44,12 +39,6 @@ export const wizardSteps: { title: string; text: string; fields: Field[] }[] = [
         options: regions.map((r) => r[0]),
       },
       { key: 'meeting', label: 'Aufstellplatz', required: true },
-    ],
-  },
-  {
-    title: 'Termin',
-    text: 'Datum und Startzeit der Fahrt.',
-    fields: [
       { key: 'date', label: 'Datum', type: 'date', required: true },
       { key: 'start', label: 'Startzeit', type: 'time', required: true },
       { key: 'lineup', label: 'Aufstellung ab', type: 'time' },
@@ -57,16 +46,10 @@ export const wizardSteps: { title: string; text: string; fields: Field[] }[] = [
   },
   {
     title: 'Anmeldung',
-    text: 'Fristen und Kapazität für Fahrzeuganmeldungen.',
+    text: 'Frist, Kapazität und zugelassene Fahrzeugklassen.',
     fields: [
       { key: 'deadline', label: 'Anmeldeschluss', type: 'date', required: true },
       { key: 'capacity', label: 'Maximale Fahrzeuganzahl', type: 'number', required: true },
-    ],
-  },
-  {
-    title: 'Fahrzeugklassen',
-    text: 'Welche Fahrzeuge dürfen teilnehmen?',
-    fields: [
       {
         key: 'types',
         label: 'Zugelassene Klassen',
@@ -77,17 +60,11 @@ export const wizardSteps: { title: string; text: string; fields: Field[] }[] = [
     ],
   },
   {
-    title: 'Konvoi',
-    text: 'Grundwerte für Aufstellung und Zeitplanung.',
+    title: 'Konvoi und Route',
+    text: 'Grundwerte für Aufstellung und Zeitplanung. Die Feinplanung folgt in der Tourenplanung.',
     fields: [
       { key: 'gap', label: 'Abstand zwischen Fahrzeugen (m)', type: 'number', required: true },
       { key: 'pace', label: 'Planungsgeschwindigkeit (km/h)', type: 'number', required: true },
-    ],
-  },
-  {
-    title: 'Route',
-    text: 'Startroute aus der Region. Die Feinplanung erfolgt in der Tourenplanung.',
-    fields: [
       {
         key: 'route',
         label: 'Routenvorlage',
@@ -98,46 +75,26 @@ export const wizardSteps: { title: string; text: string; fields: Field[] }[] = [
     ],
   },
   {
-    title: 'Ablauf',
-    text: 'Was Teilnehmende und Zuschauer wissen sollten.',
+    title: 'Ablauf, Helfer und Sicherheit',
+    text: 'Was Teilnehmende, Helfer und Zuschauer wissen sollten.',
     fields: [
       { key: 'schedule', label: 'Ablauf in Stichpunkten', type: 'area' },
       { key: 'finish', label: 'Ziel / Abschluss' },
-    ],
-  },
-  {
-    title: 'Helfer und Posten',
-    text: 'Grobe Planung, Details später unter Helfer & Posten.',
-    fields: [
       { key: 'posts', label: 'Geplante Streckenposten', type: 'number', required: true },
       { key: 'crew', label: 'Teamname' },
-    ],
-  },
-  {
-    title: 'Sicherheit',
-    text: 'Teilnahmebedingungen und Sicherheitshinweise.',
-    fields: [
       { key: 'terms', label: 'Teilnahmebedingungen', type: 'area', required: true },
       { key: 'safety', label: 'Rettungswege und Hinweise', type: 'area' },
     ],
   },
   {
-    title: 'Module',
-    text: 'Funktionen, die diese Veranstaltung nutzt.',
-    fields: [{ key: 'modules', label: 'Aktive Module', type: 'multi', options: modules }],
-  },
-  {
-    title: 'Spendeninformation',
-    text: 'Nur externe Information. LichterfahrtHUB nimmt keine Spenden entgegen.',
+    title: 'Module und Kommunikation',
+    text: 'Funktionen, externe Spendeninformation und öffentlicher Hinweis.',
     fields: [
+      { key: 'modules', label: 'Aktive Module', type: 'multi', options: modules },
       { key: 'donation', label: 'Begünstigte Organisation' },
       { key: 'purpose', label: 'Verwendungszweck' },
+      { key: 'notice', label: 'Öffentlicher Hinweis', type: 'area' },
     ],
-  },
-  {
-    title: 'Kommunikation',
-    text: 'Öffentlicher Hinweis zum Start der Veröffentlichung.',
-    fields: [{ key: 'notice', label: 'Öffentlicher Hinweis', type: 'area' }],
   },
   {
     title: 'Prüfen und veröffentlichen',
@@ -145,6 +102,7 @@ export const wizardSteps: { title: string; text: string; fields: Field[] }[] = [
     fields: [],
   },
 ]
+export const lastStep = wizardSteps.length - 1
 export const required = wizardSteps.flatMap((s, i) =>
   s.fields.filter((f) => f.required).map((f) => [f, i] as const),
 )
@@ -153,9 +111,9 @@ export function missing(v: Record<string, string>) {
     .filter(([f]) => !(v[f.key] || '').trim())
     .map(([f, i]) => ({ label: f.label, step: i }))
   if (v.date && v.deadline && v.deadline > v.date)
-    list.push({ label: 'Anmeldeschluss liegt nach dem Termin', step: 4 })
+    list.push({ label: 'Anmeldeschluss liegt nach dem Termin', step: 2 })
   if (v.date && v.start && startOf({ date: v.date, start: v.start }) < nowMs())
-    list.push({ label: 'Termin liegt in der Vergangenheit (Demo-Zeit)', step: 3 })
+    list.push({ label: 'Termin liegt in der Vergangenheit (Demo-Zeit)', step: 1 })
   return list
 }
 export const defaults = (org: number): Record<string, string> => ({

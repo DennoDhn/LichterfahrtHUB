@@ -674,7 +674,7 @@ body:has(.workspace) header .brand small {
   margin: 0;
 }
 [data-view='control'] .commandgrid .map {
-  height: clamp(370px, calc(100dvh - 492px), 790px);
+  height: clamp(440px, calc(100dvh - 440px), 790px);
 }
 [data-view='control'] .commandgrid .full .map {
   height: 100dvh;

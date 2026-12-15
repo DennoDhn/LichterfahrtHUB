@@ -189,9 +189,14 @@ export function Dispatch({
                 <span>
                   {a.title}
                   {a.items ? ' · ' + a.items : ''}
-                  <small>{a.pos.km.toFixed(2)} km</small>
+                  <small>
+                    {a.pos.km.toFixed(2)} km
+                    {i > 0 && ' · ' + Math.max(0, Math.round((slots[i - 1].pos.km - a.pos.km) * 1000)) + ' m dahinter'}
+                  </small>
                 </span>
-                <b>{a.velocity} km/h</b>
+                <b>
+                  {e.lost ? 'Signal fehlt' : a.velocity + ' km/h'}
+                </b>
               </button>
             ))}
           </div>

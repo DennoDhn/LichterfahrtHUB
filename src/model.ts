@@ -204,6 +204,10 @@ export function seed() {
     tour: 'standard' as string,
     clock: defaultClock(),
     drafts: [] as Draft[],
+    /** Anzahl der Assistentenschritte, mit der die Entwürfe gespeichert wurden. */
+    wizardSteps: 7,
+    /** Gesetzt, wenn gespeicherte Daten unlesbar waren und durch Beispieldaten ersetzt wurden. */
+    recovered: false,
     hints: true,
     verified: [] as number[],
     settings: [] as string[],
@@ -227,10 +231,23 @@ export function seed() {
 export type Store = ReturnType<typeof seed>
 export const key = 'lichterhub-v3'
 export function restore() {
+  const raw = localStorage.getItem(key) || localStorage.getItem('lichterhub-v2')
+  const d = read(raw)
+  if (d) return d
+  if (raw) {
+    // Unlesbare oder unvollständige Daten nicht stillschweigend verwerfen: Kopie behalten, Hinweis zeigen.
+    try {
+      localStorage.setItem(key + '-unlesbar', raw)
+    } catch {
+      /* Speicher voll: Kopie entfällt */
+    }
+    return { ...seed(), recovered: true }
+  }
+  return seed()
+}
+function read(raw: string | null): Store | undefined {
   try {
-    const d = JSON.parse(
-      localStorage.getItem(key) || localStorage.getItem('lichterhub-v2') || 'null',
-    ) as Store
+    const d = JSON.parse(raw || 'null') as Store
     if (
       (d?.version === 2 || d?.version === 3) &&
       d.events?.length &&
@@ -253,11 +270,17 @@ export function restore() {
               e.posts.every((a) => e.route[a.point]),
           )
         )
-          return seed()
+          return undefined
         d.preferences ??= {}
         d.tour ??= 'standard'
         d.clock ??= defaultClock()
         d.drafts ??= []
+        if (d.wizardSteps !== 7) {
+          // Entwürfe der 0.5.0 (15 Schritte) auf die gebündelten sieben Schritte abbilden.
+          d.drafts.forEach((x) => (x.step = [0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 4, 5, 5, 5, 6][x.step] ?? 0))
+          d.wizardSteps = 7
+        }
+        d.recovered = false
         d.events.forEach((r) => {
           r.hidden ??= false
           r.chain ??= -1
@@ -334,12 +357,12 @@ export function restore() {
           }
         }
       }
-      return { ...fresh, ...d, version: 3, step: -1, verified: [] }
+      return { ...fresh, ...d, version: 3, step: -1, verified: [], wizardSteps: 7, recovered: false }
     }
   } catch {
     console.warn('Lokale Daten nicht lesbar')
   }
-  return seed()
+  return undefined
 }
 export function tick(e: Ride, seconds: number) {
   if (e.status !== 1 || e.paused || e.lost) return

@@ -3,9 +3,24 @@ import L from 'leaflet'
 import outline from './germany.json'
 import 'leaflet/dist/leaflet.css'
 import { fleet } from './convoy'
-import { pathOf, mode, sections, type Ride, type Point } from './model'
+import { pathOf, sections, type Ride, type Point } from './model'
 import { Maximize, Minimize, Layers, LocateFixed } from 'lucide-react'
 const icon = (html: string, cls = '') => L.divIcon({ className: 'pin ' + cls, html, iconSize: [28, 28] })
+// Eigene Marker für simulierte Konvoipositionen: Spitze mit Traktorsilhouette, Gruppen, Schluss.
+const tractor =
+  '<svg viewBox="0 0 32 32" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="22" r="6"/><circle cx="25" cy="24" r="4"/><path d="M6 15V7h9l2 8h9.5a1.5 1.5 0 0 1 1.5 1.5V21M16 22h5M9 7V4"/></svg>'
+const tag = (html: string, cls: string) =>
+  L.divIcon({ className: 'mk-anchor', html: '<span class="mk ' + cls + '">' + html + '</span>', iconSize: [0, 0] })
+const carIcon = (title: string, i: number, last: number, stale: boolean) =>
+  tag(
+    i === 0
+      ? tractor + '<b>Spitze</b>'
+      : i === last
+        ? '<i></i><b>Schluss</b>'
+        : '<b>' + title.replace('Gruppe ', '') + '</b>',
+    (i === 0 ? 'head' : i === last ? 'tail' : 'grp') + (stale ? ' stale' : ''),
+  )
+const closed = ['Gelöst', 'Abgeschlossen']
 
 export default function Atlas({
   ride,
@@ -85,6 +100,8 @@ export default function Atlas({
       // Straßengenaue Abschnitte durchgezogen, Luftlinien und Importe gestrichelt (ungeprüft).
       sections(route).forEach(({ path, kind }) => {
         L.polyline(path, { color: '#030812', opacity: 0.87, weight: 8, interactive: false }).addTo(m)
+        if (kind === 'Straße')
+          L.polyline(path, { color: '#f5c45a', opacity: 0.22, weight: 12, interactive: false }).addTo(m)
         L.polyline(path, {
           color: kind === 'Straße' ? '#ffd276' : kind === 'Import' ? '#60a5fa' : '#cbd5e1',
           weight: kind === 'Straße' ? 4 : 3,
@@ -146,14 +163,34 @@ export default function Atlas({
           .bindTooltip(tag)
           .addTo(m)
       })
+    if (staff && ride && route)
+      ride.issues
+        .filter((a) => !closed.includes(a.status) && a.point != null && route[a.point])
+        .forEach((a) =>
+          L.marker(route[a.point!], {
+            icon: tag('!', 'inc' + (['Dringend', 'Kritisch'].includes(a.priority) ? ' hot' : '')),
+            zIndexOffset: 1200,
+            title: 'Vorfall: ' + a.category,
+          })
+            .bindTooltip(
+              Object.assign(document.createElement('span'), {
+                textContent: a.category + ' · ' + a.status + (a.vehicle ? ' · Fahrzeug #' + a.vehicle : ''),
+              }),
+            )
+            .addTo(m),
+        )
     cars.current = tracking
       ? labels.map((s, i) =>
           L.marker(slots[i].pos, {
-            icon: icon(i === 0 ? '▲' : i === slots.length - 1 ? '●' : String(i), 'car c' + i),
+            icon: carIcon(s, i, slots.length - 1, !!ride.lost),
             zIndexOffset: 1000 - i,
-            title: s,
+            title: s + ' · simulierte Position' + (ride.lost ? ', Signal unterbrochen' : ''),
           })
-            .bindTooltip(Object.assign(document.createElement('span'), { textContent: s }))
+            .bindTooltip(
+              Object.assign(document.createElement('span'), {
+                textContent: s + (ride.lost ? ' · letzte bekannte Position' : ' · simuliert'),
+              }),
+            )
             .on('click', () => track(i))
             .addTo(m),
         )
@@ -165,7 +202,7 @@ export default function Atlas({
         const car = cars.current[i]
         if (!car) continue
         const point = m.latLngToLayerPoint(car.getLatLng())
-        const overlap = spots.some((other) => other.distanceTo(point) < 24)
+        const overlap = spots.some((other) => other.distanceTo(point) < 30)
         car.setOpacity(overlap ? 0 : 1)
         if (car.getElement()) car.getElement()!.style.pointerEvents = overlap ? 'none' : 'auto'
         if (!overlap) spots.push(point)
@@ -192,6 +229,8 @@ export default function Atlas({
     ride?.off.join(),
     labels.join(),
     staff ? JSON.stringify(ride?.posts) : null,
+    staff ? JSON.stringify(ride?.issues.map((a) => [a.id, a.status, a.point, a.priority])) : null,
+    ride?.lost,
     tiles,
   ])
   useEffect(() => {
@@ -237,27 +276,51 @@ export default function Atlas({
         </button>
       )}
       <div className="legend">
-        {!tiles && 'Offline-Karte · '}
-        {route
-          ? 'Demo · ' +
-            mode(route) +
-            (mode(route) !== 'Straßenverlauf' ? ' · gestrichelt = ungeprüft' : '') +
-            (tracking ? ' · ▲ Spitze / ● Schluss' : '')
-          : 'Demo · Grün = Live'}
+        <ul>
+          {!route && (
+            <li>
+              <i className="sw dot live" /> Live (Demo)
+            </li>
+          )}
+          {route &&
+            legendKinds(route).map((k) => (
+              <li key={k}>
+                <i className={'sw line ' + k} />
+                {k === 'Straße' ? 'Vorberechneter Straßenverlauf' : k === 'Import' ? 'Import, ungeprüft' : 'Schematisch'}
+              </li>
+            ))}
+          {tracking && (
+            <li>
+              <i className={'sw dot gps' + (ride.lost ? ' stale' : '')} />
+              {ride.lost ? 'Signal unterbrochen: letzte Position' : 'Simulierte GPS-Position'}
+            </li>
+          )}
+          {staff && ride && !ride.off.includes('Posten') && ride.posts.length > 0 && (
+            <li>
+              <i className="sw post">P</i> Posten
+            </li>
+          )}
+          {staff && ride?.issues.some((x) => !closed.includes(x.status) && x.point != null) && (
+            <li>
+              <i className="sw inc">!</i> Vorfall
+            </li>
+          )}
+        </ul>
         {tiles ? (
           <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
             © OpenStreetMap-Mitwirkende
           </a>
         ) : (
           <a href="https://www.naturalearthdata.com/" target="_blank" rel="noreferrer">
-            Grundkarte: Natural Earth (gemeinfrei, generalisiert) · Route: lokaler OSRM-Verlauf auf
-            OSM-Basis
+            Offline-Grundkarte: Natural Earth (gemeinfrei, generalisiert){route ? ' · Route: OSRM auf OSM-Basis (ODbL)' : ''}
           </a>
         )}
       </div>
     </section>
   )
 }
+
+const legendKinds = (route: Point[]) => [...new Set(sections(route).map((x) => x.kind))]
 
 type Basemap = {
   rivers: [number, number][][]

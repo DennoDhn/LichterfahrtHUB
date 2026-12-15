@@ -1,4 +1,4 @@
-// Event Creation Studio: 15 Schritte, Entwürfe, Pflichtfeldprüfung, Vorschau, Veröffentlichung.
+// Event Creation Studio: sieben Schritte, Entwürfe, Pflichtfeldprüfung, Vorschau, Veröffentlichung.
 import { useState } from 'react'
 import {
   Check,
@@ -12,7 +12,7 @@ import {
   AlertTriangle,
 } from 'lucide-react'
 import { create, regions, mode, type Draft } from './model'
-import { wizardSteps, missing, defaults, required, publishDraft, type Field } from './drafts'
+import { wizardSteps, missing, defaults, required, publishDraft, lastStep, type Field } from './drafts'
 import { clockStamp, nowMs } from './clock'
 import type { Work } from './work'
 
@@ -42,7 +42,7 @@ export function Wizard({ w }: { w: Work }) {
           <button onClick={() => setActive(x.id)} aria-pressed={x.id === active}>
             <b>{x.values.name || 'Ohne Titel'}</b>
             <small>
-              Schritt {x.step + 1}/15 · {missing(x.values).length} offen · {clockStamp(x.updated)}
+              Schritt {x.step + 1}/{lastStep + 1} · {missing(x.values).length} offen · {clockStamp(x.updated)}
             </small>
           </button>
           <button
@@ -67,7 +67,7 @@ export function Wizard({ w }: { w: Work }) {
       <div className="creator">
         <h2>Veranstaltung erstellen</h2>
         <p className="lead">
-          Der Assistent führt in 15 Schritten zur fertigen Veranstaltung. Jeder Schritt wird als Entwurf
+          Der Assistent führt in sieben Schritten zur fertigen Veranstaltung. Jeder Schritt wird als Entwurf
           gespeichert und kann später fortgesetzt werden.
         </p>
         {list}
@@ -82,7 +82,7 @@ export function Wizard({ w }: { w: Work }) {
     save()
   }
   const goStep = (i: number) => {
-    d.step = Math.max(0, Math.min(14, i))
+    d.step = Math.max(0, Math.min(lastStep, i))
     save()
   }
   const input = (f: Field) => {
@@ -149,7 +149,7 @@ export function Wizard({ w }: { w: Work }) {
   }
   const done =
     required.length -
-    gaps.filter((g) => g.step < 14 && required.some(([f]) => f.label === g.label)).length
+    gaps.filter((g) => g.step < lastStep && required.some(([f]) => f.label === g.label)).length
   const region = regions.find((r) => r[0] === v.region)
   const preview = create(
     Math.max(
@@ -187,24 +187,26 @@ export function Wizard({ w }: { w: Work }) {
           </ol>
         </div>
         <section className="creator-form" aria-labelledby="wz-title">
-          <small>Schritt {d.step + 1} von 15</small>
+          <small>
+            Schritt {d.step + 1} von {lastStep + 1}
+          </small>
           <h3 id="wz-title">{step.title}</h3>
           <p>{step.text}</p>
-          <progress value={d.step + 1} max={15} aria-label="Fortschritt" />
-          {d.step === 7 && (
+          <progress value={d.step + 1} max={lastStep + 1} aria-label="Fortschritt" />
+          {d.step === 3 && (
             <p className="note">
               Die Beispielroute stammt aus dem lokalen Datensatz der Region. Ohne Straßenabgleich werden
               Abschnitte als Luftlinie markiert und nie als tatsächliche Straßenführung ausgegeben.
             </p>
           )}
-          {d.step === 12 && (
+          {d.step === 5 && (
             <p className="note">
               Spenden werden ausschließlich extern über die begünstigte Organisation abgewickelt. Die
               Plattform zeigt nur Informationen an.
             </p>
           )}
           <div className="fields">{step.fields.map(input)}</div>
-          {d.step === 14 && (
+          {d.step === lastStep && (
             <div className="creator-review">
               <div className="preview-card">
                 <img src={'./' + (preview.photo % 4) + '.webp'} alt="" />
@@ -250,7 +252,7 @@ export function Wizard({ w }: { w: Work }) {
             <button disabled={!d.step} onClick={() => goStep(d.step - 1)}>
               <ChevronLeft /> Zurück
             </button>
-            {d.step < 14 ? (
+            {d.step < lastStep ? (
               <button className="gold" onClick={() => goStep(d.step + 1)}>
                 Weiter <ChevronRight />
               </button>

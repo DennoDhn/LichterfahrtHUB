@@ -359,9 +359,29 @@ export function Messages({ w, publicOnly = false }: { w: Work; publicOnly?: bool
 export function CaseExtras({ a, w, locate }: { a: Issue; w: Work; locate?: (group: string) => void }) {
   const car = w.e.entries.find((x) => x.id === a.vehicle)
   const minutes = Math.floor(((a.closed ?? nowMs()) - (a.opened ?? nowMs())) / 60000)
+  const stages = ['Offen', 'Wahrgenommen', 'Zugewiesen', 'In Bearbeitung', 'Gelöst', 'Abgeschlossen']
+  const stage = stages.indexOf(a.status)
+  const delay = w.e.delay + w.e.waited
   return (
     <div className="case-detail">
+      <ol className="case-stages" aria-label={'Bearbeitungsstand: ' + a.status}>
+        {stages.map((x, i) => (
+          <li key={x} className={i < stage ? 'done' : i === stage ? 'now' : ''} aria-current={i === stage ? 'step' : undefined}>
+            {x}
+          </li>
+        ))}
+      </ol>
       <dl className="case-facts">
+        <div>
+          <dt>Priorität</dt>
+          <dd>{a.priority}</dd>
+        </div>
+        <div>
+          <dt>Auswirkung</dt>
+          <dd>
+            {a.closed ? 'Fahrt fortgesetzt' : delay > 0 ? '+' + Math.round(delay) + ' min auf der Strecke' : 'Noch keine Verzögerung'}
+          </dd>
+        </div>
         <div>
           <dt>Eröffnet</dt>
           <dd>{a.opened ? clockStamp(a.opened) : 'Altbestand'}</dd>

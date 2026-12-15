@@ -138,7 +138,7 @@ export const scenes = [
     pages: ['create', 'create', 'events'],
     role: 2,
     help: [
-      'Der Assistent führt in 15 Schritten durch die Planung. Jeder Schritt wird als Entwurf gesichert.',
+      'Der Assistent führt in sieben Schritten durch die Planung (zusammengehörige Angaben gebündelt). Jeder Schritt wird als Entwurf gesichert.',
       'Die Prüfung zeigt Vorschau und fehlende Pflichtangaben. Weiter veröffentlicht die Fahrt lokal.',
       'Die neue Fahrt erscheint in der öffentlichen Liste.',
     ],

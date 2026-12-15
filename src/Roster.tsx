@@ -1,5 +1,6 @@
 import { useState, useEffect, type KeyboardEvent } from 'react'
 import { VehicleIcon } from './Brand'
+import { VehicleProfile } from './Profiles'
 import {
   ArrowDown,
   ArrowUp,
@@ -687,7 +688,33 @@ function ConvoyStrip({
   const [drag, setDrag] = useState('')
   const [said, say] = useState('')
   const c = convoyLength(e)
-  const scale = 7 // Pixel je Meter
+  const scale = 12 // Pixel je Meter im Detailstreifen
+  // Gemeinsamer Plan für Übersicht und Detailstreifen: Position jedes Fahrzeugs in Metern ab Spitze.
+  const plan = ordered.map((a, j) => ({
+    a,
+    first: j === 0 || ordered[j - 1].group !== a.group,
+    gap: j === 0 ? 0 : ordered[j - 1].group !== a.group ? e.groupGap : e.gap,
+    len: vehicleLength(a),
+  }))
+  let at = 0
+  const placedAt = plan.map((x) => {
+    at += x.gap
+    const from = at
+    at += x.len
+    return { ...x, from }
+  })
+  const total = Math.max(1, at)
+  const bands = e.groups
+    .map((g) => {
+      const rows = placedAt.filter((x) => x.a.group === g.name)
+      return rows.length
+        ? { g, from: rows[0].from, to: rows[rows.length - 1].from + rows[rows.length - 1].len, n: rows.length }
+        : null
+    })
+    .filter((x) => x != null)
+  const tick = total > 400 ? 100 : total > 150 ? 50 : 10
+  const reveal = (id: string) =>
+    document.getElementById('car-' + id)?.scrollIntoView({ inline: 'start', block: 'nearest', behavior: 'smooth' })
   const key = (a: Entry, x: KeyboardEvent) => {
     const j = ordered.indexOf(a)
     const n = x.key === 'ArrowLeft' ? -1 : x.key === 'ArrowRight' ? 1 : 0
@@ -761,26 +788,82 @@ function ConvoyStrip({
       </div>
       <p className="convoy-help" id="convoy-help">
         Fahrtrichtung nach links. Fahrzeuge ziehen oder auswählen und mit Umschalt + Pfeiltaste
-        verschieben. Breite entspricht der Länge (Anhänger + 5 m, fehlende Angaben 5 m geschätzt). Werte
-        sind Planwerte, keine Messung.
+        verschieben. Streifen und Abstände sind maßstäblich (Anhänger + 5 m, fehlende Angaben 5 m,
+        gestrichelt). Die Seitenansichten sind schematisch je Fahrzeugklasse. Alles sind Planwerte,
+        keine Messung.
       </p>
+      {ordered.length > 0 && (
+        <figure className="convoy-overview" aria-label={'Übersicht: ' + Math.round(total) + ' Meter, ' + bands.length + ' Gruppen'}>
+          <div className="ov-groups">
+            {bands.map(({ g, from, to, n }) => (
+              <button
+                key={g.name}
+                className={from / total > 0.8 ? 'end' : ''}
+                style={
+                  from / total > 0.8
+                    ? { right: 0, minWidth: ((to - from) / total) * 100 + '%' }
+                    : { left: (from / total) * 100 + '%', width: ((to - from) / total) * 100 + '%' }
+                }
+                onClick={() => reveal(placedAt.find((x) => x.a.group === g.name)!.a.id)}
+                title={'Zu Gruppe ' + g.name + ' springen'}
+              >
+                <b>Gruppe {g.name}</b>
+                <small>
+                  {n} Fz. · {Math.round(to - from)} m{g.area ? ' · ' + g.area : ''}
+                </small>
+              </button>
+            ))}
+          </div>
+          <svg viewBox={`0 0 ${total} 12`} preserveAspectRatio="none" aria-hidden="true">
+            <rect className="ov-road" x="0" y="3" width={total} height="6" />
+            {placedAt.map((x) => (
+              <rect
+                key={x.a.id}
+                className={'ov-car' + (x.a.id === sel ? ' on' : '') + (x.a.length == null ? ' est' : '')}
+                x={x.from}
+                y="4"
+                width={x.len}
+                height="4"
+              />
+            ))}
+          </svg>
+          <div className="ov-scale" aria-hidden="true">
+            {Array.from({ length: Math.floor(total / tick) + 1 }, (_, i) => (
+              <span key={i} style={{ left: ((i * tick) / total) * 100 + '%' }}>
+                {i * tick} m
+              </span>
+            ))}
+          </div>
+          <figcaption>
+            <span>
+              <i className="ov-key head" /> Spitze #{numberOf(ordered[0])}
+            </span>
+            <span>
+              Schluss #{numberOf(ordered[ordered.length - 1])} <i className="ov-key tail" />
+            </span>
+          </figcaption>
+        </figure>
+      )}
       <div className="convoy-track" role="list" aria-describedby="convoy-help">
         <span className="dir" aria-hidden="true">
-          Führung ←
+          Fahrtrichtung ←
         </span>
-        {ordered.map((a, j) => {
+        {placedAt.map(({ a, first, gap, len }, j) => {
           const g = e.groups.find((x) => x.name === a.group)
-          const first = j === 0 || ordered[j - 1].group !== a.group
+          const role = j === 0 ? 'Spitze' : j === ordered.length - 1 ? 'Schluss' : g?.leader === a.id ? 'Leitung' : ''
           return (
-            <div
-              key={a.id}
-              role="listitem"
-              className="slot"
-              style={{
-                marginLeft: j ? (first ? e.groupGap : e.gap) * scale * 0.25 : 0,
-              }}
-            >
-              {first && <span className="group-tag">Gruppe {a.group}</span>}
+            <div key={a.id} role="listitem" className="slot" style={{ marginLeft: gap * scale }}>
+              {first && (
+                <span className="group-tag">
+                  Gruppe {a.group}
+                  {g?.area ? ' · ' + g.area : ''}
+                </span>
+              )}
+              {j > 0 && (
+                <span className="gap-mark" style={{ width: gap * scale }} aria-hidden="true">
+                  {gap} m
+                </span>
+              )}
               <button
                 id={'car-' + a.id}
                 className={
@@ -789,18 +872,18 @@ function ConvoyStrip({
                   (a.length == null ? ' est' : '') +
                   (g?.leader === a.id ? ' lead' : '')
                 }
-                style={{ width: Math.max(44, vehicleLength(a) * scale) }}
+                style={{ width: Math.max(44, len * scale) }}
                 draggable={!locked}
                 aria-pressed={sel === a.id}
                 aria-label={
-                  'Position ' +
-                  (j + 1) +
-                  ', Nummer ' +
+                  (role ? role + ' ' : 'Nummer ') +
                   numberOf(a) +
+                  ', Position ' +
+                  (j + 1) +
                   ', ' +
                   (a.type || 'Fahrzeug') +
                   ', ' +
-                  vehicleLength(a) +
+                  len +
                   ' Meter' +
                   (a.length == null ? ' geschätzt' : '') +
                   ', Gruppe ' +
@@ -821,16 +904,26 @@ function ConvoyStrip({
                   setDrag('')
                 }}
               >
-                <VehicleIcon type={a.type} />
-                <b>{numberOf(a)}</b>
+                {role && (
+                  <span className={'car-role ' + role.toLowerCase()}>
+                    {role}
+                  </span>
+                )}
+                <VehicleProfile
+                  type={a.type}
+                  length={a.length || 5}
+                  withTrailer={a.trailer === 'Ja'}
+                  scale={scale}
+                />
+                <b className="plate">{numberOf(a)}</b>
               </button>
             </div>
           )
         })}
-        <span className="dir" aria-hidden="true">
-          ← Schluss
-        </span>
         {!ordered.length && <p>Bestätigte Fahrzeuge erscheinen hier.</p>}
+      </div>
+      <div className="convoy-ruler" aria-hidden="true">
+        Maßstab <i style={{ width: 10 * scale }} /> 10 m
       </div>
       <p className="sr-only" aria-live="polite">
         {said}

@@ -137,6 +137,7 @@
   scrollbar-width: none;
 }
 .seg button {
+  flex: none;
   min-height: 36px;
   padding: 6px 14px;
   border: 0;
@@ -244,6 +245,10 @@
   color: #d9e1ec;
   max-width: 58ch;
   margin-bottom: var(--s5);
+}
+.sig-hero .lead,
+.sig-hero .eyebrow {
+  text-shadow: 0 1px 2px #050a12, 0 0 18px #050a12cc;
 }
 .sig-hero .search {
   max-width: 600px;
@@ -1380,7 +1385,7 @@
     height: 72%;
   }
   .sig-hero-shade {
-    background: linear-gradient(0deg, var(--mg-navy) 30%, #080f1ce6 50%, #080f1c33 80%, #050a1299 100%);
+    background: linear-gradient(0deg, var(--mg-navy) 28%, #080f1cf2 46%, #080f1cb8 70%, #050a12a6 100%);
   }
   .sig-stats {
     grid-template-columns: 1fr 1fr;

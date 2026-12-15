@@ -609,24 +609,139 @@ p.need {
   font-size: var(--t-sm);
   margin: 0;
 }
+.convoy-overview {
+  margin: 0;
+  display: grid;
+  gap: 6px;
+  padding: var(--s4) var(--s4) var(--s3);
+  border-radius: var(--r-md);
+  background: var(--mg-black);
+  border: 1px solid var(--mg-line);
+}
+.ov-groups {
+  position: relative;
+  height: 40px;
+}
+.ov-groups button {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  min-width: 0;
+  margin: 0;
+  padding: 2px 0 0 8px;
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  justify-content: start;
+  border: 0;
+  border-left: 2px solid var(--mg-champagne);
+  border-radius: 0;
+  background: linear-gradient(90deg, #eac77514, transparent 80%);
+  overflow: hidden;
+  text-align: left;
+  white-space: nowrap;
+}
+.ov-groups button.end {
+  justify-items: end;
+  justify-content: end;
+  padding: 2px 8px 0 0;
+  border-left: 0;
+  border-right: 2px solid var(--mg-champagne);
+  background: linear-gradient(270deg, #eac77514, transparent 80%);
+  text-align: right;
+}
+.ov-groups button:hover,
+.ov-groups button:focus-visible {
+  background: linear-gradient(90deg, #eac77533, transparent 90%);
+}
+.ov-groups b {
+  font-size: var(--t-xs);
+  color: var(--mg-champagne);
+}
+.ov-groups small {
+  font-size: 11px;
+  color: var(--mg-silver);
+}
+.convoy-overview svg {
+  width: 100%;
+  height: 26px;
+  display: block;
+}
+.ov-road {
+  fill: #ffffff0d;
+}
+.ov-car {
+  fill: var(--mg-champagne);
+}
+.ov-car.est {
+  fill: var(--mg-gold-dark);
+}
+.ov-car.on {
+  fill: var(--mg-white);
+}
+.ov-scale {
+  position: relative;
+  height: 16px;
+  border-top: 1px solid var(--mg-line-strong);
+  font-size: 10.5px;
+  color: var(--mg-silver);
+  font-variant-numeric: tabular-nums;
+}
+.ov-scale span {
+  position: absolute;
+  top: 0;
+  padding-top: 3px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.ov-scale span:first-child {
+  transform: none;
+}
+.ov-scale span:before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  height: 4px;
+  border-left: 1px solid var(--mg-line-strong);
+}
+.convoy-overview figcaption {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--t-xs);
+  color: var(--mg-silver);
+}
+.ov-key {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  vertical-align: middle;
+  background: var(--mg-gold);
+}
+.ov-key.tail {
+  background: #e5484d;
+}
 .convoy-track {
   display: flex;
   align-items: flex-end;
   overflow-x: auto;
-  padding: 28px var(--s3) var(--s4);
+  padding: 44px var(--s4) 22px;
   border-radius: var(--r-md);
   background:
-    linear-gradient(180deg, transparent 62%, #ffffff10 62%, #ffffff10 64%, transparent 64%),
-    var(--mg-black);
-  min-height: 120px;
+    linear-gradient(180deg, transparent calc(100% - 26px), #ffffff12 calc(100% - 26px), #ffffff12 calc(100% - 25px), transparent calc(100% - 25px)),
+    repeating-linear-gradient(90deg, #eac77529 0 18px, transparent 18px 36px) left calc(100% - 12px) / 100% 2px no-repeat,
+    linear-gradient(180deg, #0b1422, var(--mg-black));
+  min-height: 150px;
   scrollbar-color: var(--mg-gold-dark) transparent;
+  scroll-padding-inline: var(--s6);
 }
 .convoy-track .dir {
   flex: none;
   align-self: center;
   color: var(--mg-silver);
   font-size: var(--t-xs);
-  padding: 0 var(--s3);
+  padding: 0 var(--s4) 0 0;
   white-space: nowrap;
 }
 .convoy-track .slot {
@@ -635,46 +750,131 @@ p.need {
 }
 .group-tag {
   position: absolute;
-  top: -22px;
+  top: -40px;
   left: 0;
   white-space: nowrap;
   color: var(--mg-champagne);
   font-size: var(--t-xs);
+  font-weight: 600;
   border-left: 2px solid var(--mg-champagne);
   padding-left: 6px;
 }
+.gap-mark {
+  position: absolute;
+  right: 100%;
+  bottom: -18px;
+  text-align: center;
+  font-size: 10px;
+  color: #94a3b8b3;
+  border-top: 1px dotted #94a3b866;
+  padding-top: 1px;
+  white-space: nowrap;
+}
 .convoy-track .car {
+  position: relative;
   margin: 0;
-  display: grid;
-  justify-items: center;
-  gap: 2px;
-  height: 64px;
-  padding: 6px 4px;
-  border-radius: 10px;
-  border: 1px solid var(--mg-line-strong);
-  background: var(--mg-surface);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-end;
+  gap: 3px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
   color: var(--mg-champagne);
   cursor: grab;
+  transition: transform 0.18s ease;
 }
-.convoy-track .car svg {
-  width: 28px;
-  height: 28px;
+.convoy-track .car:hover {
+  transform: translateY(-2px);
 }
-.convoy-track .car b {
-  font-size: 11px;
-  color: var(--mg-white);
+.profile-set {
+  display: flex;
+  align-items: flex-end;
 }
-.convoy-track .car.est {
-  border-style: dashed;
+.profile {
+  display: block;
+  overflow: visible;
 }
-.convoy-track .car.lead {
-  box-shadow: inset 0 3px 0 var(--mg-gold);
+.pf-body {
+  fill: #1c2c40;
+  stroke: #eac775b3;
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+.pf-glass {
+  fill: #eac77538;
+}
+.pf-wheel {
+  fill: #050a12;
+  stroke: #94a3b8;
+  stroke-width: 1.2;
+}
+.pf-lights {
+  fill: #f5c45a;
+  filter: drop-shadow(0 0 1.5px #f5c45a);
+}
+.convoy-track .car.est .pf-body {
+  stroke-dasharray: 3 2;
+  stroke: #a98136;
+}
+.convoy-track .plate {
+  align-self: center;
+  min-width: 26px;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: var(--mg-white);
+  color: var(--mg-black);
+  font-size: 10.5px;
+  line-height: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.car-role {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mg-champagne);
+  white-space: nowrap;
+}
+.car-role.schluss {
+  color: #ff8a8e;
+}
+.convoy-track .car.lead .pf-body {
+  stroke: var(--mg-gold);
+  stroke-width: 1.8;
 }
 .convoy-track .car.on,
 .convoy-track .car:focus-visible {
   outline: 2px solid var(--mg-gold);
-  outline-offset: 2px;
-  background: var(--mg-elevated);
+  outline-offset: 4px;
+}
+.convoy-track .car.on .pf-body {
+  fill: #2a3d57;
+}
+.convoy-ruler {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--t-xs);
+  color: var(--mg-silver);
+}
+.convoy-ruler i {
+  height: 6px;
+  border: 1px solid var(--mg-silver);
+  border-top: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .convoy-track .car {
+    transition: none;
+  }
 }
 .convoy-pick {
   display: grid;
@@ -1278,5 +1478,221 @@ p.need {
   .hero-next {
     display: grid;
     width: 100%;
+  }
+  .sig-hero .chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: calc(var(--s4) * -1);
+    padding-inline: var(--s4);
+  }
+  .sig-hero .chips .chip {
+    flex: none;
+  }
+  .sig-hero .chips .chip.live {
+    order: -1;
+  }
+}
+
+/* ---------- Karte 0.6: Konvoi-, Vorfall-Marker und Legende ---------- */
+.mk-anchor {
+  overflow: visible;
+}
+.mk {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 99px;
+  font: 700 11px/1 'Manrope Variable', sans-serif;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px #000a;
+  transition: opacity 0.15s;
+}
+.mk.head {
+  background: var(--mg-champagne);
+  color: var(--mg-black);
+  border: 1px solid #fff1c7;
+  box-shadow:
+    0 0 0 5px #f5c45a33,
+    0 2px 8px #000a;
+}
+.mk.grp {
+  min-width: 24px;
+  justify-content: center;
+  padding: 0 6px;
+  background: var(--mg-navy);
+  color: var(--mg-champagne);
+  border: 1.5px solid var(--mg-champagne);
+}
+.mk.tail {
+  background: var(--mg-navy);
+  color: var(--mg-white);
+  border: 1.5px solid #ff8a8e;
+}
+.mk.tail i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e5484d;
+  box-shadow: 0 0 6px #e5484d;
+}
+.mk.stale {
+  filter: grayscale(1);
+  opacity: 0.75;
+  border-style: dashed;
+}
+.mk.inc {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 6px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: #f59e0b;
+  color: var(--mg-black);
+  border: 1.5px solid #fff3c4;
+}
+.mk.inc.hot {
+  background: #e5484d;
+  color: #fff;
+}
+.atlas .legend {
+  align-items: center;
+}
+.atlas .legend ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.atlas .legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.sw {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+}
+.sw.line {
+  width: 18px;
+  height: 0;
+  border-top: 3px solid #ffd276;
+}
+.sw.line.Import {
+  border-top: 2px dashed #60a5fa;
+}
+.sw.line.Luftlinie {
+  border-top: 2px dashed #cbd5e1;
+}
+.sw.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--mg-champagne);
+  box-shadow: 0 0 0 3px #f5c45a33;
+}
+.sw.dot.live {
+  background: #22c55e;
+  box-shadow: 0 0 0 3px #22c55e33;
+}
+.sw.dot.stale {
+  background: var(--mg-silver);
+  box-shadow: none;
+}
+.sw.post {
+  font: 700 9px/1 'Manrope Variable', sans-serif;
+  width: 16px;
+  height: 12px;
+  border-radius: 3px;
+  background: #2a4a72;
+  color: #dbeafe;
+}
+.sw.inc {
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+  transform: rotate(45deg);
+  background: #f59e0b;
+  color: transparent;
+  font-size: 0;
+}
+@media (max-width: 560px) {
+  .atlas .legend {
+    font-size: 10.5px;
+  }
+  .atlas .legend a {
+    font-size: 10px;
+  }
+}
+.mk b {
+  color: inherit;
+  font-weight: 700;
+}
+.mk svg {
+  flex: none;
+}
+.atlas .legend li {
+  display: flex;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+.case-stages {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 3px;
+  margin: 0 0 var(--s3);
+  padding: 0;
+  list-style: none;
+  font-size: 10.5px;
+  color: var(--mg-silver);
+}
+.case-stages li {
+  padding-top: 7px;
+  border-top: 3px solid var(--mg-line-strong);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.case-stages li.done {
+  border-color: var(--mg-gold-dark);
+}
+.case-stages li.now {
+  border-color: var(--mg-gold);
+  color: var(--mg-white);
+  font-weight: 700;
+}
+.recovery {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  margin: var(--s3) auto 0;
+  max-width: min(1200px, calc(100% - 2 * var(--s4)));
+  padding: var(--s3) var(--s4);
+  border-radius: var(--r-md);
+  border: 1px solid #f59e0b66;
+  background: #2a1d07;
+  color: #fde7b0;
+  font-size: var(--t-sm);
+}
+.recovery svg {
+  flex: none;
+  color: #f59e0b;
+}
+.recovery p {
+  margin: 0;
+  flex: 1;
+}
+@media (max-width: 560px) {
+  .recovery {
+    flex-wrap: wrap;
   }
 }
