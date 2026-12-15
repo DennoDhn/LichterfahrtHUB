@@ -4,7 +4,7 @@ Stand 15.12.2026. Branch `develop/0.6.0`. Feature Freeze: Der Umfang der 0.5.0 b
 
 ## Vorgehen
 
-1. Bestandsaufnahme: alle 35 Ansichten und 5 Dialoge der 0.5.0 bei 390 und 1440 px als Bilder aufgenommen und durchgesehen. Zusätzlich gezielte Grenzfälle (leere Teilnehmerliste, nur beendete Fahrten, leere Garage, zerstörte gespeicherte Daten).
+1. Bestandsaufnahme: alle 30 Ansichten und 5 Dialoge der 0.5.0 bei 390 und 1440 px als Bilder aufgenommen und durchgesehen. Zusätzlich gezielte Grenzfälle (leere Teilnehmerliste, nur beendete Fahrten, leere Garage, zerstörte gespeicherte Daten).
 2. Mängelliste nach Priorität (unten), danach Behebung und erneute Prüfung.
 3. Abschluss: Bildlauf in acht Breiten (280 Aufnahmen), vier Browser-Testläufe lokal und unter dem Pages-Unterpfad, Lighthouse im Vergleich zur 0.5.0.
 
@@ -45,7 +45,7 @@ Alle Punkte der Tabelle oben. Dazu Produktgeschichte und Systemüberblick im Stu
 | `tests/organization.js` | Organisation, Disposition und 17 Szenarien OK, lokal und Unterpfad |
 | `tests/signature.js` | OK, lokal und Unterpfad |
 | `tests/workflows.js` | 23 Abläufe, Mobilbreiten 320/375/390 ohne Überlauf, axe-core in 11 Ansichten ohne Befund, lokal und Unterpfad |
-| Bildlauf `tests/visual.js` | 8 Breiten × 35 Ansichten = 280 Aufnahmen, kein Überlauf, keine Laufzeitfehler |
+| Bildlauf `tests/visual.js` | 8 Breiten × (30 Ansichten + 5 Dialoge) = 280 Aufnahmen, kein Überlauf, keine Laufzeitfehler |
 | Grenzfälle (Skript, nicht im Repository) | leere Teilnehmerliste, nur beendete Fahrten, leere Garage, zerstörte Daten: keine Laufzeitfehler, Kopie der Daten angelegt |
 
 Ein Test ohne axe-Befunde ist kein vollständiger Nachweis der Barrierefreiheit.
