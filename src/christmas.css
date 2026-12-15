@@ -1,0 +1,215 @@
+/* ===================================================================
+   0.6.2 Christmas Signature: Saison- und Atmosphäre-Ebene
+   Zuständigkeit: nur dekorative Ebenen (Atmosphäre, Lichterketten, Rubinakzente,
+   Ereignisstimmung). Alles hier ist aria-hidden und fängt keine Eingaben ab.
+   Stufen: html[data-fx] (cinematic | balanced | performance | reduced),
+   Saison: html[data-season] (christmas | classic). Siehe docs/Motion-System.md.
+   =================================================================== */
+
+/* Klassisches Midnight Gold: weihnachtliche Details ausblenden. */
+html[data-season='classic'] .xmas {
+  display: none !important;
+}
+
+/* ---------- Lichterkette ---------- */
+.light-chain {
+  display: block;
+  width: 100%;
+  height: 32px;
+  overflow: visible;
+  pointer-events: none;
+}
+.light-chain .bulb {
+  fill: var(--mg-champagne-light);
+  filter: drop-shadow(0 0 3px #ffe8b0aa);
+  animation: chain-glow 3.2s ease-in-out infinite alternate;
+}
+.light-chain .bulb.ruby {
+  fill: var(--xm-festive);
+  filter: drop-shadow(0 0 3px #b52d4599);
+}
+@keyframes chain-glow {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.55;
+  }
+}
+.chain-divider {
+  max-width: 1120px;
+  margin: var(--s6) auto;
+  padding: 0 var(--s5);
+  opacity: 0.8;
+}
+
+/* ---------- Hero-Atmosphäre ---------- */
+.atmo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+.atmo > * {
+  position: absolute;
+  pointer-events: none;
+}
+/* Warmer Lichtschleier rechts oben, kühle Tiefe unten; statisch. */
+.atmo-haze {
+  inset: 0;
+  background:
+    radial-gradient(38% 46% at 82% 30%, #eac7751a, transparent 70%),
+    radial-gradient(30% 30% at 96% 70%, #8c193522, transparent 70%);
+}
+html[data-season='classic'] .atmo-haze {
+  background: radial-gradient(38% 46% at 82% 30%, #eac7751a, transparent 70%);
+}
+/* Bokeh: wenige weiche Lichtpunkte, langsames Schweben (nur transform/opacity). */
+.atmo-bokeh {
+  inset: 0;
+}
+.atmo-bokeh i {
+  position: absolute;
+  width: var(--sz, 60px);
+  height: var(--sz, 60px);
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffe8b040 0%, #eac77514 45%, transparent 70%);
+  animation: bokeh var(--d-atmo) ease-in-out infinite alternate;
+  will-change: transform;
+}
+.atmo-bokeh i.ruby {
+  background: radial-gradient(circle, #b52d4540 0%, #8c193514 45%, transparent 70%);
+}
+.atmo-bokeh i:nth-child(1) {
+  --sz: 90px;
+  left: 70%;
+  top: 12%;
+}
+.atmo-bokeh i:nth-child(2) {
+  --sz: 46px;
+  left: 86%;
+  top: 34%;
+  animation-delay: -6s;
+}
+.atmo-bokeh i:nth-child(3) {
+  --sz: 70px;
+  left: 58%;
+  top: 4%;
+  animation-delay: -11s;
+}
+.atmo-bokeh i:nth-child(4) {
+  --sz: 54px;
+  left: 92%;
+  top: 8%;
+  animation-delay: -3s;
+}
+.atmo-bokeh i:nth-child(5) {
+  --sz: 34px;
+  left: 76%;
+  top: 52%;
+  animation-delay: -15s;
+}
+.atmo-bokeh i:nth-child(6) {
+  --sz: 110px;
+  left: 64%;
+  top: 40%;
+  opacity: 0.6;
+  animation-delay: -8s;
+}
+.atmo-bokeh i:nth-child(7) {
+  --sz: 28px;
+  left: 52%;
+  top: 22%;
+  animation-delay: -19s;
+}
+.atmo-bokeh i:nth-child(8) {
+  --sz: 64px;
+  left: 82%;
+  top: 62%;
+  animation-delay: -4s;
+}
+.atmo-bokeh i:nth-child(9) {
+  --sz: 40px;
+  left: 96%;
+  top: 46%;
+  animation-delay: -13s;
+}
+@keyframes bokeh {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.7;
+  }
+  to {
+    transform: translate3d(-24px, 14px, 0) scale(1.08);
+    opacity: 1;
+  }
+}
+/* Feiner Schnee: zwei Lagen kleiner Punkte als Hintergrund, nur Verschiebung. */
+.atmo-snow {
+  inset: -100% 0 0;
+  height: 200%;
+  background-image:
+    radial-gradient(1.4px 1.4px at 12% 18%, #fff5e3b3 50%, transparent 51%),
+    radial-gradient(1px 1px at 38% 62%, #fff5e399 50%, transparent 51%),
+    radial-gradient(1.6px 1.6px at 64% 34%, #fff5e38c 50%, transparent 51%),
+    radial-gradient(1px 1px at 82% 78%, #fff5e3a6 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 92% 12%, #fff5e380 50%, transparent 51%);
+  background-size: 260px 260px;
+  opacity: 0.55;
+  animation: snow 38s linear infinite;
+  will-change: transform;
+}
+@keyframes snow {
+  to {
+    transform: translate3d(-40px, 50%, 0);
+  }
+}
+/* Nasse Straße: warme und rubinfarbene Spiegelung am unteren Rand, statisch. */
+.atmo-road {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 28%;
+  background:
+    radial-gradient(40% 60% at 72% 100%, #eac77514, transparent 70%),
+    radial-gradient(24% 50% at 90% 100%, #b52d4514, transparent 70%);
+}
+.atmo-chain {
+  top: 0;
+  left: 0;
+  right: 0;
+  opacity: 0.85;
+}
+@media (max-width: 800px) {
+  /* Mobil: Text liegt unter dem Bild; Bokeh nur im Bildbereich, Kette schmaler. */
+  .atmo-bokeh i:nth-child(n + 6) {
+    display: none;
+  }
+  .atmo {
+    -webkit-mask-image: linear-gradient(#000 8%, transparent 17%);
+    mask-image: linear-gradient(#000 8%, transparent 17%);
+  }
+  .atmo-chain {
+    height: 22px;
+  }
+}
+
+/* ---------- Stufen ---------- */
+html[data-fx='performance'] .atmo-bokeh,
+html[data-fx='performance'] .atmo-snow {
+  display: none;
+}
+html[data-fx='balanced'] .atmo-bokeh i:nth-child(n + 5) {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .atmo-bokeh,
+  .atmo-snow {
+    display: none;
+  }
+  .light-chain .bulb {
+    animation: none;
+  }
+}

@@ -202,7 +202,32 @@ function download(name: string, data: string) {
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 5000)
 }
+// Scrollpositionen je Adresse für Zurück/Vorwärts (nur in dieser Sitzung).
+const scrolls: Record<string, number> = {}
+let forward = false
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
+let scrollQueued = false
+addEventListener(
+  'scroll',
+  () => {
+    if (scrollQueued) return
+    scrollQueued = true
+    requestAnimationFrame(() => {
+      scrolls[location.hash] = scrollY
+      scrollQueued = false
+    })
+  },
+  { passive: true },
+)
+/** Gibt die App frei, sobald sie zum ersten Mal gezeichnet ist: Startbild blendet kurz aus. */
+function releaseLaunch() {
+  const l = document.getElementById('launch')
+  if (!l) return
+  l.classList.add('done')
+  setTimeout(() => l.remove(), 400)
+}
 function App() {
+  useEffect(releaseLaunch, [])
   const [resetId, remount] = useReducer((x) => x + 1, 0)
   const [, refresh] = useReducer((x) => x + 1, 0)
   const [filters, showFilters] = useState(false)
@@ -285,6 +310,7 @@ function App() {
     H(-1)
     J(0)
 
+    forward = true
     location.hash = to + '/' + r.id
     window.scrollTo(0, 0)
     save()
@@ -317,9 +343,14 @@ function App() {
   }
   useEffect(() => {
     window.onhashchange = () => {
+      // Seitenübergänge erst nach der ersten Navigation (nicht beim Start).
+      document.documentElement.classList.add('navigated')
       refresh()
       setModal('')
-      window.scrollTo(0, 0)
+      // Neue Seite oben; Zurück/Vorwärts stellt die gemerkte Position wieder her.
+      const y = forward ? 0 : scrolls[location.hash] || 0
+      forward = false
+      requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo(0, y)))
     }
     let last = performance.now(),
       n = 0

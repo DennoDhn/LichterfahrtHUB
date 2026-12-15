@@ -2270,3 +2270,122 @@ dialog.sheet[open] {
 .sheet h2 + p {
   margin-top: var(--s2);
 }
+
+/* Darstellung (0.6.2): Effektstufe, Saison, Klang, Haptik */
+.appearance {
+  margin-top: var(--s5);
+  padding-top: var(--s4);
+  border-top: 1px solid var(--mg-line);
+}
+.appearance h4 {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  margin: 0 0 var(--s3);
+  font-size: var(--t-md, 17px);
+}
+.appearance h4 svg {
+  width: 18px;
+  height: 18px;
+  color: var(--mg-champagne);
+}
+.appearance fieldset {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 var(--s4);
+  padding: 0;
+  border: 0;
+}
+.appearance legend {
+  margin-bottom: var(--s2);
+  color: var(--mg-silver);
+  font-size: var(--t-sm);
+}
+.appearance fieldset label {
+  display: flex;
+  gap: var(--s3);
+  align-items: flex-start;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--mg-line);
+  border-radius: 12px;
+  cursor: pointer;
+  transition:
+    border-color var(--d-hover) var(--ease-std),
+    background-color var(--d-hover) var(--ease-std);
+}
+.appearance fieldset label.on {
+  border-color: #eac77566;
+  background: #eac7750d;
+}
+.appearance fieldset input[type='radio'] {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 2px 0 0;
+  padding: 0;
+  flex: none;
+  accent-color: var(--mg-gold, #eac775);
+}
+.appearance label b {
+  display: block;
+  font-weight: 600;
+  font-size: var(--t-sm);
+}
+.appearance label small {
+  display: block;
+  color: var(--mg-silver);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.fx-switches .line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s3);
+  min-height: 48px;
+  padding: var(--s2) 0;
+  border-bottom: 1px solid var(--mg-line);
+}
+.fx-switches .line input {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+.fx-volume {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s3);
+  padding: var(--s2) 0;
+  font-size: var(--t-sm);
+}
+.fx-volume input {
+  display: inline-block;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  min-height: 0;
+  flex: 1;
+  min-width: 120px;
+}
+.fx-volume output {
+  min-width: 4ch;
+  font-variant-numeric: tabular-nums;
+}
+.intro-sheet .sheet-body {
+  max-width: 640px;
+}
+.intro-art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+}
+/* Modale Dialoge liegen in der obersten Ebene und bleiben am Bildschirm verankert, auch wenn
+   die Seite gescrollt ist (die ältere Regel dialog { position: relative } hat sie sonst
+   relativ zum Dokumentanfang positioniert). */
+dialog:modal {
+  position: fixed;
+}

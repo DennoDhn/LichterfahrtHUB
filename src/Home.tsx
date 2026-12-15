@@ -1,4 +1,5 @@
 // Public brand world: the first contact with LichterfahrtHUB.
+import { HeroAtmosphere } from './Atmosphere'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { nowMs, startOf, countdownText } from './clock'
 import {
@@ -154,6 +155,7 @@ export function Home({
           <img src="./hero.webp" alt="" fetchPriority="high" />
         </picture>
         <div className="sig-hero-shade" />
+        <HeroAtmosphere />
         <div className="wrap sig-hero-grid">
           <div className="sig-hero-copy">
             <div className="eyebrow">

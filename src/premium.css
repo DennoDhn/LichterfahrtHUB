@@ -655,7 +655,7 @@ body:has(dialog[open]) {
     min-height: 44px;
   }
   .hero .eyebrow {
-    letter-spacing: 1.3px;
+    letter-spacing: 0.01em;
   }
   .block {
     padding-top: 19px;

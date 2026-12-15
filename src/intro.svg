@@ -15,14 +15,15 @@
 .intro .lg{opacity:0;animation:i-up .7s cubic-bezier(.16,1,.3,1) 2s forwards}
 .intro .de{opacity:0;animation:i-in .7s ease-out 2.45s forwards}
 .intro .cl{opacity:0;animation:i-in .7s ease-out 2.8s forwards}
-.intro .mir{opacity:.13}
+.intro .mir{opacity:0;animation:i-mir .8s ease-out 1.7s forwards}
+@keyframes i-mir{to{opacity:.13}}
 @keyframes i-draw{to{stroke-dashoffset:0}}
 @keyframes i-in{to{opacity:1}}
 @keyframes i-car{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
 @keyframes i-drift{to{transform:translateX(14px)}}
 @keyframes i-tw{to{opacity:.45}}
 @keyframes i-up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.intro.still *{animation:none!important;opacity:1!important;stroke-dashoffset:0!important;transform:none!important}
+.intro.still *{animation:none!important;opacity:1!important;stroke-dashoffset:0!important;transform:none!important}.intro.still .mir{opacity:.13!important}
 @media (prefers-reduced-motion:reduce){.intro *{animation:none!important;opacity:1!important;stroke-dashoffset:0!important;transform:none!important}.intro .mir{opacity:.13!important}}
 </style>
 <defs>
@@ -41,29 +42,29 @@
 <circle class="lp" cx="268" cy="40" r="7" fill="url(#ih)" style="animation-delay:.4s"/>
 <path class="rd" d="M6 186Q200 178 394 185"/>
 <path class="tr" d="M6 186Q200 178 394 185"/>
-<g id="icv" class="cv">
+<g id="icv" class="cv" fill="none" stroke="#eac775" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
 <g class="car" style="animation-delay:1.15s">
 <path class="v" d="M22 180v-7q0-3 3-4l9-2 8-7h22l8 7 5 1q3 1 3 4v8zM42 160l-6 7h34l-6-7"/>
 <circle class="v" cx="34" cy="181" r="5"/><circle class="v" cx="68" cy="181" r="5"/>
-<circle class="b tw" cx="46" cy="158" r="1.5"/><circle class="r tw" cx="53" cy="158" r="1.5"/><circle class="b tw" cx="60" cy="158" r="1.5"/>
+<circle class="b tw" fill="#ffe8b0" stroke="none" cx="46" cy="158" r="1.5"/><circle class="r tw" fill="#b52d45" stroke="none" cx="53" cy="158" r="1.5"/><circle class="b tw" fill="#ffe8b0" stroke="none" cx="60" cy="158" r="1.5"/>
 </g>
 <g class="car" style="animation-delay:.95s">
 <path class="v" d="M92 180v-34h62v34zM154 180v-24h12l9 11v13z"/>
 <circle class="v" cx="106" cy="182" r="6"/><circle class="v" cx="162" cy="182" r="6"/>
-<circle class="b tw" cx="98" cy="143" r="1.6"/><circle class="r tw" cx="108" cy="143" r="1.6"/><circle class="b tw" cx="118" cy="143" r="1.6"/><circle class="r tw" cx="128" cy="143" r="1.6"/><circle class="b tw" cx="138" cy="143" r="1.6"/><circle class="r tw" cx="148" cy="143" r="1.6"/>
-<path d="M112 163l3 6 6 1-5 4 2 6-6-4-6 4 2-6-5-4 6-1z" fill="#eac775" opacity=".85"/>
+<circle class="b tw" fill="#ffe8b0" stroke="none" cx="98" cy="143" r="1.6"/><circle class="r tw" fill="#b52d45" stroke="none" cx="108" cy="143" r="1.6"/><circle class="b tw" fill="#ffe8b0" stroke="none" cx="118" cy="143" r="1.6"/><circle class="r tw" fill="#b52d45" stroke="none" cx="128" cy="143" r="1.6"/><circle class="b tw" fill="#ffe8b0" stroke="none" cx="138" cy="143" r="1.6"/><circle class="r tw" fill="#b52d45" stroke="none" cx="148" cy="143" r="1.6"/>
+<path d="M112 163l3 6 6 1-5 4 2 6-6-4-6 4 2-6-5-4 6-1z" fill="#eac775" stroke="none" opacity=".85"/>
 </g>
 <g class="car" style="animation-delay:.8s">
 <path class="v" d="M188 176h50M192 176v-14h42v14M234 172h12"/>
 <circle class="v" cx="205" cy="181" r="5"/><circle class="v" cx="221" cy="181" r="5"/>
-<circle class="b tw" cx="196" cy="159" r="1.4"/><circle class="r tw" cx="206" cy="159" r="1.4"/><circle class="b tw" cx="216" cy="159" r="1.4"/><circle class="r tw" cx="226" cy="159" r="1.4"/>
+<circle class="b tw" fill="#ffe8b0" stroke="none" cx="196" cy="159" r="1.4"/><circle class="r tw" fill="#b52d45" stroke="none" cx="206" cy="159" r="1.4"/><circle class="b tw" fill="#ffe8b0" stroke="none" cx="216" cy="159" r="1.4"/><circle class="r tw" fill="#b52d45" stroke="none" cx="226" cy="159" r="1.4"/>
 </g>
 <g class="car" style="animation-delay:.6s">
 <path class="v" d="M250 172q0-14 14-14t14 14M254 158V133h22l3 25M251 133h29M279 158h27q4 0 4 4v8h-4M276 172h14M296 158v-9"/>
 <circle class="v" cx="264" cy="172" r="12"/><circle class="v" cx="264" cy="172" r="4"/><circle class="v" cx="299" cy="177" r="7"/>
-<circle class="b tw" cx="254" cy="130" r="1.6"/><circle class="r tw" cx="261" cy="130" r="1.6"/><circle class="b tw" cx="268" cy="130" r="1.6"/><circle class="r tw" cx="275" cy="130" r="1.6"/>
-<path d="M311 161l2 4 4 1-4 2-2 4-2-4-4-2 4-1z" fill="#ffe8b0"/>
-<path class="bm" d="M313 164l56-11v24z" fill="url(#ib)"/>
+<circle class="b tw" fill="#ffe8b0" stroke="none" cx="254" cy="130" r="1.6"/><circle class="r tw" fill="#b52d45" stroke="none" cx="261" cy="130" r="1.6"/><circle class="b tw" fill="#ffe8b0" stroke="none" cx="268" cy="130" r="1.6"/><circle class="r tw" fill="#b52d45" stroke="none" cx="275" cy="130" r="1.6"/>
+<path d="M311 161l2 4 4 1-4 2-2 4-2-4-4-2 4-1z" fill="#ffe8b0" stroke="none"/>
+<path class="bm" d="M313 164l56-11v24z" fill="url(#ib)" stroke="none"/>
 </g>
 </g>
 <g class="mir" transform="translate(0 372) scale(1 -1)"><use href="#icv"/></g>

@@ -17,6 +17,7 @@ import {
   Share,
   ShieldCheck,
   Smartphone,
+  Sparkles,
   SquarePlus,
   Wifi,
   WifiOff,
@@ -34,7 +35,18 @@ import {
   type Env,
 } from './install'
 import { app, applyUpdate, blockers, checkForUpdate, onUpdate, updateState, workerMode } from './release'
-import { Modal } from './Signature'
+import { IntroArt, Modal } from './Signature'
+import {
+  fxLabels,
+  fxSnapshot,
+  hapticsSupported,
+  buzz,
+  onFx,
+  setFx,
+  signals,
+  type FxMode,
+} from './effects'
+import { play, soundSupported } from './sound'
 
 const useInstallEnv = () => {
   const [, tick] = useState(0)
@@ -523,6 +535,152 @@ export function SystemPanel({
           Installationshinweise wieder zulassen
         </button>
       )}
+      <Appearance />
     </section>
+  )
+}
+
+const modeHelp: Record<FxMode, string> = {
+  auto: 'Richtet sich nach Gerät, Datensparmodus und Systemeinstellung.',
+  cinematic: 'Alle Lichteffekte, Schnee und Tiefenebenen in der öffentlichen Markenwelt.',
+  balanced: 'Ruhiges Licht ohne Schnee und Partikel.',
+  performance: 'Keine laufenden Dekoanimationen. Funktionale Anzeigen bleiben.',
+  reduced: 'Keine Bewegung außer notwendigen Zustandswechseln.',
+}
+
+/** Darstellung: Effektstufe, Saison, Klang, Haptik. Alles lokal gespeichert. */
+function Appearance() {
+  const s = useSyncExternalStore(onFx, fxSnapshot)
+  const [intro, setIntro] = useState(0)
+  const system = signals().reducedMotion
+  return (
+    <div className="appearance" role="group" aria-labelledby="fx-title">
+      <h4 id="fx-title">
+        <Sparkles /> Darstellung
+      </h4>
+      <fieldset className="fx-modes">
+        <legend>Effekte</legend>
+        {(Object.keys(fxLabels) as FxMode[]).map((m) => (
+          <label key={m} className={s.mode === m ? 'on' : ''}>
+            <input
+              type="radio"
+              name="fx-mode"
+              value={m}
+              checked={s.mode === m}
+              onChange={() => setFx({ mode: m })}
+            />
+            <span>
+              <b>
+                {fxLabels[m]}
+                {m === 'auto' && s.mode === 'auto' && ' · aktuell ' + fxLabels[s.level]}
+              </b>
+              <small>{modeHelp[m]}</small>
+            </span>
+          </label>
+        ))}
+      </fieldset>
+      {system && (
+        <p className="sys-note">
+          Dein System verlangt reduzierte Bewegung. Diese Vorgabe gilt unabhängig von der Auswahl.
+        </p>
+      )}
+      <fieldset className="fx-season">
+        <legend>Saison</legend>
+        {(
+          [
+            ['christmas', 'Christmas Signature', 'Lichterketten, Rubinakzente, Winterlicht'],
+            ['classic', 'Klassisches Midnight Gold', 'Ohne weihnachtliche Details'],
+          ] as const
+        ).map(([v, t, d]) => (
+          <label key={v} className={s.season === v ? 'on' : ''}>
+            <input
+              type="radio"
+              name="fx-season"
+              checked={s.season === v}
+              onChange={() => setFx({ season: v })}
+            />
+            <span>
+              <b>{t}</b>
+              <small>{d}</small>
+            </span>
+          </label>
+        ))}
+      </fieldset>
+      <div className="fx-switches">
+        <label className="line">
+          <span>
+            Klänge <small>Leise Glockentöne bei besonderen Momenten. Standard: aus.</small>
+          </span>
+          <input
+            type="checkbox"
+            role="switch"
+            checked={s.sound}
+            disabled={!soundSupported()}
+            onChange={(e) => {
+              setFx({ sound: e.target.checked })
+              if (e.target.checked) play('signature')
+            }}
+          />
+        </label>
+        {s.sound && (
+          <div className="fx-volume">
+            <label htmlFor="fx-vol">Lautstärke</label>
+            <input
+              id="fx-vol"
+              type="range"
+              min={0}
+              max={100}
+              step={5}
+              value={Math.round(s.volume * 100)}
+              onChange={(e) => setFx({ volume: Number(e.target.value) / 100 })}
+            />
+            <output htmlFor="fx-vol">{Math.round(s.volume * 100)} %</output>
+            <button type="button" onClick={() => play('confirm', true)}>
+              Probe
+            </button>
+          </div>
+        )}
+        <label className="line">
+          <span>
+            Haptik{' '}
+            <small>
+              {hapticsSupported()
+                ? 'Kurzes Vibrieren bei Bestätigungen.'
+                : 'Dieses Gerät oder dieser Browser unterstützt keine Vibration.'}
+            </small>
+          </span>
+          <input
+            type="checkbox"
+            role="switch"
+            checked={s.haptics}
+            disabled={!hapticsSupported()}
+            onChange={(e) => {
+              setFx({ haptics: e.target.checked })
+              if (e.target.checked) buzz('tap')
+            }}
+          />
+        </label>
+      </div>
+      <div className="row">
+        <button type="button" onClick={() => setIntro((n) => n + 1)}>
+          <Play /> Intro ansehen
+        </button>
+      </div>
+      {intro > 0 && (
+        <Modal label="Intro" className="sheet intro-sheet" onClose={() => setIntro(0)} initialFocus=".intro-close">
+          <IntroArt replay={intro} still={s.level === 'reduced'} />
+          <div className="row">
+            <button className="gold intro-close" onClick={() => setIntro(0)}>
+              Schließen
+            </button>
+            {s.level !== 'reduced' && (
+              <button onClick={() => setIntro((n) => n + 1)}>
+                <RefreshCw /> Noch einmal
+              </button>
+            )}
+          </div>
+        </Modal>
+      )}
+    </div>
   )
 }

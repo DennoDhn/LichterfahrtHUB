@@ -6,7 +6,9 @@ import { execSync } from 'node:child_process'
 const pkg = JSON.parse(readFileSync('package.json', 'utf8'))
 let commit = 'lokal'
 try {
-  commit = execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim()
+  commit = execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] })
+    .toString()
+    .trim()
 } catch {
   /* kein Git verfügbar */
 }
@@ -25,6 +27,19 @@ export default {
   define: { __APP_INFO__: JSON.stringify(info) },
   build: { rollupOptions: { input: 'app.html' } },
   plugins: [
+    {
+      // Startbild: die Intro-Grafik direkt ins HTML, damit sie vor dem JavaScript sichtbar ist.
+      name: 'launch',
+      transformIndexHtml(html) {
+        return html.replace(
+          '<!--launch-->',
+          readFileSync('src/intro.svg', 'utf8')
+            .trim()
+            // Im Startbild rein dekorativ: keine Rolle, kein zugänglicher Name.
+            .replace(/ role="img" aria-label="[^"]*"/, ' aria-hidden="true" focusable="false"'),
+        )
+      },
+    },
     {
       name: 'version-file',
       generateBundle() {

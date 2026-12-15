@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#080f1c" />
+    <meta name="theme-color" content="#050a12" />
     <link rel="manifest" href="/app.webmanifest" />
     <link rel="icon" href="/192.png" />
     <link rel="apple-touch-icon" href="/192.png" />
@@ -11,8 +11,109 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <title>LichterfahrtHUB Deutschland</title>
+    <style>
+      /* Startbild: liegt über der App, bis sie zum ersten Mal gezeichnet ist. Keine Mindestdauer. */
+      #launch {
+        position: fixed;
+        inset: 0;
+        z-index: 2147483000;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 18px;
+        padding: 24px;
+        background:
+          radial-gradient(70% 45% at 50% 58%, #142338 0%, transparent 70%),
+          radial-gradient(40% 30% at 80% 20%, #4a102033 0%, transparent 70%), #050a12;
+        pointer-events: none;
+        transition:
+          opacity 0.26s cubic-bezier(0.3, 0.7, 0.3, 1),
+          visibility 0.26s;
+        font:
+          600 14px/1.4 system-ui,
+          sans-serif;
+        color: #94a3b8;
+      }
+      #launch .intro {
+        width: min(88vw, 540px);
+      }
+      #launch .intro .lg,
+      #launch .intro .de {
+        animation-delay: 0.05s !important;
+        animation-duration: 0.45s !important;
+      }
+      #launch.done {
+        opacity: 0;
+        visibility: hidden;
+      }
+      #launch p {
+        margin: 0;
+        min-height: 1.4em;
+        text-align: center;
+      }
+      #launch button {
+        display: none;
+        pointer-events: auto;
+        min-height: 44px;
+        padding: 0 22px;
+        border: 0;
+        border-radius: 12px;
+        background: #eac775;
+        color: #050a12;
+        font: inherit;
+        cursor: pointer;
+      }
+      #launch.slow button {
+        display: block;
+      }
+      #launch.slow {
+        pointer-events: auto;
+      }
+    </style>
   </head>
-  <body style="margin: 0; background: #080f1c">
+  <body style="margin: 0; background: #050a12">
+    <div id="launch" aria-hidden="true">
+      <!--launch-->
+      <p></p>
+      <button onclick="location.reload()">Neu laden</button>
+    </div>
+    <script>
+      ;(function () {
+        var l = document.getElementById('launch'),
+          s = l.querySelector('svg'),
+          p = l.querySelector('p'),
+          h = location.hash
+        try {
+          // Zweiter Start in derselben Sitzung oder reduzierte Bewegung: ruhiges Logo ohne Sequenz.
+          if (
+            sessionStorage.getItem('lh-launch') ||
+            matchMedia('(prefers-reduced-motion: reduce)').matches
+          )
+            s.setAttribute('class', 'intro still')
+          sessionStorage.setItem('lh-launch', '1')
+        } catch (e) {}
+        if (!navigator.onLine) p.textContent = 'Offline · gespeicherte Version wird geöffnet'
+        // Startseite: Bühnenbild sofort anfordern, nicht erst nach dem Rendern.
+        if (!h || /^#home/.test(h)) {
+          var m = matchMedia('(max-width: 700px)').matches,
+            k = document.createElement('link')
+          k.rel = 'preload'
+          k.as = 'image'
+          k.href = m ? './night-mobile.webp' : './hero.webp'
+          k.setAttribute('fetchpriority', 'high')
+          document.head.appendChild(k)
+        }
+        // Sicherheitsnetz: Wenn die App nach 10 Sekunden nicht steht, Hinweis und Neu laden anbieten.
+        setTimeout(function () {
+          if (!l.classList.contains('done')) {
+            l.classList.add('slow')
+            l.removeAttribute('aria-hidden')
+            p.setAttribute('role', 'alert')
+            p.textContent = 'Der Start dauert länger als üblich.'
+          }
+        }, 10000)
+      })()
+    </script>
     <div id="root"></div>
     <script type="module" src="./src/main.tsx"></script>
   </body>
