@@ -101,7 +101,6 @@ Abläufe in `tests/signature062.js`:
 
 * **Physische Geräte**: kein iPhone, iPad, Android-Gerät, kein Desktop-Safari in dieser Umgebung. Klang und Vibration wurden nur über die Schnittstellen geprüft, nicht gehört oder gespürt.
 * **Firefox, WebKit**: keine automatisierten Läufe (nur Chromium im Container).
-* **Live-Seite**: `dennodhn.github.io` ist aus dieser Umgebung gesperrt.
 
 ## Leistung
 
@@ -132,7 +131,17 @@ Lokal, Chromium, Startseite unter `/LichterfahrtHUB/`, gzip-Server, Standarddros
 | Desktop LCP / TBT / CLS | 0,5 s / 10–20 ms / 0,015 | 0,6 s / 10 ms / 0,003 |
 | Barrierefreiheit / Best Practices | 100 / 100 | 100 / 100 |
 
-Bewertung: Desktop erreicht das Ziel (98–100). LCP liegt mit 2,4–2,5 s gerade innerhalb von 2,5 s, CLS und TBT innerhalb der Ziele. **Das mobile Ziel von mindestens 95 wird nicht zuverlässig erreicht**: Der Median liegt bei 94, einen Punkt unter 0.6.1, im Bereich der Streuung. Ursache ist vor allem die simulierte FCP (+0,2 s) durch das größere render-blockierende CSS und das Startbild im HTML.
+Live-Seite nach dem Deployment (gleiche Einstellungen, über den Proxy dieser Umgebung; eine Live-Messung von 0.6.1 im selben Durchgang war nicht mehr möglich):
+
+| | Live 0.6.2 |
+|---|---|
+| Mobil Performance | 90 / 90 / 90 |
+| Mobil FCP / LCP / TBT / CLS | 2,1 s / 2,6–2,7 s / 230–260 ms / 0 |
+| Desktop Performance | 100 / 100 |
+| Desktop LCP / TBT / CLS | 0,7 s / 10 ms / 0,003 |
+| Barrierefreiheit / Best Practices | 100 / 100 |
+
+Bewertung: Desktop erreicht das Ziel (98–100), lokal und live. Lokal liegt LCP mit 2,4–2,5 s gerade innerhalb von 2,5 s, CLS und TBT innerhalb der Ziele. **Das mobile Ziel von mindestens 95 wird nicht zuverlässig erreicht**: Der Median liegt bei 94, einen Punkt unter 0.6.1, im Bereich der Streuung. Ursache ist vor allem die simulierte FCP (+0,2 s) durch das größere render-blockierende CSS und das Startbild im HTML. **Live liegt der mobile Wert bei 90, LCP mit 2,6–2,7 s über dem Ziel von 2,5 s und TBT über 200 ms.** Lighthouse meldet live wie lokal dasselbe LCP-Element (Hero-Bild) und denselben Hauptthread-Aufwand (2,6–2,7 s); die längste Aufgabe war live 310 ms statt 250 ms. Ob der Abstand zur lokalen Messung an der Auslieferung oder an der Messumgebung liegt, ist ohne Vergleichsmessung von 0.6.1 live nicht belegt. Naheliegende nächste Schritte: CSS der Markenwelt (Atmosphäre, Dialoge, Effektstufen) aus dem render-blockierenden Einstiegs-CSS herauslösen und den App-Start in kleinere Aufgaben teilen.
 
 ### Was gemessen und verworfen wurde
 
@@ -183,9 +192,27 @@ Neue Zustände in 0.6.2:
 
 ## Bekannte Einschränkungen
 
-* Mobiler Lighthouse-Wert im Median 94 statt Ziel 95 (siehe oben).
+* Mobiler Lighthouse-Wert lokal im Median 94, live 90; Ziel 95 nicht erreicht. LCP live 2,6–2,7 s, TBT live 230–260 ms (siehe Leistung).
 * Automatische Effektstufe stützt sich auf `hardwareConcurrency`, `deviceMemory` (nur Chromium) und eine einmalige Bildratenmessung. Safari meldet keinen Gerätespeicher; dort entscheiden Kerne und Bildrate.
 * Klänge entstehen per Web Audio. Auf iPhones mit eingeschaltetem Stummschalter können sie stumm bleiben; nicht auf einem Gerät geprüft.
 * Haptik nur, wo `navigator.vibrate` existiert (nicht in Safari auf iOS). Der Schalter ist dort deaktiviert und erklärt das.
 * Das Startbild erscheint erst, wenn das render-blockierende CSS geladen ist. Bei sehr langsamer Verbindung bleibt bis dahin der dunkle Hintergrund aus dem HTML sichtbar.
 * Nur Chromium automatisiert geprüft, keine physischen Geräte.
+
+## Veröffentlichung
+
+| Schritt | Stand |
+|---|---|
+| Entwicklung | `develop/0.6.2`, Commits `06fc21e` bis `18f1c34` |
+| Abnahme | Komplettlauf auf `d5ef28e` (Code identisch mit `18f1c34`, danach nur Dokumentation) grün |
+| Veröffentlichungscommit | `7929004`: Build `0.6.2-18f1c34-202612150803` in der Repository-Wurzel, 17 veraltete gehashte Dateien der 0.6.1 und sechs versehentlich mitcommittete Arbeitsaufnahmen (`ph-*.png`, aus `14231eb`) entfernt |
+| Lokal geprüft | Inhalt von `7929004` per `git archive` unter `/LichterfahrtHUB/` ausgeliefert: `signature062.js`, `browser.js`, `signature.js`, `workflows.js`, `pages.js` OK. Alle 44 Einträge der Precache-Liste existieren. |
+| Push | `develop/0.6.2` und `main` per Fast-Forward `b35bd31` → `7929004`, erfolgreich. Keine Umschreibung der Historie. |
+| Live-Deployment | **Verifiziert.** Für diese Prüfung wurde die Umgebung um den Host `dennodhn.github.io` erweitert (mit Zustimmung). `https://dennodhn.github.io/LichterfahrtHUB/version.json` liefert `0.6.2-18f1c34-202612150803`; alle gehashten Dateien antworten mit 200; `signature062.js` (17 Abläufe), `browser.js`, `signature.js` und `pages.js` liefen gegen die Live-Adresse OK. Kartenkacheln von `tile.openstreetmap.org` bleiben aus dieser Umgebung gesperrt; die Tests nutzen die Offline-Grundkarte. |
+| Tag | `v0.6.2` annotiert lokal auf `7929004`. Ein einzelner Push-Versuch brach mit „the remote end hung up unexpectedly“ ab, wie bei `v0.4.0` bis `v0.6.1`. Keine weiteren Versuche. Nachholen von einem anderen Rechner: `git push origin v0.4.0 v0.5.0 v0.6.0 v0.6.1 v0.6.2`. |
+
+## Noch manuell zu prüfen
+
+* iPhone (Safari) und Android (Chrome): Startbild bei langsamer Verbindung, Bottom-Sheet-Dialoge, Klang nach Einschalten, Haptik auf Android, Effektstufe „Automatisch“ auf einem älteren Gerät.
+* Installierte App: Update von 0.6.1 auf 0.6.2 mit der Meldung „Aktualisiert auf Version 0.6.2“.
+* Safari und Firefox am Desktop: Dialoge, Lichterketten, Intro.
