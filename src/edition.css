@@ -189,8 +189,7 @@ body:has(.workspace) header .brand small {
 .mapcaption,
 .commandbar,
 .simulator summary,
-.scene,
-.pass-top {
+.scene {
   display: flex;
   align-items: center;
   gap: 9px;
@@ -821,71 +820,6 @@ body:has(.workspace) header .brand small {
 .profile-art p {
   margin: 7px 0;
 }
-.ticket {
-  background: #0d1b2e;
-  border-radius: 24px;
-  border: 1px solid #ab8851;
-  max-width: 500px;
-  box-shadow: 0 15px 65px #0006;
-}
-.pass-top {
-  margin: -24px -24px 18px;
-  padding: 22px 24px 48px;
-  background:
-    linear-gradient(0deg, #0d1b2e, transparent 58%),
-    linear-gradient(90deg, #08101fe6, transparent),
-    url('/hero.webp') 80% 47% / cover;
-  gap: 0;
-  font-weight: 850;
-  font-size: 19px;
-  letter-spacing: -0.6px;
-}
-.pass-top span {
-  margin-left: auto;
-  border: 1px solid #ffdc9288;
-  background: #080f1cd1;
-  color: #ffde93;
-  font-size: 11px;
-  padding: 4px 8px;
-  border-radius: 7px;
-  letter-spacing: 1px;
-}
-.ticket .identity {
-  padding: 17px 0;
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  font-size: 17px;
-}
-.ticket .identity b {
-  font-size: 38px;
-  font-weight: 840;
-}
-.ticket .code {
-  float: none;
-  margin: 17px auto;
-}
-.ticket .code svg {
-  background: white;
-  border: 6px solid white;
-  width: 164px;
-  height: 164px;
-}
-.ticket .venue {
-  text-align: center;
-  margin: 10px 0;
-  color: #d9e3f0;
-  font-size: 14px;
-}
-.ticket button {
-  width: 100%;
-  min-height: 46px;
-}
-.ticket .gold {
-  font-size: 16px;
-}
-.ticket > small {
-  font-size: 11px;
-}
 dialog:has(.scenarios) {
   width: min(94%, 600px);
   background: #101e31;
@@ -1179,12 +1113,6 @@ dialog:has(.scenarios) {
   .guide {
     grid-template-columns: auto 1fr auto;
   }
-  .ticket {
-    padding: 18px;
-  }
-  .pass-top {
-    margin: -18px -18px 0;
-  }
   .desk .quick {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -1358,37 +1286,6 @@ dialog:has(.scenarios) {
   .scenarios {
     grid-template-columns: 1fr;
   }
-  .ticket .identity {
-    gap: 8px;
-  }
-  .ticket .identity strong {
-    font-size: 11px;
-    grid-column: 2/4;
-    margin: 0;
-    justify-self: start;
-  }
-  .ticket .identity b {
-    grid-row: 1/3;
-  }
-  .ticket .code svg {
-    width: 150px;
-    height: 150px;
-  }
-  .pass-top {
-    padding: 17px 17px 35px;
-  }
-  .pass-top img {
-    width: 44px;
-  }
-  .ticket .identity {
-    font-size: 15px;
-  }
-  .ticket .venue {
-    font-size: 13px;
-  }
-  .ticket > small {
-    font-size: 10px;
-  }
   .panel .row > label {
     flex: 1 1 130px;
   }
@@ -1482,49 +1379,6 @@ dialog:has(.scenarios) {
 }
 .field-actions {
   display: none;
-}
-.ticket .identity b {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  font-size: 35px;
-  line-height: 1.04;
-  background: #f3d283;
-  color: #0a1422;
-  letter-spacing: -0.05em;
-  padding: 11px 13px;
-  border-radius: 12px;
-}
-.ticket .identity b small {
-  color: #463816;
-  font-size: 10px;
-  font-weight: 840;
-  letter-spacing: 0.16em;
-  margin: 0 0 3px;
-}
-.ticket .identity > div {
-  font-weight: 770;
-}
-.ticket .identity > div small {
-  font-weight: 540;
-}
-.ticket .code small {
-  margin-top: 5px;
-  font-weight: 740;
-  color: var(--gold);
-}
-.ticket .code svg {
-  width: 180px;
-  height: 180px;
-}
-.ticket .pass-top {
-  font-size: 21px;
-}
-.pass-top img {
-  margin-right: 7px;
-}
-.ticket .identity {
-  border-top: 1px solid #2b3d52;
 }
 [data-view='pass'] {
   padding-top: 16px;
@@ -1691,53 +1545,6 @@ aside[role='status'] {
   .field .instrument {
     gap: 7px;
   }
-  .ticket .identity b {
-    grid-row: 1/3;
-    font-size: 27px;
-  }
-  .ticket .identity strong {
-    font-size: 12px;
-  }
-  .ticket .identity {
-    grid-template-columns: auto 1fr;
-    gap: 4px 14px;
-    padding-block: 13px;
-  }
-  .ticket .identity small {
-    font-size: 13px;
-  }
-  .ticket .identity strong {
-    grid-area: 2/2;
-    justify-self: start;
-    margin: 0;
-    padding: 3px 8px;
-  }
-  .ticket .pass-top {
-    font-size: 17px;
-    padding-bottom: 29px;
-  }
-  .ticket .code svg {
-    width: 152px;
-    height: 152px;
-  }
-  .ticket .code {
-    margin: 14px 0 9px;
-  }
-  .ticket .venue {
-    font-size: 14px;
-  }
-  .ticket .code small {
-    margin-top: 4px;
-  }
-  .ticket .identity > div {
-    font-size: 17px;
-  }
-  .ticket > small {
-    font-size: 11px;
-  }
-  .ticket h2 {
-    font-size: 22px;
-  }
   .live-layout:has(.radar) .atlas:not(.full) .map {
     height: clamp(245px, 34svh, 355px);
   }
@@ -1876,12 +1683,6 @@ aside[role='status'] {
   .workspace .console .switches button {
     font-size: 10px;
   }
-  .ticket .pass-top {
-    font-size: 15px;
-  }
-  .ticket .identity b {
-    font-size: 22px;
-  }
 }
 .mix {
   display: grid;
@@ -1906,49 +1707,6 @@ aside[role='status'] {
 }
 .rail button[aria-current] small {
   color: inherit;
-}
-.formation {
-  padding: 14px 16px;
-  border: 1px solid #29394e;
-  background: #0d1928;
-  border-radius: 12px;
-  margin: 14px 0;
-}
-.formation > div:last-of-type {
-  display: flex;
-  gap: 6px;
-  margin: 8px 0;
-  flex-wrap: wrap;
-}
-.formation button {
-  display: block;
-  min-width: 60px;
-  background: #1a293d;
-  border: none;
-  flex-basis: 0;
-  padding: 7px;
-  min-height: 55px;
-  overflow-wrap: anywhere;
-}
-.formation button:hover {
-  background: #283c56;
-}
-.formation button > div {
-  display: flex;
-  gap: 2px;
-  height: 12px;
-  margin-top: 6px;
-}
-.formation i {
-  flex-basis: 0;
-  background: #eac775;
-  border-radius: 3px;
-}
-.formation button:nth-child(3n + 2) i {
-  background: #8daed2;
-}
-.formation button:nth-child(3n) i {
-  background: #cec2ac;
 }
 .lane {
   scroll-margin: 100px;
@@ -1981,15 +1739,6 @@ aside[role='status'] {
   }
 }
 @media (max-width: 640px) {
-  .formation {
-    padding: 9px 10px;
-  }
-  .formation button {
-    padding: 6px 4px;
-  }
-  .formation i {
-    min-width: 1px;
-  }
   .routes > .between {
     display: grid;
     grid-template-columns: 1fr;

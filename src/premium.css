@@ -160,15 +160,8 @@ article section {
 .instrument svg,
 .avatar + svg,
 .profile svg,
-.venue svg,
 .wizard svg {
   color: var(--gold);
-}
-.commands {
-  margin-top: 16px;
-}
-.commands button {
-  flex: auto;
 }
 .cases section {
   border-left: 3px solid var(--gold);
@@ -219,14 +212,6 @@ article section {
   box-shadow:
     0 0 0 5px #efc06e20,
     0 2px 9px #0008;
-}
-.atlas .pin.c0 {
-  background: #fff0c9;
-  color: #142338;
-}
-.atlas .pin.c3 {
-  background: #284669;
-  color: #f9fbff;
 }
 .legend,
 .follow {
@@ -319,30 +304,10 @@ body:has(.full) {
 .points .row > label {
   flex: 0 0 92px;
 }
-.ticket,
 .wizard {
   padding: 24px;
   max-width: 540px;
   margin-top: 8px;
-}
-.ticket .identity {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  flex-wrap: wrap;
-  padding: 16px 0;
-  border-block: 1px dashed #536277;
-}
-.identity b {
-  font-size: 32px;
-}
-.identity strong {
-  margin-left: auto;
-  background: #eac77517;
-  color: var(--gold);
-  padding: 6px 10px;
-  border-radius: 8px;
-  font-size: 13px;
 }
 .code {
   text-align: center;
@@ -353,11 +318,6 @@ body:has(.full) {
 .code small {
   justify-content: center;
 }
-.venue {
-  text-align: center;
-  font-size: 15px;
-}
-.ticket button,
 .wizard > button,
 .wizard .row button {
   width: 100%;
@@ -472,28 +432,11 @@ body:has(dialog[open]) {
     max-height: 76vh;
     padding-right: 8px;
   }
-  .wizard,
-  .ticket {
+  .wizard {
     margin-bottom: 45px;
   }
   .live-layout:has(.radar) .map {
     height: 50vh;
-  }
-  .ticket {
-    max-width: 590px;
-  }
-  .ticket .code {
-    float: right;
-    margin: 24px 0 15px 25px;
-  }
-  .ticket .venue {
-    text-align: left;
-    margin: 30px 0;
-    font-size: 17px;
-  }
-  .ticket button {
-    width: auto;
-    margin-right: 6px;
   }
   .filters {
     background: #0c1625;
@@ -622,7 +565,6 @@ body:has(dialog[open]) {
   .guide + main {
     padding-top: 14px;
   }
-  .ticket,
   .wizard {
     padding: 18px;
   }
@@ -825,15 +767,6 @@ body:has(dialog[open]) {
   .instrument span {
     font-size: 13px;
   }
-  .commands .row {
-    gap: 6px;
-  }
-  .commands button,
-  .commands select {
-    font-size: 13px;
-    padding: 7px 10px;
-    flex: 1 1 29%;
-  }
   [data-view='control'] .map,
   [data-view='editor'] .map,
   .atlas .map {
@@ -857,21 +790,6 @@ body:has(dialog[open]) {
   [data-view='profile'] .row button {
     padding: 10px 6px;
     font-size: 13px;
-  }
-  .ticket .identity {
-    gap: 10px;
-  }
-  .ticket .identity b {
-    font-size: 25px;
-  }
-  .ticket .identity strong {
-    font-size: 12px;
-  }
-  .ticket > img {
-    height: 110px;
-  }
-  .ticket small {
-    font-size: 12px;
   }
   .code svg {
     width: 144px;
@@ -994,18 +912,6 @@ body:has(dialog[open]) {
     opacity 0.15s,
     transform 0.25s linear;
 }
-.atlas .pin.c0 {
-  background: #152336;
-  color: #fff4cb;
-  border-color: #ffeab3;
-  box-shadow:
-    0 0 0 6px #ffc25d42,
-    0 1px 5px #000;
-}
-.atlas .pin.c3 {
-  background: #152336;
-  color: #eee;
-}
 .atlas .leaflet-tooltip {
   max-width: 155px;
   white-space: normal;
@@ -1016,14 +922,6 @@ body:has(dialog[open]) {
 }
 [data-view='admin'] > .line small {
   margin-top: 6px;
-}
-.ticket .identity {
-  clear: both;
-}
-.ticket:after {
-  content: '';
-  clear: both;
-  display: block;
 }
 @media (min-width: 801px) and (max-width: 1060px) {
   .hero .search {
@@ -1065,9 +963,6 @@ body:has(dialog[open]) {
   }
   .event-strip h3 {
     font-size: 17px;
-  }
-  .week {
-    gap: 4px;
   }
   .month button span {
     display: none;
@@ -1221,9 +1116,6 @@ body:has(dialog[open]) {
   }
   .points .between button {
     padding: 8px;
-  }
-  .ticket .identity strong {
-    margin-left: 0;
   }
   .guide + main .subnav {
     margin-top: 2px;

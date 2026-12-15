@@ -2,14 +2,14 @@ import { Office, officePages } from './Office'
 import { Field, Messages, Posts, CaseExtras } from './Dispatch'
 import { scenes, SceneBar } from './Scenes'
 import { profiles, driver, numberOf, placed } from './organization'
-import { Tours, activate } from './Tours'
+import { activate } from './Tours'
 import { mail, switchPerson, memberPages } from './work'
 import { available, accepted, admit, checkIn } from './participation'
 import { Guide } from './Guide'
 import { Home, zones } from './Home'
 import { VehicleIcon } from './Brand'
 import { tours, type TourMode } from './tours'
-import { mode, pathOf } from './geometry'
+
 import {
   UsersRound,
   LayoutDashboard,
@@ -74,7 +74,6 @@ import {
   position,
   distance,
   tick,
-  sections,
   type Ride,
   type Issue,
 } from './model'
@@ -92,6 +91,7 @@ const Wizard = lazy(() => import('./Wizard').then((m) => ({ default: m.Wizard })
 const ShiftPlan = lazy(() => import('./Crew').then((m) => ({ default: m.ShiftPlan })))
 const Admin = lazy(() => import('./Platform').then((m) => ({ default: m.Admin })))
 const Dispatch = lazy(() => import('./Control').then((m) => ({ default: m.Dispatch })))
+const RouteStudio = lazy(() => import('./RouteStudio').then((m) => ({ default: m.RouteStudio })))
 let db = restore()
 bindClock(() => db.clock)
 const pages = [
@@ -409,8 +409,20 @@ function App() {
           </article>
         ))}
       </div>
+    ) : p === 'live' && !db.events.some((r) => r.status === 1) ? (
+      <div className="sig-empty">
+        <Radio size={40} />
+        <h3>Gerade ist keine Lichterfahrt unterwegs</h3>
+        <p>Sobald ein Konvoi startet, erscheint er hier mit Karte und Ankunftszeit.</p>
+        {link('Kommende Termine', 'events')}
+      </div>
     ) : (
-      <p className="box">Keine passenden Fahrten gefunden.</p>
+      <div className="sig-empty">
+        <Search size={40} />
+        <h3>Keine passenden Fahrten</h3>
+        <p>Suche oder Filter schließen alle Termine aus.</p>
+        {button('Filter zurücksetzen', resetFilters)}
+      </div>
     )
   }
   function resetFilters() {
@@ -781,7 +793,18 @@ function App() {
         </div>
       </div>
     ) : (
-      link('Veranstaltung suchen', 'events')
+      <div className="sig-empty">
+        <TicketCheck size={40} />
+        <h3>Noch kein Teilnehmerausweis</h3>
+        <p>
+          Der Ausweis entsteht, sobald der Veranstalter deine Anmeldung bestätigt. Er enthält
+          Startnummer, Gruppe, Aufstellbereich und den QR-Code für den Check-in.
+        </p>
+        <div className="row">
+          {!e.status && on(0) && link('Für ' + e.name + ' anmelden', 'join', 'gold')}
+          {link('Veranstaltungen ansehen', 'events')}
+        </div>
+      </div>
     )
   const history = (id: string) =>
     db.events.flatMap((r) => r.entries.filter((a) => a.car === id && !a.guest).map((a) => ({ r, a })))
@@ -1083,7 +1106,8 @@ function App() {
                 : (() => {
                     // Zeitfenster statt Minutengenauigkeit: Unsicherheit wächst mit der Entfernung.
                     const spread = Math.max(2, Math.round(eta * 0.15))
-                    const step5 = (m: number, up: boolean) => (up ? Math.ceil(m / 5) : Math.floor(m / 5)) * 5
+                    const step5 = (m: number, up: boolean) =>
+                      (up ? Math.ceil(m / 5) : Math.floor(m / 5)) * 5
                     return (
                       'ca. ' +
                       hm(step5(point.min + shift - spread, false)) +
@@ -1094,7 +1118,9 @@ function App() {
                   })()}
           </strong>
           {!e.lost && point.min > e.elapsed && (
-            <small className="eta-note">Spitze in etwa {eta} Min. · Schätzung aus simulierten Positionen</small>
+            <small className="eta-note">
+              Spitze in etwa {eta} Min. · Schätzung aus simulierten Positionen
+            </small>
           )}
         </div>
       </div>
@@ -1559,190 +1585,8 @@ function App() {
       chain={chain}
     />
   )
-  const draft = timeline(e.draft, e.draftSpeed)
-  function publish() {
-    if (draft.at(-1)!.km < 0.01 || draft.some((a) => !a.name.trim())) {
-      msg('Strecke und Punktnamen prüfen')
-      return
-    }
-    save(activate(e, e.draft, 'Arbeitsroute'))
-  }
-  const sel = focus >= 0 && focus < draft.length ? focus : 0
-  const pt = draft[sel],
-    ptRaw = e.draft[sel]
-  const legs = sections(e.draft)
-  const editor = p === 'editor' && (
-    <>
-      <h2>
-        <Route /> Tourenplanung
-      </h2>
-      <div className="route-toolbar" role="toolbar" aria-label="Routenwerkzeuge">
-        <span className={'route-state ' + (mode(draft) === 'Straßenverlauf' ? 'lv-ok' : 'lv-warn')}>
-          {mode(draft)}
-        </span>
-        <span className="route-sum">
-          {draft.at(-1)!.km.toFixed(2)} km · {Math.ceil(draft.at(-1)!.min)} min · {draft.length} Punkte ·{' '}
-          {e.draftSpeed} km/h
-        </span>
-        <span className="route-tools">
-          {button('Route veröffentlichen', publish, 'gold')}
-          {button('Entwurf zurücksetzen', () => {
-            if (confirm('Letzten veröffentlichten Stand laden?')) {
-              e.draftSpeed = e.pace
-              e.draft = structuredClone(e.route)
-              H(-1)
-              save('Entwurf zurückgesetzt')
-            }
-          })}
-          {button('Alternative speichern', () => {
-            e.alt = structuredClone(e.draft)
-            save('Alternative gesichert')
-          })}
-          {e.alt.length > 0 &&
-            button('Alternative tauschen', () => {
-              ;[e.alt, e.draft] = [e.draft, e.alt]
-              save()
-            })}
-          {button('GPX', () =>
-            download(
-              'route.gpx',
-              '<gpx version="1.1" creator="HUB" xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg>' +
-                pathOf(draft)
-                  .map((a) => '<trkpt lat="' + a.lat + '" lon="' + a.lng + '"/>')
-                  .join('') +
-                '</trkseg></trk></gpx>',
-            ),
-          )}
-          {button('GeoJSON', () =>
-            download(
-              'route.geojson',
-              JSON.stringify({
-                type: 'LineString',
-                coordinates: pathOf(draft).map((a) => [a.lng, a.lat]),
-              }),
-            ),
-          )}
-        </span>
-      </div>
-      <Tours w={w} />
-      <div className="route-studio">
-        <div className="route-map">
-          <Atlas ride={e} staff edit change={() => save()} focus={focus} />
-          <p className="route-hint">
-            Karte antippen fügt vor dem Ziel einen Punkt hinzu, Marker ziehen verschiebt ihn.
-            Gestrichelte Abschnitte sind Luftlinien oder Importe: ungeprüft und keine tatsächliche
-            Straßenführung. Der Entwurf wird lokal gespeichert und ist erst nach „Route veröffentlichen“
-            aktiv.
-          </p>
-        </div>
-        <div className="route-side">
-          <ol className="route-points" aria-label="Wegpunkte">
-            {draft.map((a, i) => (
-              <li key={i}>
-                <button aria-current={i === sel ? 'true' : undefined} onClick={() => H(i)}>
-                  <span className="n">{i === 0 ? 'S' : i === draft.length - 1 ? 'Z' : i + 1}</span>
-                  <span>
-                    <b>{a.name || 'Ohne Namen'}</b>
-                    <small>
-                      {hm(a.min)} · {a.km.toFixed(2)} km · {a.kind}
-                      {a.stop ? ' · Halt ' + a.stop + ' min' : ''}
-                    </small>
-                  </span>
-                </button>
-                {i < legs.length && (
-                  <span className={'leg leg-' + legs[i].kind}>
-                    {legs[i].kind === 'Straße' ? 'Straße' : legs[i].kind + ' · ungeprüft'}
-                  </span>
-                )}
-              </li>
-            ))}
-          </ol>
-          {pt && (
-            <div className="point-editor" role="group" aria-label={'Punkt ' + (sel + 1) + ' bearbeiten'}>
-              <h3>
-                Punkt {sel + 1} · {hm(pt.min)}
-              </h3>
-              <label>
-                Name
-                <input
-                  aria-label="Punktname"
-                  value={pt.name}
-                  onChange={(x) => {
-                    ptRaw.name = x.target.value
-                    save()
-                  }}
-                />
-              </label>
-              <div className="row">
-                {select('Punktart', pt.kind, road, (v) => {
-                  ptRaw.kind = v
-                  save()
-                })}
-                <label>
-                  Halt (min)
-                  <input
-                    type="number"
-                    min="0"
-                    max="120"
-                    value={pt.stop}
-                    onChange={(x) => {
-                      ptRaw.stop = Math.min(120, Math.max(0, +x.target.value))
-                      save()
-                    }}
-                  />
-                </label>
-              </div>
-              <input
-                placeholder="Fahrzeugbeschränkung"
-                aria-label="Fahrzeugbeschränkung"
-                value={pt.restriction || ''}
-                onChange={(x) => {
-                  ptRaw.restriction = x.target.value
-                  save()
-                }}
-              />
-              <small>
-                {pt.lat.toFixed(5)}, {pt.lng.toFixed(5)} · Koordinaten aus dem Entwurf
-              </small>
-              <div className="row">
-                {button(
-                  'Nach vorn',
-                  () => {
-                    e.draft.splice(sel - 1, 0, ...e.draft.splice(sel, 1))
-                    H(sel - 1)
-                    save()
-                  },
-                  '',
-                  !sel,
-                )}
-                {button(
-                  'Nach hinten',
-                  () => {
-                    e.draft.splice(sel + 1, 0, ...e.draft.splice(sel, 1))
-                    H(sel + 1)
-                    save()
-                  },
-                  '',
-                  sel === draft.length - 1,
-                )}
-                {button(
-                  'Entfernen',
-                  () => {
-                    if (!confirm('Punkt „' + pt.name + '“ aus dem Entwurf entfernen?')) return
-                    e.draft.splice(sel, 1)
-                    H(-1)
-                    save()
-                  },
-                  '',
-                  draft.length <= 2,
-                )}
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-    </>
-  )
+
+  const editor = p === 'editor' && <RouteStudio w={w} focus={focus} H={H} msg={msg} />
   const eventForm = form(
     <>
       {field('Titel', 'name', modal === 'Neu' ? '' : e.name)}

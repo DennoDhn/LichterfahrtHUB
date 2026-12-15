@@ -189,9 +189,11 @@ export function Home({
                   <MapPin /> {z}
                 </button>
               ))}
-              <button className="chip live" onClick={() => discover('live')}>
-                <span className="pulse" /> {live.length} live
-              </button>
+              {live.length > 0 && (
+                <button className="chip live" onClick={() => discover('live')}>
+                  <span className="pulse" /> {live.length} live
+                </button>
+              )}
             </div>
           </div>
           {live.length > 0 && (

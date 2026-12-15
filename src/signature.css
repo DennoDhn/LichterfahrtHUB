@@ -248,7 +248,9 @@
 }
 .sig-hero .lead,
 .sig-hero .eyebrow {
-  text-shadow: 0 1px 2px #050a12, 0 0 18px #050a12cc;
+  text-shadow:
+    0 1px 2px #050a12,
+    0 0 18px #050a12cc;
 }
 .sig-hero .search {
   max-width: 600px;
