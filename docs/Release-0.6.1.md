@@ -137,7 +137,10 @@ Aufnahmen aus `tests/pwa.js` (Chromium, simulierte Geräte):
 
 ## Veröffentlichung
 
-VEROEFFENTLICHUNG_PLATZHALTER
+* `develop/0.6.1` übertragen. `main` per Fast-Forward von `70b238b` auf `edd902b` (Veröffentlichungscommit mit Build `0.6.1-29f0100-202612150600` in der Repository-Wurzel). Keine Umschreibung der Historie.
+* Vor dem Push wurde genau der Inhalt dieses Commits (`git archive`) unter `/LichterfahrtHUB/` ausgeliefert und mit `signature.js`, `browser.js` und `pages.js` geprüft: alle OK. Alle 42 Einträge der Precache-Liste des Service Workers existieren. Veraltete gehashte Dateien der 0.6.0 sind entfernt.
+* Tag `v0.6.1` liegt annotiert lokal auf `edd902b`. Ein einzelner Push-Versuch (`git push origin v0.6.1`) brach mit „unexpected disconnect while reading sideband packet“ ab, wie zuvor bei `v0.4.0` bis `v0.6.0`. Danach keine weiteren Versuche. Nachholen von einem anderen Rechner: `git push origin v0.4.0 v0.5.0 v0.6.0 v0.6.1`.
+* `dennodhn.github.io` ist aus dieser Umgebung nicht erreichbar. Push erfolgreich, Build lokal geprüft, Live-Deployment **nicht verifiziert**.
 
 ## Noch manuell zu prüfen
 
