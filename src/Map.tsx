@@ -10,7 +10,11 @@ const icon = (html: string, cls = '') => L.divIcon({ className: 'pin ' + cls, ht
 const tractor =
   '<svg viewBox="0 0 32 32" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="22" r="6"/><circle cx="25" cy="24" r="4"/><path d="M6 15V7h9l2 8h9.5a1.5 1.5 0 0 1 1.5 1.5V21M16 22h5M9 7V4"/></svg>'
 const tag = (html: string, cls: string) =>
-  L.divIcon({ className: 'mk-anchor', html: '<span class="mk ' + cls + '">' + html + '</span>', iconSize: [0, 0] })
+  L.divIcon({
+    className: 'mk-anchor',
+    html: '<span class="mk ' + cls + '">' + html + '</span>',
+    iconSize: [0, 0],
+  })
 const carIcon = (title: string, i: number, last: number, stale: boolean) =>
   tag(
     i === 0
@@ -174,7 +178,8 @@ export default function Atlas({
           })
             .bindTooltip(
               Object.assign(document.createElement('span'), {
-                textContent: a.category + ' · ' + a.status + (a.vehicle ? ' · Fahrzeug #' + a.vehicle : ''),
+                textContent:
+                  a.category + ' · ' + a.status + (a.vehicle ? ' · Fahrzeug #' + a.vehicle : ''),
               }),
             )
             .addTo(m),
@@ -286,7 +291,11 @@ export default function Atlas({
             legendKinds(route).map((k) => (
               <li key={k}>
                 <i className={'sw line ' + k} />
-                {k === 'Straße' ? 'Vorberechneter Straßenverlauf' : k === 'Import' ? 'Import, ungeprüft' : 'Schematisch'}
+                {k === 'Straße'
+                  ? 'Vorberechneter Straßenverlauf'
+                  : k === 'Import'
+                    ? 'Import, ungeprüft'
+                    : 'Schematisch'}
               </li>
             ))}
           {tracking && (
@@ -312,7 +321,8 @@ export default function Atlas({
           </a>
         ) : (
           <a href="https://www.naturalearthdata.com/" target="_blank" rel="noreferrer">
-            Offline-Grundkarte: Natural Earth (gemeinfrei, generalisiert){route ? ' · Route: OSRM auf OSM-Basis (ODbL)' : ''}
+            Offline-Grundkarte: Natural Earth (gemeinfrei, generalisiert)
+            {route ? ' · Route: OSRM auf OSM-Basis (ODbL)' : ''}
           </a>
         )}
       </div>

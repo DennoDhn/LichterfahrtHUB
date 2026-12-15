@@ -2576,7 +2576,7 @@ function App() {
             </div>
           </nav>
           <small className="foot-legal">
-            Professional Operations Edition 0.5.0 · Demo-Zeit {clockStamp()}
+            Platinum Presentation Edition 0.6.0 · Demo-Zeit {clockStamp()}
             {db.clock.mode === 'system' ? ' (Systemzeit)' : ' (simuliert)'} · Vorführanwendung mit
             fiktiven Daten und lokaler Simulation. Keine Zahlungsabwicklung, keine behördlichen
             Genehmigungen, kein Ersatz für den Notruf. Karten © OpenStreetMap-Mitwirkende, Landesumriss

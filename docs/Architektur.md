@@ -1,4 +1,4 @@
-# Architektur · 0.5.0 Professional Operations Edition
+# Architektur · 0.6.0 Platinum Presentation Edition
 
 ## Datenfluss
 
@@ -27,6 +27,8 @@ Der statische Vite-Build startet React mit dem Hash-Pfad und einem lokalen Store
 | `src/Platform.tsx` | Plattformadministration (nachgeladen) |
 | `src/tours.ts` | Vorführmodi des Studios |
 | `src/basemap.json` | Offline-Grundkarte aus Natural Earth (nachgeladen, nur ohne Kacheln) |
+| `src/RouteStudio.tsx` | Tourenplanung (Werkzeugleiste, Karte, Wegpunkte, Punkteditor), nachgeladen |
+| `src/Profiles.tsx` | Maßstäbliche Seitenansichten der Fahrzeugklassen für den Konvoi-Designer |
 | `src/ops.css` | Komponenten der Operations Edition, nur Tokens aus `signature.css` |
 
 Die Garage gehört einem Profil. Ein Eintrag verbindet eine Fahrt mit Fahrzeug und Fahrer. Die Ausweis-ID bleibt bei einer Änderung der Startnummer erhalten. Fiktive Listenfahrer werden direkt in den Einträgen verwaltet. Die Reihenfolge folgt zunächst der Gruppenreihenfolge und dann den Einträgen der jeweiligen Gruppe. Das Verschieben in eine andere Gruppe ändert die Gruppenzuordnung. Die Tabelle kann unabhängig davon sortiert werden.
@@ -36,6 +38,10 @@ Jedes Profil hat eigene Einstellungen, Favoriten und Radarziele. Der Nachrichten
 ## Demo-Zeit
 
 `src/clock.ts` liefert mit `nowMs()` die einzige Zeitquelle der Anwendung. Im Modus `demo` steht die Uhr nach jedem Zurücksetzen auf dem Anker 14.12.2026, 17:10 Uhr MEZ. Der Zeitgeber der Simulation schreibt sie mit der real vergangenen Zeit fort, solange die Vorführung nicht pausiert ist. Im Modus `system` gilt die Gerätezeit. Countdowns, Anmeldefristen im Assistenten, Zeitstempel von Meldungen, Vorfällen, Freigaben und Entwürfen lesen ausschließlich diese Quelle. Die Fahrtsimulation selbst rechnet weiterhin in Minuten ab Startzeit der Fahrt und ist davon unabhängig.
+
+## Gespeicherte Daten
+
+`restore()` liest `lichterhub-v3` (oder `-v2`) und prüft die Struktur. Ist sie unlesbar oder unvollständig, wird eine unveränderte Kopie unter `lichterhub-v3-unlesbar` abgelegt, die Beispieldaten werden geladen und `recovered` zeigt einen Hinweis. `wizardSteps` merkt sich die Schrittzahl des Assistenten; Entwürfe der 0.5.0 (15 Schritte) werden beim Laden auf die sieben Schritte abgebildet. Führungsschritt, Szenario und Szene sind Teil des gespeicherten Zustands, deshalb läuft eine Vorführung nach dem Neuladen an derselben Stelle weiter.
 
 ## Nachladen
 

@@ -132,7 +132,15 @@ function Draw({ s, w, scale }: { s: Shape; w: number; scale: number }) {
       <path className="pf-body" d={s.body} vectorEffect="non-scaling-stroke" />
       {s.glass && <path className="pf-glass" d={s.glass} />}
       {s.wheels.map(([x, y, r]) => (
-        <ellipse key={x} className="pf-wheel" cx={x} cy={y} rx={r} ry={r} vectorEffect="non-scaling-stroke" />
+        <ellipse
+          key={x}
+          className="pf-wheel"
+          cx={x}
+          cy={y}
+          rx={r}
+          ry={r}
+          vectorEffect="non-scaling-stroke"
+        />
       ))}
       <g className="pf-lights">
         {dots.map(([x, y], i) => (

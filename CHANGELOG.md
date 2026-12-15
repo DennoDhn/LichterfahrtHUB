@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.6.0 · Platinum Presentation Edition · 15.12.2026
+
+Feature Freeze: keine neuen Module. Überarbeitet wurden Darstellung, Bedienung, Robustheit und Präsentation des vorhandenen Umfangs.
+
+### Überarbeitet
+* **Konvoi-Designer**: maßstäbliche Gesamtübersicht über den ganzen Konvoi (Gruppenbänder mit Fahrzeugzahl, Länge und Aufstellbereich, Meterskala, Spitze und Schluss), darunter ein Fahrstreifen mit eigenen beleuchteten Seitenansichten je Fahrzeugklasse (Traktor, Lkw, Pkw, Oldtimer, Transporter, Nutzfahrzeug, Quad, Anhänger) bei 12 px je Meter. Fahrzeuge und Abstände nutzen denselben Maßstab, Abstände sind beschriftet, Startnummer als Kennzeichen, Rollen Spitze, Schluss und Gruppenleitung. Klick auf ein Gruppenband springt zur Gruppe. Ziehen und Umschalt + Pfeiltaste bleiben erhalten (`src/Profiles.tsx`).
+* **Karten**: eigene Marker für Spitze (Traktorsilhouette), Gruppen und Schluss; bei Signalverlust grau und gestrichelt als „letzte bekannte Position“. Offene Vorfälle mit Streckenpunkt erscheinen für Veranstalter als Rautenmarker (dringend rot). Straßenabschnitte mit goldenem Schein. Neue Legende nennt nur, was sichtbar ist: vorberechneter Straßenverlauf, Import (ungeprüft), schematische Verbindung, simulierte GPS-Position, Posten, Vorfall, dazu Datenquellen und ODbL-Hinweis.
+* **Leitstelle**: Fahrzeugkacheln zeigen den Abstand zur Gruppe davor und bei Signalverlust „Signal fehlt“. Karte in der Gesamtansicht höher. Vorfalldetail mit Bearbeitungsstand in sechs Stufen, Priorität und zeitlicher Auswirkung.
+* **Assistent**: sieben statt 15 Schritte. Zusammengehörige Angaben sind gebündelt (Grunddaten und Organisation; Ort und Termin; Anmeldung und Fahrzeugklassen; Konvoi und Route; Ablauf, Helfer und Sicherheit; Module und Kommunikation; Prüfen). Kein Feld entfällt. Gespeicherte Entwürfe der 0.5.0 werden auf die neuen Schritte abgebildet.
+* **Zuschauer**: Ankunft als Zeitfenster auf fünf Minuten gerundet („ca. 17:20–17:35 Uhr“), Spanne wächst mit der Entfernung, Hinweis auf die Schätzung aus simulierten Positionen.
+* **Präsentationsstudio**: Produktgeschichte „Eine Lichterfahrt in 13 Kapiteln“ mit Perspektive und Fundstelle (Schritt der Standardvorstellung oder startbares Szenario) und Systemüberblick Website, App, Organisationsplattform. Nach einem Neuladen läuft eine Führung an derselben Stelle weiter, mit Hinweis; nichts wird erneut ausgeführt.
+* **Startseite**: stärkere Abdunklung und Textschatten über dem Foto (schlechtester gemessener Kontrast des Einleitungstextes mobil 2,6:1 → 7,2:1), Live-Zugang mobil zuerst in einer wischbaren Chip-Zeile, nächste Fahrt bis zu zweizeilig statt abgeschnitten, Kennzahl „Geplant & live“ statt missverständlich „Veranstaltungen“.
+* **Mobil**: Tabellen der Administration als gestapelte Karten, Reiterleisten scrollen statt sich zu überlagern, Vorfallstand kompakt.
+* **Leere Zustände**: keine Live-Fahrt, keine Treffer (mit Filter zurücksetzen), noch kein Teilnehmerausweis.
+
+### Robustheit
+* Unlesbare oder unvollständige gespeicherte Daten werden nicht mehr stillschweigend ersetzt: Die Anwendung lädt die Beispieldaten, legt eine unveränderte Kopie unter `lichterhub-v3-unlesbar` ab und zeigt einen Hinweis.
+* Geprüft mit leerer Teilnehmerliste, nur beendeten Fahrten, leerer Garage und zerstörten Daten: keine Laufzeitfehler.
+
+### Architektur und Leistung
+* Tourenplanung aus `main.tsx` in `src/RouteStudio.tsx` ausgelagert und nachgeladen. `main.tsx` 2757 → 2638 Zeilen.
+* 95 CSS-Regeln entfernt, deren Klassen nirgends mehr vorkommen (statische Analyse mit postcss, dynamische Klassenpräfixe ausgenommen).
+* Einstiegsbundle 427 189 B / 138 287 B gzip (0.5.0) → 426 017 B / 138 329 B gzip. CSS 114 389 B / 26 993 B → 118 587 B / 27 819 B gzip.
+
+### Tests
+* `tests/workflows.js`: 23 Abläufe (neu: Wiederanlauf der Standardvorstellung nach Neuladen ohne Doppelausführung; Assistent mit sieben Schritten).
+
 ## 0.5.0 · Professional Operations Edition · 14.12.2026
 
 ### Neu

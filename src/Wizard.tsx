@@ -42,7 +42,8 @@ export function Wizard({ w }: { w: Work }) {
           <button onClick={() => setActive(x.id)} aria-pressed={x.id === active}>
             <b>{x.values.name || 'Ohne Titel'}</b>
             <small>
-              Schritt {x.step + 1}/{lastStep + 1} · {missing(x.values).length} offen · {clockStamp(x.updated)}
+              Schritt {x.step + 1}/{lastStep + 1} · {missing(x.values).length} offen ·{' '}
+              {clockStamp(x.updated)}
             </small>
           </button>
           <button
@@ -67,8 +68,8 @@ export function Wizard({ w }: { w: Work }) {
       <div className="creator">
         <h2>Veranstaltung erstellen</h2>
         <p className="lead">
-          Der Assistent führt in sieben Schritten zur fertigen Veranstaltung. Jeder Schritt wird als Entwurf
-          gespeichert und kann später fortgesetzt werden.
+          Der Assistent führt in sieben Schritten zur fertigen Veranstaltung. Jeder Schritt wird als
+          Entwurf gespeichert und kann später fortgesetzt werden.
         </p>
         {list}
       </div>

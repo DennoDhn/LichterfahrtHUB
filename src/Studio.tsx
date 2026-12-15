@@ -193,7 +193,8 @@ export function Studio({
         </div>
         <p className="hint">
           <ShieldAlert /> Alles läuft in dieser Demo lokal im Browser mit fiktiven Daten und simulierten
-          Positionen. Für einen echten Einsatz fehlen Server, Anmeldung, echte Ortung und Betriebskonzept.
+          Positionen. Für einen echten Einsatz fehlen Server, Anmeldung, echte Ortung und
+          Betriebskonzept.
         </p>
       </section>
 

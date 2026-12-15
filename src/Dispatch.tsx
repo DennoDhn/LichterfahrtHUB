@@ -366,7 +366,11 @@ export function CaseExtras({ a, w, locate }: { a: Issue; w: Work; locate?: (grou
     <div className="case-detail">
       <ol className="case-stages" aria-label={'Bearbeitungsstand: ' + a.status}>
         {stages.map((x, i) => (
-          <li key={x} className={i < stage ? 'done' : i === stage ? 'now' : ''} aria-current={i === stage ? 'step' : undefined}>
+          <li
+            key={x}
+            className={i < stage ? 'done' : i === stage ? 'now' : ''}
+            aria-current={i === stage ? 'step' : undefined}
+          >
             {x}
           </li>
         ))}
@@ -382,7 +386,11 @@ export function CaseExtras({ a, w, locate }: { a: Issue; w: Work; locate?: (grou
         <div>
           <dt>Auswirkung</dt>
           <dd>
-            {a.closed ? 'Fahrt fortgesetzt' : delay > 0 ? '+' + Math.round(delay) + ' min auf der Strecke' : 'Noch keine Verzögerung'}
+            {a.closed
+              ? 'Fahrt fortgesetzt'
+              : delay > 0
+                ? '+' + Math.round(delay) + ' min auf der Strecke'
+                : 'Noch keine Verzögerung'}
           </dd>
         </div>
         <div>

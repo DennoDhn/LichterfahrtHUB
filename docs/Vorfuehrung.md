@@ -6,6 +6,8 @@ Die [Startseite](https://dennodhn.github.io/LichterfahrtHUB/) in einem separaten
 
 Im **Präsentationsstudio** (`#studio/0`) einen Modus wählen: Kurzvorstellung für etwa drei Minuten, Standardvorstellung für die folgenden zehn Minuten oder Ausführliche Vorführung mit anschließenden Vertiefungen. Die Rückfrage bestätigen. Jeder Start einer Führung oder eines einzelnen Szenarios ersetzt sämtliche Änderungen dieses Browserprofils. Bei Bedarf vorher unter Plattformadmin den Datenexport sichern. Eine Wiederaufnahme aus diesem Export ist nicht vorgesehen.
 
+Wird die Seite während einer Führung versehentlich neu geladen, läuft sie am selben Schritt weiter. Ein Hinweis bestätigt das; nichts wird doppelt ausgeführt.
+
 Die **Demo-Zeit** steht nach jedem Start auf dem 14.12.2026 um 17:10 Uhr. Countdowns und Fristen sehen deshalb in jeder Vorführung gleich aus. Unter „Vorbereitung“ im Studio lässt sie sich vorstellen, etwa um einen Countdown kurz vor dem Start zu zeigen.
 
 Die goldene Taste im oberen Streifen führt den nächsten Schritt mit Beispieldaten aus. Mit Pause bleibt Zeit für Fragen. Das Kreuz beendet die Führung und erhält den aktuellen Stand. Bei manuellen Abzweigungen über Demo neu starten. Für den Rundgang im selben Tab bleiben.
@@ -33,7 +35,7 @@ In `#control/1` unter **Simulator** „Pannenkette starten“ wählen und Schrit
 
 ## Vertiefung in etwa 25 Minuten
 
-Im Präsentationsstudio eines der 17 Themen auswählen. Neu in 0.5.0 sind die acht Themen ab „Veranstaltung erstellen“. Jede Einrichtung ist wiederholbar: Ein zweiter Start veröffentlicht nichts doppelt. Die kurzen Abläufe stellen ihren jeweiligen Startzustand her. Nach „Frei erkunden“ die nachstehenden Schritte manuell ausprobieren.
+Im Präsentationsstudio eines der 17 Themen auswählen. Ab „Veranstaltung erstellen“ folgen die acht Themen der 0.5.0. In 0.6.0 zeigt das Studio zusätzlich die Produktgeschichte in 13 Kapiteln; Kapitel mit einem Szenario lassen sich direkt starten. Jede Einrichtung ist wiederholbar: Ein zweiter Start veröffentlicht nichts doppelt. Die kurzen Abläufe stellen ihren jeweiligen Startzustand her. Nach „Frei erkunden“ die nachstehenden Schritte manuell ausprobieren.
 
 | Thema | Dauer | Geeignete Demonstration |
 |---|---|---|
@@ -44,9 +46,9 @@ Im Präsentationsstudio eines der 17 Themen auswählen. Neu in 0.5.0 sind die ac
 | Helfer & Streckenposten | 3 Min. | Schicht am zweiten Posten ändern. Einsatz öffnen und „Einsatzbereit“ melden. Im Bereich Posten der Leitstelle dieselbe Änderung zeigen. |
 | Vorfall & Leitstelle | 4 Min. | Einen Fall übernehmen, Team wählen, internen Kommentar dokumentieren, anschließend separat öffentlich informieren. Persönliche Nachricht an Nele Beispiel senden. Über das Demo-Profil wechseln und die Nachricht bestätigen. |
 | Plattformadministration | 3 Min. | Unter Organisationen verifizieren, unter Moderation nach Region filtern, einen geplanten Termin ausblenden (Rückfrage) und freigeben. Diagnose und Datenexport zeigen. |
-| Veranstaltung erstellen | 4 Min. | Den Assistenten zeigen: Entwurf, Pflichtfelder je Schritt, Vorschau. Im letzten Schritt wird die Beispielfahrt genau einmal veröffentlicht und erscheint in der Liste. |
+| Veranstaltung erstellen | 4 Min. | Den Assistenten zeigen: sieben Schritte, Entwurf, Pflichtfelder je Schritt, Vorschau. Im letzten Schritt wird die Beispielfahrt genau einmal veröffentlicht und erscheint in der Liste. |
 | Teilnehmerverwaltung | 3 Min. | Eine Zeile öffnen, im Detailbereich zulassen oder anwesend melden, Anwesenheit je Gruppe zeigen. |
-| Konvoi-Designer | 3 Min. | Ein Fahrzeug auswählen und mit Umschalt + Pfeil verschieben. Gruppenabstand erhöhen und die neue Gesamtlänge erklären. |
+| Konvoi-Designer | 3 Min. | Erst die Gesamtübersicht mit Gruppenbändern und Meterskala zeigen, dann im Fahrstreifen ein Fahrzeug auswählen und mit Umschalt + Pfeil verschieben. Gruppenabstand erhöhen und die neue Gesamtlänge erklären. Betonen: Seitenansichten sind schematisch, Längen sind Planwerte. |
 | Routenplanung mit Prüfstatus | 3 Min. | Durchgehende Linien sind straßengenau, gestrichelte ungeprüft. Einen Punkt auf der Karte setzen und den Status „Straße + Luftlinie“ zeigen. |
 | Einsatzplanung | 3 Min. | Schichtplan, dann Doppelbelegung und unbesetzten Posten zeigen. Im Portal erscheinen beide als Handlungsbedarf. |
 | Postenkoordination | 2 Min. | Große Statustasten am Posten, Rückmeldung in der Leitstelle. |

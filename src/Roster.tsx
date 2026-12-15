@@ -708,13 +708,20 @@ function ConvoyStrip({
     .map((g) => {
       const rows = placedAt.filter((x) => x.a.group === g.name)
       return rows.length
-        ? { g, from: rows[0].from, to: rows[rows.length - 1].from + rows[rows.length - 1].len, n: rows.length }
+        ? {
+            g,
+            from: rows[0].from,
+            to: rows[rows.length - 1].from + rows[rows.length - 1].len,
+            n: rows.length,
+          }
         : null
     })
     .filter((x) => x != null)
   const tick = total > 400 ? 100 : total > 150 ? 50 : 10
   const reveal = (id: string) =>
-    document.getElementById('car-' + id)?.scrollIntoView({ inline: 'start', block: 'nearest', behavior: 'smooth' })
+    document
+      .getElementById('car-' + id)
+      ?.scrollIntoView({ inline: 'start', block: 'nearest', behavior: 'smooth' })
   const key = (a: Entry, x: KeyboardEvent) => {
     const j = ordered.indexOf(a)
     const n = x.key === 'ArrowLeft' ? -1 : x.key === 'ArrowRight' ? 1 : 0
@@ -789,11 +796,14 @@ function ConvoyStrip({
       <p className="convoy-help" id="convoy-help">
         Fahrtrichtung nach links. Fahrzeuge ziehen oder auswählen und mit Umschalt + Pfeiltaste
         verschieben. Streifen und Abstände sind maßstäblich (Anhänger + 5 m, fehlende Angaben 5 m,
-        gestrichelt). Die Seitenansichten sind schematisch je Fahrzeugklasse. Alles sind Planwerte,
-        keine Messung.
+        gestrichelt). Die Seitenansichten sind schematisch je Fahrzeugklasse. Alles sind Planwerte, keine
+        Messung.
       </p>
       {ordered.length > 0 && (
-        <figure className="convoy-overview" aria-label={'Übersicht: ' + Math.round(total) + ' Meter, ' + bands.length + ' Gruppen'}>
+        <figure
+          className="convoy-overview"
+          aria-label={'Übersicht: ' + Math.round(total) + ' Meter, ' + bands.length + ' Gruppen'}
+        >
           <div className="ov-groups">
             {bands.map(({ g, from, to, n }) => (
               <button
@@ -850,7 +860,14 @@ function ConvoyStrip({
         </span>
         {placedAt.map(({ a, first, gap, len }, j) => {
           const g = e.groups.find((x) => x.name === a.group)
-          const role = j === 0 ? 'Spitze' : j === ordered.length - 1 ? 'Schluss' : g?.leader === a.id ? 'Leitung' : ''
+          const role =
+            j === 0
+              ? 'Spitze'
+              : j === ordered.length - 1
+                ? 'Schluss'
+                : g?.leader === a.id
+                  ? 'Leitung'
+                  : ''
           return (
             <div key={a.id} role="listitem" className="slot" style={{ marginLeft: gap * scale }}>
               {first && (
@@ -904,11 +921,7 @@ function ConvoyStrip({
                   setDrag('')
                 }}
               >
-                {role && (
-                  <span className={'car-role ' + role.toLowerCase()}>
-                    {role}
-                  </span>
-                )}
+                {role && <span className={'car-role ' + role.toLowerCase()}>{role}</span>}
                 {role && ' '}
                 <VehicleProfile
                   type={a.type}

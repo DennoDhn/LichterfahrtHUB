@@ -224,7 +224,7 @@ try {
   await step('Administration: getrennte Bereiche, Diagnose und Moderation', async () => {
     await route('admin')
     await p.getByRole('tab', { name: 'Diagnose' }).click()
-    await p.locator('.diag').getByText('0.5.0').waitFor()
+    await p.locator('.diag').getByText('0.6.0').waitFor()
     await p.getByRole('tab', { name: 'Nutzer' }).click()
     await p.locator('.data-table').waitFor()
     await p.getByRole('tab', { name: 'Moderation' }).click()
