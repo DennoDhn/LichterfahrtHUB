@@ -206,7 +206,7 @@ export function Admin({ w, children }: { w: Work; children: ReactNode }) {
                   <tr key={p}>
                     <th scope="row">{p}</th>
                     {teamRoles.map((r) => (
-                      <td key={r}>
+                      <td key={r} data-label={r}>
                         {memberships
                           .filter(({ m }) => m.user === i && m.role === r)
                           .map(({ o }) => o.name)

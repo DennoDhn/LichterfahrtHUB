@@ -1452,9 +1452,12 @@ p.need {
   font-size: var(--t-xs);
 }
 .hero-next b {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  line-height: 1.25;
 }
 .hero-next em {
   font-style: normal;
@@ -1593,15 +1596,18 @@ p.need {
   place-items: center;
 }
 .sw.line {
+  align-self: center;
   width: 18px;
-  height: 0;
-  border-top: 3px solid #ffd276;
+  height: 3px;
+  margin: 0;
+  border-radius: 2px;
+  background: #ffd276;
 }
 .sw.line.Import {
-  border-top: 2px dashed #60a5fa;
+  background: repeating-linear-gradient(90deg, #60a5fa 0 5px, transparent 5px 8px);
 }
 .sw.line.Luftlinie {
-  border-top: 2px dashed #cbd5e1;
+  background: repeating-linear-gradient(90deg, #cbd5e1 0 5px, transparent 5px 8px);
 }
 .sw.dot {
   width: 10px;
@@ -1795,4 +1801,66 @@ p.need {
   color: #d9e1ec;
   font-size: var(--t-sm);
   line-height: 1.55;
+}
+.case-stage-now {
+  display: none;
+  margin: -6px 0 var(--s3);
+  font-size: var(--t-sm);
+  color: var(--mg-silver);
+}
+.case-stage-now b {
+  color: var(--mg-white);
+}
+@media (max-width: 700px) {
+  .case-stages li {
+    font-size: 0;
+    padding-top: 0;
+  }
+  .case-stage-now {
+    display: block;
+  }
+  .ov-groups small {
+    display: none;
+  }
+  .ov-groups {
+    height: 24px;
+  }
+  /* Tabellen als gestapelte Karten */
+  .data-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .data-table,
+  .data-table tbody,
+  .data-table tr,
+  .data-table th,
+  .data-table td {
+    display: block;
+    width: auto;
+  }
+  .data-table tr {
+    padding: var(--s3) 0;
+    border-bottom: 1px solid var(--mg-line);
+  }
+  .data-table th[scope='row'] {
+    padding: 0 0 var(--s2);
+    font-size: var(--t-md);
+  }
+  .data-table td {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: var(--s3);
+    padding: 3px 0;
+    border: 0;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+  .data-table td:before {
+    content: attr(data-label);
+    color: var(--mg-silver);
+    font-size: var(--t-xs);
+  }
 }

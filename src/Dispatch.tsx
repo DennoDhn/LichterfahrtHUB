@@ -371,6 +371,9 @@ export function CaseExtras({ a, w, locate }: { a: Issue; w: Work; locate?: (grou
           </li>
         ))}
       </ol>
+      <p className="case-stage-now">
+        Stand {stage + 1} von {stages.length}: <b>{a.status}</b>
+      </p>
       <dl className="case-facts">
         <div>
           <dt>Priorität</dt>
