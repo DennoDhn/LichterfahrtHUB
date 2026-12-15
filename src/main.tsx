@@ -73,7 +73,8 @@ import './christmas.css'
 import { TimeControl } from './TimeControl'
 import { publishDraft, lastStep } from './drafts'
 import { fleet } from './convoy'
-import { bindClock, advance as advanceClock, clockTime, clockStamp, nowMs } from './clock'
+import { bindClock, advance as advanceClock, clockTime, clockStamp, nowMs, startOf } from './clock'
+import { LightChain } from './Atmosphere'
 import {
   restore,
   seed,
@@ -1123,14 +1124,28 @@ function App() {
       ))}
     </select>
   )
+  // Ereignisstimmung: aus Status und zentraler Demo-Zeit abgeleitet, rein dekorativ.
+  const phase =
+    e.status === 3
+      ? 'draft'
+      : e.status === 2
+        ? 'finish'
+        : live
+          ? e.lost || e.paused
+            ? 'interrupted'
+            : 'live'
+          : startOf(e) - nowMs() < 86400000
+            ? 'soon'
+            : 'prep'
   const banner = (
     <div
-      className="banner"
+      className={'banner phase-' + phase}
       style={{
         backgroundImage:
           'linear-gradient(90deg,#050a12 5%,#050a12dd 38%,transparent),url(' + photo(e.photo) + ')',
       }}
     >
+      {phase !== 'interrupted' && phase !== 'draft' && <LightChain className="banner-chain" />}
       {status(e)}
       <h2>{e.name}</h2>
       <p>
@@ -1356,6 +1371,30 @@ function App() {
       {banner}
       {e.status === 2 && (
         <>
+          <section className="finale moment" aria-labelledby="finale-title">
+            <LightChain className="finale-chain" bulbs={26} />
+            <h2 id="finale-title">Danke für dieses Lichtermeer.</h2>
+            <p>{e.name} ist beendet. Die Bilanz stammt aus den Daten dieser Demo-Fahrt.</p>
+            <dl>
+              {[
+                [e.entries.filter((a) => a.state === 'Teilgenommen').length, 'Fahrzeuge dabei'],
+                [end.km.toFixed(1) + ' km', 'Strecke'],
+                [line.length, 'Stationen'],
+                [e.posts.length, 'Posten eingeplant'],
+              ].map(([a, b]) => (
+                <div key={b}>
+                  <dd>{a}</dd>
+                  <dt>{b}</dt>
+                </div>
+              ))}
+            </dl>
+            {on(8) && (
+              <p className="finale-note">
+                Spenden wurden extern gesammelt ({e.purpose}). Der HUB nimmt keine Spenden an und kennt
+                keine Beträge.
+              </p>
+            )}
+          </section>
           <h2>Rückblick</h2>
           {gallery}
         </>

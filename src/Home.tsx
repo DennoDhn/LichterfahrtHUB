@@ -1,5 +1,6 @@
 // Public brand world: the first contact with LichterfahrtHUB.
-import { HeroAtmosphere } from './Atmosphere'
+import { HeroAtmosphere, LightChain } from './Atmosphere'
+import { fxLevel } from './effects'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { nowMs, startOf, countdownText } from './clock'
 import {
@@ -63,10 +64,9 @@ function useNow(ms = 1000) {
   return now
 }
 
-/** Counts up once when shown; static with reduced motion. */
+/** Counts up once when shown; static with reduced motion or the performance level. */
 function Count({ to }: { to: number }) {
-  const still =
-    typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+  const still = ['reduced', 'performance'].includes(fxLevel())
   const [v, set] = useState(still ? to : 0)
   useEffect(() => {
     if (still) return set(to)
@@ -354,6 +354,7 @@ export function Home({
         {/* 3 · Countdown to the next ride */}
         {next && (
           <section className="sig-countdown" aria-label="Nächste Lichterfahrt">
+            <LightChain className="countdown-chain" bulbs={18} />
             <div>
               <span className="kicker">Nächste Lichterfahrt</span>
               <h2>{next.name}</h2>

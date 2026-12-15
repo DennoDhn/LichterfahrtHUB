@@ -16,7 +16,7 @@ export function LightChain({ bulbs = 22, className = '' }: { bulbs?: number; cla
     <svg
       className={'light-chain xmas deco ' + className}
       viewBox="0 0 1000 32"
-      preserveAspectRatio="none"
+      preserveAspectRatio="xMidYMin slice"
       aria-hidden="true"
       focusable="false"
     >
