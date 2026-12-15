@@ -15,7 +15,7 @@ try {
 const built = new Date()
 const info = {
   name: 'LichterfahrtHUB Deutschland',
-  edition: 'Platinum Presentation Edition',
+  edition: 'Christmas Signature Edition',
   version: process.env.APP_VERSION || pkg.version,
   build:
     process.env.BUILD_ID ||

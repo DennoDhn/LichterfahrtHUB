@@ -1,4 +1,4 @@
-// 0.6.1: Willkommen, Installationshinweise, Offlinebetrieb und kontrollierte Aktualisierung.
+// 0.6.1/0.6.2: Willkommen, Installationshinweise, Offlinebetrieb und kontrollierte Aktualisierung.
 // Alle Prüfungen laufen in Chromium mit simulierten Geräten (User-Agent, Touch-Merkmale,
 // nachgebildetes beforeinstallprompt). Echte Geräte ersetzt das nicht (siehe docs/Release-0.6.1.md).
 //
@@ -561,6 +561,8 @@ try {
           timeout: 15000,
         },
       )
+      // 0.6.2: Erfolgsmeldung genau nach dem Update-Neuladen.
+      await p.getByText('Aktualisiert auf Version ' + infoB.version, { exact: false }).waitFor()
       await p.waitForTimeout(2500)
       assert.equal(loads - loadsBefore, 1, 'genau ein Neuladen')
       assert.equal(await note.count(), 0)
@@ -618,7 +620,7 @@ try {
   })
 
   assert.deepEqual(errors, [])
-  console.log('PWA 0.6.1: ' + passed.length + ' Abläufe OK (simulierte Geräte in Chromium)')
+  console.log('PWA 0.6.2: ' + passed.length + ' Abläufe OK (simulierte Geräte in Chromium)')
 } catch (e) {
   console.error('Fehler nach ' + passed.length + ' Abläufen:', errors)
   throw e

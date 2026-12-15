@@ -229,7 +229,7 @@ try {
   await step('Administration: getrennte Bereiche, Diagnose und Moderation', async () => {
     await route('admin')
     await p.getByRole('tab', { name: 'Diagnose' }).click()
-    await p.locator('.diag').getByText('0.6.1', { exact: true }).waitFor()
+    await p.locator('.diag').getByText('0.6.2', { exact: true }).waitFor()
     await p.getByRole('tab', { name: 'Nutzer' }).click()
     await p.locator('.data-table').waitFor()
     await p.getByRole('tab', { name: 'Moderation' }).click()
@@ -327,7 +327,7 @@ try {
   console.log(report.join('\n'))
   assert.equal(heavy, 0, 'Schwere Barrieren gefunden')
   assert.deepEqual(errors, [])
-  console.log('Workflows 0.6.1: ' + passed.length + ' Abläufe, mobile Breiten und Barrierefreiheit OK')
+  console.log('Workflows 0.6.2: ' + passed.length + ' Abläufe, mobile Breiten und Barrierefreiheit OK')
 } finally {
   await b.close()
 }

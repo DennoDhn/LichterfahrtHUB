@@ -1,5 +1,5 @@
 // Public brand world: the first contact with LichterfahrtHUB.
-import { HeroAtmosphere, LightChain } from './Atmosphere'
+import { ChainDivider, HeroAtmosphere, LightChain } from './Atmosphere'
 import { fxLevel } from './effects'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { nowMs, startOf, countdownText } from './clock'
@@ -634,6 +634,8 @@ export function Home({
             keine Gelder entgegen.
           </p>
         </section>
+
+        <ChainDivider />
 
         {/* 9 · Organizer call to action */}
         <section className="sig-cta">
