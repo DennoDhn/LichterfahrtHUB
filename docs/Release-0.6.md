@@ -103,9 +103,15 @@ Neue Module (Feature Freeze). Server, echte Konten, echte Ortung, Push-Benachric
 ## Technisch blockiert
 
 * **Firefox und WebKit**: Playwright benötigt eigene Browser-Builds. Im Container ist nur Chromium vorhanden, und das Nachinstallieren der Builds ist hier nicht vorgesehen. Daher keine automatisierten Läufe in Firefox oder Safari/WebKit.
-* **Remote-Tags**: `v0.4.0` (Commit `bfa49df0fcc1`) und `v0.5.0` (Commit `4a18a0cd4cf0`) liegen lokal annotiert vor, auf dem Server fehlen sie weiterhin. Frühere Push-Versuche endeten mit HTTP 403; in dieser Sitzung wurde kein weiterer Versuch unternommen. Nachholen von einem anderen Rechner: `git push origin v0.4.0 v0.5.0` (und nach Veröffentlichung `v0.6.0`).
+* **Remote-Tags**: `v0.4.0` (Commit `bfa49df0fcc1`) und `v0.5.0` (Commit `4a18a0cd4cf0`) liegen lokal annotiert vor, auf dem Server fehlen sie weiterhin. Frühere Push-Versuche endeten mit HTTP 403. Ein einzelner Kontrollversuch am 15.12.2026 (`git push origin v0.4.0 v0.5.0 v0.6.0`) brach erneut ab; danach keine weiteren Versuche. `v0.6.0` liegt ebenfalls nur lokal, auf dem als main veröffentlichten Commit. Nachholen von einem anderen Rechner: `git push origin v0.4.0 v0.5.0` (und nach Veröffentlichung `v0.6.0`).
 * **Live-Prüfung** von `dennodhn.github.io`: Der Host ist aus dieser Umgebung nicht erreichbar. Geprüft ist der identische Build unter `/LichterfahrtHUB/` auf einem lokalen Server.
 * **OpenStreetMap-Kacheln** sind blockiert; alle Aufnahmen zeigen die Offline-Grundkarte.
+
+## Veröffentlichung
+
+* `develop/0.6.0` und `main` regulär übertragen (Fast-Forward von `4a18a0c`, keine Umschreibung der Historie).
+* Vor dem Push wurde genau der Inhalt des main-Commits (Repository-Wurzel, wie GitHub Pages ihn ausliefert) unter `/LichterfahrtHUB/` mit `signature.js` und `browser.js` geprüft: beide OK.
+* Ob GitHub Pages den neuen Stand ausliefert, ließ sich von hier nicht prüfen (siehe oben). Push erfolgreich, Build lokal geprüft, Live-Deployment **nicht verifiziert**.
 
 ## Noch manuell zu prüfen
 
