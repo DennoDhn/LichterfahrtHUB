@@ -33,6 +33,7 @@ import {
   useState,
   useEffect,
   useSyncExternalStore,
+  type ComponentProps,
   type ReactNode,
 } from 'react'
 import { captureInstall, env as installEnv, mayNudge, prefs } from './install'
@@ -102,6 +103,18 @@ import {
   type Issue,
 } from './model'
 const Atlas = lazy(() => import('./Map'))
+/** Karte mit eigenem Platzhalter in exakt der Kartenhöhe (.atlas): Die Seite wartet nicht auf Leaflet. */
+const MapView = (props: ComponentProps<typeof Atlas>) => (
+  <Suspense
+    fallback={
+      <section className="atlas skel skel-map" role="status">
+        Karte wird geladen …
+      </section>
+    }
+  >
+    <Atlas {...props} />
+  </Suspense>
+)
 const QRCodeSVG = lazy(() => import('qrcode.react').then((m) => ({ default: m.QRCodeSVG })))
 const Dashboard = lazy(() => import('./OfficePages').then((m) => ({ default: m.Dashboard })))
 const Members = lazy(() => import('./OfficePages').then((m) => ({ default: m.Members })))
@@ -705,7 +718,7 @@ function App() {
       {p === 'calendar' ? (
         <Calendar events={results} go={(r) => go('ride', r)} />
       ) : p === 'map' && results.length ? (
-        <Atlas events={results} open={(r) => go('ride', r)} />
+        <MapView events={results} open={(r) => go('ride', r)} />
       ) : (
         cards(results)
       )}
@@ -1439,7 +1452,7 @@ function App() {
       {!live && metrics}
       <div className="split live-layout">
         <div>
-          <Atlas ride={e} focus={focus} />
+          <MapView ride={e} focus={focus} />
           {live ? (
             <>
               {radar}
@@ -2088,7 +2101,11 @@ function App() {
   const upcomingStop = stops.find((x) => x > db.step) ?? 20
   function finishTour() {
     if (db.tour === 'voll') scene(0, 0, true)
-    else save('Vorführung abgeschlossen')
+    else {
+      // Signature-Moment: Abschluss der Präsentation (Klang nur, wenn eingeschaltet).
+      play('finale')
+      save('Vorführung abgeschlossen')
+    }
   }
   function next(quiet = false) {
     const r = db.events[0],
@@ -2570,7 +2587,7 @@ function App() {
             {on(5) ? <Posts w={w} /> : <p>Posten deaktiviert</p>}
             {tasks}
           </div>
-          <Atlas ride={e} staff />
+          <MapView ride={e} staff />
         </div>
       </>
     ),

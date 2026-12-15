@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { fxLevel } from './effects'
 import L from 'leaflet'
 import outline from './germany.json'
 import 'leaflet/dist/leaflet.css'
@@ -252,7 +253,11 @@ export default function Atlas({
     if (focus <= -2) track(-2 - focus)
     else if (route && route[focus]) {
       track(-1)
-      map.current?.setView(route[focus], 15, { animate: false })
+      map.current?.setView(route[focus], 15, {
+        // Sanfter Fokuswechsel, außer bei reduzierter Bewegung oder Leistungsstufe.
+        animate: !['reduced', 'performance'].includes(fxLevel()),
+        duration: 0.45,
+      })
     }
   }, [focus, tiles])
   return (
