@@ -909,6 +909,7 @@ function ConvoyStrip({
                     {role}
                   </span>
                 )}
+                {role && ' '}
                 <VehicleProfile
                   type={a.type}
                   length={a.length || 5}
