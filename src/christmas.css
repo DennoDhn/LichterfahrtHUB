@@ -377,3 +377,16 @@ html[data-season='classic'] .finale {
 .finale > p {
   text-align: center;
 }
+
+/* ---------- Präsentationsstudio: Rubinakzent ---------- */
+.studio-hero {
+  background:
+    radial-gradient(70% 90% at 85% 20%, #eac7751c, transparent 60%),
+    radial-gradient(40% 60% at 100% 100%, #8c193520, transparent 70%),
+    linear-gradient(140deg, var(--mg-surface), var(--mg-black));
+}
+html[data-season='classic'] .studio-hero {
+  background:
+    radial-gradient(70% 90% at 85% 20%, #eac7751c, transparent 60%),
+    linear-gradient(140deg, var(--mg-surface), var(--mg-black));
+}

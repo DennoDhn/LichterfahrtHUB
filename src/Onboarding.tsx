@@ -667,7 +667,12 @@ function Appearance() {
         </button>
       </div>
       {intro > 0 && (
-        <Modal label="Intro" className="sheet intro-sheet" onClose={() => setIntro(0)} initialFocus=".intro-close">
+        <Modal
+          label="Intro"
+          className="sheet intro-sheet"
+          onClose={() => setIntro(0)}
+          initialFocus=".intro-close"
+        >
           <IntroArt replay={intro} still={s.level === 'reduced'} />
           <div className="row">
             <button className="gold intro-close" onClick={() => setIntro(0)}>

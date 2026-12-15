@@ -30,7 +30,7 @@ const launchCss = [
   '#launch .rd{stroke:#a98136;stroke-width:1.2;opacity:.55}',
   '#launch .tr,#launch .up{fill:none;stroke:url(#ig);stroke-width:2.4;stroke-linecap:round}',
   '#launch .up{stroke-width:1.6}',
-  '#launch .mir{opacity:.13}',
+  '#launch .mir{opacity:.08}',
 ].join('')
 
 export default {

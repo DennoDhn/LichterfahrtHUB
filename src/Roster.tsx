@@ -1,4 +1,4 @@
-import { ask } from './Signature'
+import { ask, Empty } from './Signature'
 import { useState, useEffect, type KeyboardEvent } from 'react'
 import { VehicleIcon } from './Brand'
 import { VehicleProfile } from './Profiles'
@@ -322,7 +322,13 @@ export function Roster({ w }: { w: Work }) {
               </>
             )}
           </div>
-          {!rows.length && <p>Keine passenden Anmeldungen.</p>}
+          {!rows.length && (
+            <Empty
+              art="check"
+              title="Keine passenden Anmeldungen"
+              text="Suche oder Filter schließen alle Anmeldungen aus."
+            />
+          )}
           {rows.map((a) => (
             <section className={'person' + (current?.id === a.id ? ' focused' : '')} key={a.id}>
               <div

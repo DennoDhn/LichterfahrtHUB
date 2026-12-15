@@ -1,4 +1,5 @@
 import { clockStamp, clockTime, nowMs } from './clock'
+import { Empty } from './Signature'
 import { VehicleIcon } from './Brand'
 import { useState, lazy, type ReactNode } from 'react'
 import { Radio, Flag, Clock, MessageSquare, Siren, Send, Headset } from 'lucide-react'
@@ -328,7 +329,13 @@ export function Messages({ w, publicOnly = false }: { w: Work; publicOnly?: bool
           </button>
         </form>
       )}
-      {!rows.length && <p>Noch keine Meldungen in diesem Kanal.</p>}
+      {!rows.length && (
+        <Empty
+          art="bell"
+          title="Noch keine Meldungen"
+          text="In diesem Kanal ist es ruhig. Neue Meldungen erscheinen hier oben."
+        />
+      )}
       {rows.map((m, i) => (
         <div className={'note ' + (m.urgent ? 'priority' : '')} key={i}>
           <small>

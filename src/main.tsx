@@ -36,9 +36,17 @@ import {
   type ReactNode,
 } from 'react'
 import { captureInstall, env as installEnv, mayNudge, prefs } from './install'
-import { ask, AskHost, Boundary, Loader } from './Signature'
-import { startEffects } from './effects'
-import { app, onBeforeUpdate, onUpdate, startRelease, updateState as releaseState } from './release'
+import { ask, AskHost, Boundary, Empty, Loader } from './Signature'
+import { buzz, startEffects } from './effects'
+import { play } from './sound'
+import {
+  app,
+  onBeforeUpdate,
+  onUpdate,
+  startRelease,
+  takeUpdated,
+  updateState as releaseState,
+} from './release'
 import { createRoot } from 'react-dom/client'
 import {
   Tractor,
@@ -220,6 +228,18 @@ addEventListener(
   },
   { passive: true },
 )
+// Pass-Glanz: einmal je Pass und Sitzung, nur über dem Kopfbild (nie über dem QR-Code).
+const sheens = new Map<string, number>()
+function sheen(id: string) {
+  const key = 'lh-sheen-' + id
+  let t = sheens.get(id)
+  if (t === undefined) {
+    t = sessionStorage.getItem(key) ? 0 : Date.now()
+    sessionStorage.setItem(key, '1')
+    sheens.set(id, t)
+  }
+  return Date.now() - t < 1600
+}
 /** Gibt die App frei, sobald sie zum ersten Mal gezeichnet ist: Startbild blendet kurz aus. */
 function releaseLaunch() {
   const l = document.getElementById('launch')
@@ -234,7 +254,10 @@ function App() {
   const [filters, showFilters] = useState(false)
   const [online, connect] = useState(navigator.onLine)
   useEffect(() => {
-    const update = () => connect(navigator.onLine)
+    const update = () => {
+      connect(navigator.onLine)
+      if (navigator.onLine) msg('Wieder online · deine Daten liegen weiter lokal')
+    }
     window.addEventListener('online', update)
     window.addEventListener('offline', update)
     return () => {
@@ -410,6 +433,11 @@ function App() {
     // Wiederanlauf: Führung und Szenario stehen im gespeicherten Zustand; nichts wird erneut ausgeführt.
     if (db.step >= 0) msg('Vorführung nach dem Neuladen fortgesetzt · ' + steps[db.step])
     else if (db.scenario >= 0) msg('Szenario nach dem Neuladen fortgesetzt')
+    else if (takeUpdated()) {
+      // Signature-Moment: erfolgreiches Update (Daten blieben erhalten).
+      msg('Aktualisiert auf Version ' + app.version + ' · deine Daten sind erhalten')
+      play('signature')
+    }
   }, [])
   const on = (i: number) => !e.off.includes(modules[i])
   const live = e.status === 1
@@ -518,19 +546,21 @@ function App() {
         ))}
       </div>
     ) : p === 'live' && !db.events.some((r) => r.status === 1) ? (
-      <div className="sig-empty">
-        <Radio size={40} />
-        <h3>Gerade ist keine Lichterfahrt unterwegs</h3>
-        <p>Sobald ein Konvoi startet, erscheint er hier mit Karte und Ankunftszeit.</p>
+      <Empty
+        art="convoy"
+        title="Gerade ist keine Lichterfahrt unterwegs"
+        text="Sobald ein Konvoi startet, erscheint er hier mit Karte und Ankunftszeit."
+      >
         {link('Kommende Termine', 'events')}
-      </div>
+      </Empty>
     ) : (
-      <div className="sig-empty">
-        <Search size={40} />
-        <h3>Keine passenden Fahrten</h3>
-        <p>Suche oder Filter schließen alle Termine aus.</p>
+      <Empty
+        art="map"
+        title="Keine passenden Fahrten"
+        text="Suche oder Filter schließen alle Termine aus."
+      >
         {button('Filter zurücksetzen', resetFilters)}
-      </div>
+      </Empty>
     )
   }
   function resetFilters() {
@@ -688,6 +718,8 @@ function App() {
     a.type = chosen.type
     a.length = parseFloat(chosen.size) || 5
     db.role = 1
+    play('signature')
+    buzz('success')
     go('pass')
   }
   function updateState(state: string, a = entry) {
@@ -696,7 +728,13 @@ function App() {
         msg('Bitte zuerst die Teilnahme bestätigen.')
         return
       }
-    } else a.state = state
+      // Signature-Moment erst nach erfolgreichem Check-in, nie vorher.
+      play('checkin')
+      buzz('success')
+    } else {
+      a.state = state
+      if (state === 'Bestätigt') play('confirm')
+    }
     save(state)
   }
   const join = (
@@ -800,7 +838,10 @@ function App() {
     p !== 'pass' ? null : entry ? (
       <div className="pass-page">
         <article className="event-pass" aria-label="Digitaler Teilnehmerpass">
-          <div className="pass-head" style={{ backgroundImage: 'url(' + photo(e.photo) + ')' }}>
+          <div
+            className={'pass-head' + (sheen(entry.id) ? ' moment' : '')}
+            style={{ backgroundImage: 'url(' + photo(e.photo) + ')' }}
+          >
             <div className="pass-brand">
               <img src="./mark.svg" width="44" height="32" alt="" />
               <span>
@@ -901,18 +942,14 @@ function App() {
         </div>
       </div>
     ) : (
-      <div className="sig-empty">
-        <TicketCheck size={40} />
-        <h3>Noch kein Teilnehmerausweis</h3>
-        <p>
-          Der Ausweis entsteht, sobald der Veranstalter deine Anmeldung bestätigt. Er enthält
-          Startnummer, Gruppe, Aufstellbereich und den QR-Code für den Check-in.
-        </p>
-        <div className="row">
-          {!e.status && on(0) && link('Für ' + e.name + ' anmelden', 'join', 'gold')}
-          {link('Veranstaltungen ansehen', 'events')}
-        </div>
-      </div>
+      <Empty
+        art="star"
+        title="Noch kein Teilnehmerausweis"
+        text="Der Ausweis entsteht, sobald der Veranstalter deine Anmeldung bestätigt. Er enthält Startnummer, Gruppe, Aufstellbereich und den QR-Code für den Check-in."
+      >
+        {!e.status && on(0) && link('Für ' + e.name + ' anmelden', 'join', 'gold')}
+        {link('Veranstaltungen ansehen', 'events')}
+      </Empty>
     )
   const history = (id: string) =>
     db.events.flatMap((r) => r.entries.filter((a) => a.car === id && !a.guest).map((a) => ({ r, a })))
@@ -1424,6 +1461,8 @@ function App() {
   function statusChange(n: number) {
     if (n === 1 && e.status !== 1)
       Object.assign(e, { elapsed: 0, delay: 0, waited: 0, paused: false, lost: false })
+    if (n === 1 && e.status !== 1) play('arrival')
+    if (n === 2 && e.status !== 2) play('finale')
     e.status = n
     if (n === 2)
       e.entries.forEach((a) => {

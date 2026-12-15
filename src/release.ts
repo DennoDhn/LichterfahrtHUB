@@ -90,7 +90,18 @@ export function startRelease() {
       setInterval(() => void checkForUpdate(true), 30 * 60 * 1000)
     })
     .catch(() => set({ worker: 'Fehler' }))
-  if (sessionStorage.getItem(RELOAD_KEY) === 'done') sessionStorage.removeItem(RELOAD_KEY)
+  if (sessionStorage.getItem(RELOAD_KEY) === 'done') {
+    sessionStorage.removeItem(RELOAD_KEY)
+    updated = true
+  }
+}
+
+let updated = false
+/** true genau einmal nach dem Neuladen, das ein Update übernommen hat. */
+export const takeUpdated = () => {
+  const u = updated
+  updated = false
+  return u
 }
 
 /** Fragt den Server nach einer neuen Version. Gibt eine verständliche Meldung zurück. */

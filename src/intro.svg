@@ -16,15 +16,15 @@
 .intro .de{opacity:0;animation:i-in .7s ease-out 2.45s forwards}
 .intro .cl{opacity:0;animation:i-in .7s ease-out 2.8s forwards}
 .intro .mir{opacity:0;animation:i-mir .8s ease-out 1.7s forwards}
-@keyframes i-mir{to{opacity:.13}}
+@keyframes i-mir{to{opacity:.08}}
 @keyframes i-draw{to{stroke-dashoffset:0}}
 @keyframes i-in{to{opacity:1}}
 @keyframes i-car{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
 @keyframes i-drift{to{transform:translateX(14px)}}
 @keyframes i-tw{to{opacity:.45}}
 @keyframes i-up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.intro.still *{animation:none!important;opacity:1!important;stroke-dashoffset:0!important;transform:none!important}.intro.still .mir{opacity:.13!important}
-@media (prefers-reduced-motion:reduce){.intro *{animation:none!important;opacity:1!important;stroke-dashoffset:0!important;transform:none!important}.intro .mir{opacity:.13!important}}
+.intro.still *{animation:none!important;opacity:1!important;stroke-dashoffset:0!important;transform:none!important}.intro.still .mir{opacity:.08!important}
+@media (prefers-reduced-motion:reduce){.intro *{animation:none!important;opacity:1!important;stroke-dashoffset:0!important;transform:none!important}.intro .mir{opacity:.08!important}}
 </style>
 <defs>
 <linearGradient id="ig" x1="0" x2="1"><stop offset="0" stop-color="#a98136" stop-opacity="0"/><stop offset=".55" stop-color="#ffe8b0"/><stop offset="1" stop-color="#eac775"/></linearGradient>

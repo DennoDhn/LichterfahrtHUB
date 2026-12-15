@@ -394,3 +394,32 @@ html[data-fx='reduced'] *::after {
 html[data-fx='reduced'] .deco-motion {
   display: none;
 }
+
+/* ---------- Karte: Live-Puls der Konvoispitze ---------- */
+/* Nur bei aktuellem Signal. Bei Signalverlust (.stale) keine Bewegung: letzte bekannte Position. */
+.mk.head::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  border: 2px solid #f5c45a;
+  pointer-events: none;
+  animation: head-pulse 2.4s var(--ease-out) infinite;
+}
+.mk.head.stale::after {
+  display: none;
+}
+@keyframes head-pulse {
+  from {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(1.45, 1.9);
+    opacity: 0;
+  }
+}
+html[data-fx='performance'] .mk.head::after,
+html[data-fx='reduced'] .mk.head::after {
+  display: none;
+}

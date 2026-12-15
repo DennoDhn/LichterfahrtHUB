@@ -1,5 +1,5 @@
 // Presentation studio: a product demo system for non-technical audiences.
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import {
   Play,
   Timer,
@@ -19,6 +19,8 @@ import { TractorGlyph, StarGlyph } from './Brand'
 import { scenes } from './Scenes'
 import { roles } from './model'
 import { tours, type TourMode } from './tours'
+import { IntroArt } from './Signature'
+import { fxLevel } from './effects'
 
 const roleInfo = [
   [Eye, 'Fahrten finden, Zuschauerbereich wählen, Ankunft live verfolgen.'],
@@ -101,6 +103,7 @@ export function Studio({
   profile: ReactNode
   time: ReactNode
 }) {
+  const [intro, setIntro] = useState(0)
   return (
     <div className="studio">
       <section className="studio-hero">
@@ -109,13 +112,24 @@ export function Studio({
             <Presentation /> Präsentationsstudio
           </span>
           <h1>LichterfahrtHUB in Aktion zeigen</h1>
+          <p className="studio-claim">
+            <span>Eine Region.</span> <span>Ein gemeinsames Ziel.</span> <span>Hunderte Lichter.</span>{' '}
+            <span>Eine Plattform, die alles verbindet.</span>
+          </p>
           <p className="lead">
-            Eine Plattform für Lichterfahrten in ganz Deutschland. Unabhängige Veranstalter planen ihre
-            Konvois, Teilnehmer melden Fahrzeuge an und Zuschauer verfolgen die Fahrt live. Diese
-            Vorführung nutzt ausschließlich fiktive Daten und eine lokale Simulation.
+            Unabhängige Veranstalter planen ihre Konvois, Teilnehmer melden Fahrzeuge an und Zuschauer
+            verfolgen die Fahrt live. Diese Vorführung nutzt ausschließlich fiktive Daten und eine lokale
+            Simulation.
           </p>
         </div>
-        <img src="./mark.svg" alt="" width="180" height="128" />
+        <div className="studio-intro">
+          <IntroArt replay={intro} still={fxLevel() === 'reduced'} />
+          {fxLevel() !== 'reduced' && (
+            <button className="text" onClick={() => setIntro((n) => n + 1)}>
+              <RotateCcw /> Intro erneut abspielen
+            </button>
+          )}
+        </div>
       </section>
 
       <section aria-labelledby="modes-title">
