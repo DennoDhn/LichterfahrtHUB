@@ -190,7 +190,7 @@ export function Dispatch({
                   {a.title}
                   {a.items ? ' · ' + a.items : ''}
                   <small>
-                    {a.pos.km.toFixed(2)} km
+                    {a.pos.km.toFixed(2).replace('.', ',')} km
                     {i > 0 &&
                       ' · ' +
                         Math.max(0, Math.round((slots[i - 1].pos.km - a.pos.km) * 1000)) +
@@ -209,7 +209,7 @@ export function Dispatch({
                   <dl className="case-facts">
                     <div>
                       <dt>Position</dt>
-                      <dd>{focusSlot.pos.km.toFixed(2)} km ab Start</dd>
+                      <dd>{focusSlot.pos.km.toFixed(2).replace('.', ',')} km ab Start</dd>
                     </div>
                     <div>
                       <dt>Tempo</dt>

@@ -85,7 +85,7 @@ export function Dashboard({
         items={[
           ['Anmeldungen', n, UsersRound],
           ['Fahrzeuge bestätigt', approved.length, Tractor],
-          ['Strecke', duration.km.toFixed(1) + ' km', Route],
+          ['Strecke', duration.km.toFixed(1).replace('.', ',') + ' km', Route],
           ['Offene Aufgaben', open, ListChecks],
         ]}
       />

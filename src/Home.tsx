@@ -301,7 +301,7 @@ export function Home({
                           </div>
                           <div>
                             <dt>Strecke</dt>
-                            <dd>{s.km.toFixed(1)} km</dd>
+                            <dd>{s.km.toFixed(1).replace('.', ',')} km</dd>
                           </div>
                         </dl>
                       </>

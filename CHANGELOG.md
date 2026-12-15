@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.6.2 · Christmas Signature Edition · 15.12.2026
+
+Kein neues Fachmodul. Überarbeitet wurden Marke, Atmosphäre, Bewegung, Lade-, Leer- und Fehlerzustände sowie die Dialoge. Details, Messwerte und Grenzen in [docs/Release-0.6.2.md](docs/Release-0.6.2.md), Gestaltungsregeln in [docs/Signature-Design.md](docs/Signature-Design.md), Bewegung in [docs/Motion-System.md](docs/Motion-System.md), alle 80 Maßnahmen in [docs/Polish-Matrix.md](docs/Polish-Matrix.md).
+
+### Neu
+* **Dialogsystem** (`src/Signature.tsx`): alle 12 Browserdialoge (`confirm`, `alert`, `prompt`) durch eigene, zugängliche Dialoge ersetzt. Destruktive Aktionen rot mit Fokus auf „Abbrechen“, Escape bricht ab, Fokus kehrt zurück, immer nur ein Dialog, mobil als Bottom Sheet. Alle bisherigen Rückfragen bleiben.
+* **Effekt-Engine** (`src/effects.ts`): Stufen Automatisch, Cinematic, Ausgewogen, Leistung, Reduzierte Bewegung. Automatisch aus Systemvorgabe, Datensparmodus, Kernen, Gerätespeicher und gemessener Bildrate, ohne User-Agent. Pausen bei verborgenem Tab und außerhalb des Bildes. Saison „Christmas Signature“ oder „Klassisches Midnight Gold“.
+* **Darstellung** im Systembereich: Effekte, Saison, optionale Klänge mit Lautstärke und Probe, Haptik, „Intro ansehen“. Gespeichert in `lichterhub-fx`, bleibt über Neuladen und Updates.
+* **Startbild** direkt im HTML: ruhende Konvoi-Grafik mit Goldspur, keine Mindestdauer, erscheint erst nach 350 ms, verschwindet mit dem ersten Rendern, nach 10 s „Neu laden“.
+* **Intro-Sequenz** (`src/intro.svg`): Lichtpunkte, Lichtspur, Konvoi aus Pkw, Lkw, Anhänger und Traktor, Spiegelung, Logo, „DEUTSCHLAND“, Claim. Im Studio und unter „Intro ansehen“.
+* **Atmosphäre** (`src/Atmosphere.tsx`, `src/christmas.css`): Lichtdunst, Bokeh, Schnee (nur Cinematic), nasse Straße, Lichterketten; im Leerlauf nach dem ersten Zeichnen.
+* **Ereignisstimmung** am Fahrt-Banner nach Status und Demo-Zeit; Abschluss „Danke für dieses Lichtermeer.“ mit Werten aus den Fahrtdaten.
+* **Signature-Momente**: Update übernommen, Pass ausgestellt (einmaliger Glanz, nie über dem QR-Code), Teilnahme bestätigt, Check-in, Fahrtstart, Fahrtende, Präsentationsende.
+* **Optionale Klänge** (`src/sound.ts`, Web Audio, keine Dateien) und **Haptik** (`navigator.vibrate` mit Feature-Erkennung). Standardmäßig aus.
+* **Leerzustände** mit eigener Illustration und nächstem Schritt; **Fehlergrenze** je Seite; **Karten-Platzhalter** in Kartenhöhe.
+* **App-Icons**: neues Icon, maskierbares Icon, Apple-Touch-Icon (180 px), SVG-Favicon (`brand/`).
+* Scrollposition: neue Seiten oben, Zurück stellt die Position wieder her. Meldung „Wieder online“. Live-Puls an der Konvoispitze (nicht bei Signalverlust). Sanfter Kartenfokus.
+
+### Geändert
+* Beschriftungen ohne Versalien und Sperrung (20 Regeln), kleine Beschriftungen mindestens 12 px, Radius großer Flächen 24 → 20 px. Neue Tokens für Rubin und Bewegung.
+* Studio-Einstieg mit Intro und Produktgeschichte. Countdown mit Lichterkette und ruhigen Sekunden.
+* Zählwerk der Kennzahlen läuft in Leistung und reduzierter Bewegung nicht.
+
+### Behoben
+* Modale Dialoge saßen auf gescrollten Seiten außerhalb des sichtbaren Bereichs (ältere Regel `dialog { position: relative }` in `style.css`). Jetzt `dialog:modal { position: fixed }`.
+
+### Tests
+* `tests/effects.test.ts` (7 Tests) und `tests/signature062.js` (17 Abläufe) neu. `tests/pwa.js` prüft die Update-Meldung. Alle Suiten nutzen statt Browserdialogen den Helfer `tests/ask.js`; `tests/workflows.js` scheitert, sobald ein Browserdialog erscheint.
+
 ## 0.6.1 · Onboarding, PWA-Installation und Updates · 15.12.2026
 
 Kein neues Fachmodul. Details, Testprotokoll und Grenzen in [docs/Release-0.6.1.md](docs/Release-0.6.1.md).

@@ -203,7 +203,8 @@ export function Tours({ w }: { w: Work }) {
                   {v.points.length} Punkte ·{' '}
                   {timeline(v.points, +v.kind || 12)
                     .at(-1)!
-                    .km.toFixed(2)}{' '}
+                    .km.toFixed(2)
+                    .replace('.', ',')}{' '}
                   km · {mode(v.points)} · als Entwurf laden
                 </small>
               </span>

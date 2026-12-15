@@ -1233,7 +1233,7 @@ function App() {
   const metrics = (
     <div className="metrics">
       {[
-        [end.km.toFixed(1) + ' km', 'Strecke'],
+        [end.km.toFixed(1).replace('.', ',') + ' km', 'Strecke'],
         [Math.ceil(end.min) + ' min', 'Fahrzeit'],
         [count(e), 'Bestätigt'],
         [e.entries.filter((a) => a.state === 'Eingecheckt').length, 'Check-in'],
@@ -1428,7 +1428,7 @@ function App() {
             <dl>
               {[
                 [e.entries.filter((a) => a.state === 'Teilgenommen').length, 'Fahrzeuge dabei'],
-                [end.km.toFixed(1) + ' km', 'Strecke'],
+                [end.km.toFixed(1).replace('.', ',') + ' km', 'Strecke'],
                 [line.length, 'Stationen'],
                 [e.posts.length, 'Posten eingeplant'],
               ].map(([a, b]) => (

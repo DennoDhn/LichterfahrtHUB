@@ -1,10 +1,10 @@
 # LichterfahrtHUB Deutschland
 
-**0.6.1 · Platinum Presentation Edition** — Entdecken. Teilnehmen. Organisieren. Live erleben.
+**0.6.2 · Christmas Signature Edition** — Entdecken. Teilnehmen. Organisieren. Live erleben.
 
 Eine lokale Vorführanwendung für Lichterfahrten in allen 16 Bundesländern. Veranstalter können den Weg vom ersten Interesse bis zur Einsatzleitung aus sechs Perspektiven zeigen. Alle Personen, Termine und Unterstützer sind Beispiele. Für die Vorführung ausschließlich fiktive Angaben eingeben.
 
-[Website](https://dennodhn.github.io/LichterfahrtHUB/) · [Präsentationsstudio](https://dennodhn.github.io/LichterfahrtHUB/#studio/0) · [Vorführung](docs/Vorfuehrung.md) · [Release 0.6.1: Willkommen, Installation, Updates](docs/Release-0.6.1.md) · [Release 0.6.0 mit Vorher-Nachher und Testbericht](docs/Release-0.6.md) · [Präsentationspaket und Gesprächsleitfaden](docs/Praesentation.md) · [Release 0.5.0](docs/Release-0.5.md) · [Release 0.4.0](docs/Release-0.4.md) · [Changelog](CHANGELOG.md) · [Release 0.3.0](docs/Release.md) · [Architektur](docs/Architektur.md) · [Umfang und offene Punkte](docs/Matrix.md)
+[Website](https://dennodhn.github.io/LichterfahrtHUB/) · [Präsentationsstudio](https://dennodhn.github.io/LichterfahrtHUB/#studio/0) · [Vorführung](docs/Vorfuehrung.md) · [Release 0.6.2: Christmas Signature Edition](docs/Release-0.6.2.md) · [Signature-Design](docs/Signature-Design.md) · [Motion-System](docs/Motion-System.md) · [Polish-Matrix](docs/Polish-Matrix.md) · [Release 0.6.1: Willkommen, Installation, Updates](docs/Release-0.6.1.md) · [Release 0.6.0 mit Vorher-Nachher und Testbericht](docs/Release-0.6.md) · [Präsentationspaket und Gesprächsleitfaden](docs/Praesentation.md) · [Release 0.5.0](docs/Release-0.5.md) · [Release 0.4.0](docs/Release-0.4.md) · [Changelog](CHANGELOG.md) · [Release 0.3.0](docs/Release.md) · [Architektur](docs/Architektur.md) · [Umfang und offene Punkte](docs/Matrix.md)
 
 ## Einstieg für die Vorführung
 
@@ -24,6 +24,17 @@ Die Simulation läuft in einem Tab. Beim Öffnen in einem zweiten Tab wird kein 
 * **App installieren**: dauerhaft im mobilen Menü, in der Fußzeile sowie unter Profil und Einstellungen (Abschnitt „App und System“). Die Anleitung richtet sich nach Gerät und Browser: Systemdialog, wo der Browser ihn anbietet (Chrome, Edge, Samsung Internet), Teilen-Menü auf iPhone und iPad, Browsermenü auf Android ohne Systemdialog, „Zum Dock hinzufügen“ in Safari auf dem Mac, Hinweis zum Öffnen im Systembrowser in In-App-Browsern (Instagram, Facebook …). Ein automatischer Hinweis erscheint höchstens einmal je Sitzung, erst nach etwas Nutzung, nie während einer Vorführung oder neben dem Willkommensfenster. „Vielleicht später“ stellt ihn sieben Tage zurück, „Nicht mehr vorschlagen“ dauerhaft.
 * **Updates**: Jeder Build trägt eine eindeutige Build-ID (Version, Commit, Zeitpunkt; `version.json`). Eine neue Version wird im Hintergrund geladen und wartet. Der Hinweis „Neue Version verfügbar“ zeigt aktuelle und neue Version. Erst „Jetzt aktualisieren“ übernimmt sie, die Seite lädt genau einmal neu. Während einer Vorführung oder bei geöffnetem Eingabefenster wird nicht übernommen. Demodaten, Einstellungen, Fahrzeuge, Anmeldungen und Entwürfe bleiben erhalten. Entfernt werden nur ältere Caches dieser Anwendung (Präfix `lh-`).
 * Einstellungen für Hinweise liegen getrennt von den Demodaten unter `lichterhub-ui`.
+
+## Darstellung, Effekte und Klang
+
+Unter Profil oder Einstellungen → „App und System“ → **Darstellung**:
+
+* **Effekte**: Automatisch (Standard), Cinematic, Ausgewogen, Leistung, Reduzierte Bewegung. Automatisch wählt nach Systemvorgabe, Datensparmodus, Prozessorkernen, Gerätespeicher und gemessener Bildrate. Die Systemeinstellung „Bewegung reduzieren“ gilt immer.
+* **Saison**: Christmas Signature (Lichterketten, Rubinakzente, Winterlicht) oder Klassisches Midnight Gold. Unabhängig vom Kalenderdatum.
+* **Klänge** (Standard aus) mit Lautstärke und Probe; leise, im Browser erzeugte Glockentöne, keine Audiodateien, kein Netzwerk. **Haptik** (Standard aus) nur auf Geräten mit Vibrationsunterstützung.
+* **Intro ansehen**: die Startsequenz mit dem Lichterkonvoi. Das Startbild beim Öffnen hat keine Mindestdauer und erscheint nur, wenn der Start länger als 350 ms dauert.
+
+Gespeichert unter `lichterhub-fx`, getrennt von den Demodaten. Alle Bestätigungen laufen über eigene Dialoge; die Anwendung öffnet keine Browserdialoge (`confirm`, `alert`, `prompt`) mehr.
 
 ## Start mit Node 24 und npm
 
@@ -52,12 +63,13 @@ npm run e2e:org
 npm run e2e:signature
 npm run e2e:workflows
 npm run e2e:pwa
+npm run e2e:062
 npm run visual
 ```
 
 Der zweite Lauf prüft im Offline-Modus unter anderem Organisations- und Profilwechsel, Mehrfachauswahl, Sortierung der Kolonne per Drag-and-drop und Taste, Schicht, Lesebestätigung, Rollenvorschau, GPX und GeoJSON, Radar, GPS, Vorfall und sieben Szenarien. Der Bildlauf schreibt nach /tmp/hub-screens und verwendet /usr/bin/chromium.
 
-Für die beiden E2E-Läufe lässt sich der Pfad zu Chromium über die Umgebungsvariable CHROME einstellen. URL überschreibt den Testserver. Ein frischer Browserkontext verarbeitet nur Testdaten. Screenshots landen in /tmp. Der Build ruft den strikten Typecheck vor Vite auf. Vitest prüft Trennung, Bewegungsberechnung, Halt und Signalverlust. Der Browserlauf prüft acht Startseitenbreiten, weitere Ansichten bei vier Breiten, Suche, Favorit, Garage, Freigabe, Pass, Check-in, Route, Posten, Panne, Freitextmeldung, neue Veranstaltung, Offline-Reload und die Führung. `e2e:workflows` prüft 23 Arbeitsabläufe, Mobilbreiten und Barrierefreiheit mit axe-core. `e2e:pwa` baut zusätzlich einen zweiten Build, liefert beide nacheinander unter `/LichterfahrtHUB/` aus und prüft Willkommen, Installationshinweise für simulierte Geräte, Offlinebetrieb und die Aktualisierung (16 Abläufe, braucht keinen separaten Server). Für alle acht Breiten im Bildlauf `WIDTHS=320,375,390,430,768,1024,1440,1920` setzen. Die QR-Kamera und die tatsächliche Installation müssen separat auf Zielgeräten getestet werden; die Gerätetests in `e2e:pwa` sind Simulationen in Chromium.
+Für die beiden E2E-Läufe lässt sich der Pfad zu Chromium über die Umgebungsvariable CHROME einstellen. URL überschreibt den Testserver. Ein frischer Browserkontext verarbeitet nur Testdaten. Screenshots landen in /tmp. Der Build ruft den strikten Typecheck vor Vite auf. Vitest prüft Trennung, Bewegungsberechnung, Halt und Signalverlust. Der Browserlauf prüft acht Startseitenbreiten, weitere Ansichten bei vier Breiten, Suche, Favorit, Garage, Freigabe, Pass, Check-in, Route, Posten, Panne, Freitextmeldung, neue Veranstaltung, Offline-Reload und die Führung. `e2e:workflows` prüft 23 Arbeitsabläufe, Mobilbreiten und Barrierefreiheit mit axe-core. `e2e:pwa` baut zusätzlich einen zweiten Build, liefert beide nacheinander unter `/LichterfahrtHUB/` aus und prüft Willkommen, Installationshinweise für simulierte Geräte, Offlinebetrieb und die Aktualisierung (16 Abläufe, braucht keinen separaten Server). `e2e:062` prüft Startbild, Effektstufen, Saison, Klang und Haptik, Dialogsystem, Ereignisphasen, Leerzustände und Scrollposition (17 Abläufe, Standard-URL `http://localhost:4174/LichterfahrtHUB/`). Für alle acht Breiten im Bildlauf `WIDTHS=320,375,390,430,768,1024,1440,1920` setzen. Die QR-Kamera und die tatsächliche Installation müssen separat auf Zielgeräten getestet werden; die Gerätetests in `e2e:pwa` sind Simulationen in Chromium.
 
 ## Veröffentlichung
 
@@ -86,7 +98,7 @@ Kartendaten und Streckenauszüge © [OpenStreetMap-Mitwirkende](https://www.open
 
 Für den Bildlauf URL auf die zu prüfende Instanz mit abschließendem Schrägstrich setzen und `node tests/visual.js bilder` ausführen. Die Aufnahmen stehen unter /tmp/bilder. Für den lokalen Vergleich die Ausgabe dist unter /LichterfahrtHUB/ ausliefern. Ein neuer Browserkontext schützt die eigenen Beispieldaten.
 
-Der Tag v0.3.0 verweist auf e3abaf0, v0.2.0 auf cda5f9c. v0.4.0 gehört zu bfa49df, v0.5.0 zu 4a18a0c, v0.6.0 zu 70b238b, v0.6.1 zu edd902b. Diese Tags liegen bisher nur lokal vor und müssen noch übertragen werden (siehe Release 0.6.0). Bei Bedarf einen neuen Branch auf dem aktuellen main anlegen, mit `git restore --source=v0.3.0 --staged --worktree -- .` (oder v0.2.0) in einem **sauberen, separaten Checkout** den Stand übernehmen, prüfen und als neuen Commit über main ausliefern. Die Historie bleibt erhalten. Das betrifft den Code. Vor einem Versionswechsel die Demo-Daten separat exportieren. Für die ältere Version ein sauberes Browserprofil verwenden. Der Browser kann beim ersten Aufruf noch eine bereits installierte PWA-Version zeigen. Nach dem Update erneut laden.
+Der Tag v0.3.0 verweist auf e3abaf0, v0.2.0 auf cda5f9c. v0.4.0 gehört zu bfa49df, v0.5.0 zu 4a18a0c, v0.6.0 zu 70b238b, v0.6.1 zu edd902b, v0.6.2 zum Veröffentlichungscommit in docs/Release-0.6.2.md. Diese Tags liegen bisher nur lokal vor und müssen noch übertragen werden (siehe Release 0.6.0). Bei Bedarf einen neuen Branch auf dem aktuellen main anlegen, mit `git restore --source=v0.3.0 --staged --worktree -- .` (oder v0.2.0) in einem **sauberen, separaten Checkout** den Stand übernehmen, prüfen und als neuen Commit über main ausliefern. Die Historie bleibt erhalten. Das betrifft den Code. Vor einem Versionswechsel die Demo-Daten separat exportieren. Für die ältere Version ein sauberes Browserprofil verwenden. Der Browser kann beim ersten Aufruf noch eine bereits installierte PWA-Version zeigen. Nach dem Update erneut laden.
 
 ## Ausbau zum Produkt
 

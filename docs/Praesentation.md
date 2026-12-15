@@ -49,11 +49,14 @@ Plattform: Administration, Moderation, Module, Diagnose.
 
 ## 6 · Präsentationsablauf
 
-1. Präsentationsstudio öffnen (`#studio/0`), Abschnitt „Eine Lichterfahrt in 13 Kapiteln“ kurz zeigen.
+1. Präsentationsstudio öffnen (`#studio/0`). Das Intro läuft beim Öffnen einmal ab (Lichterkonvoi, Logo, Claim); „Intro erneut abspielen“ startet es noch einmal. Dazu die Produktgeschichte vorlesen: „Eine Region. Ein gemeinsames Ziel. Hunderte Lichter. Eine Plattform, die alles verbindet.“ Danach den Abschnitt „Eine Lichterfahrt in 13 Kapiteln“ kurz zeigen.
 2. **Standardvorstellung** starten (≈ 10 Min., 20 Schritte). Die Führung wechselt Rollen und Ansichten selbst.
 3. Bei Fragen „Pause“ drücken. Nach einem versehentlichen Neuladen läuft die Führung an derselben Stelle weiter; nichts wird doppelt ausgeführt.
 4. Vertiefung nach Interesse: Szenarien „Konvoi-Designer“, „Routenplanung mit Prüfstatus“, „Einsatzplanung“, „Leitstellenansichten“.
-5. Zum Schluss die Abgrenzung (Abschnitt 8) ausdrücklich ansprechen.
+5. Zum Abschluss eine beendete Fahrt öffnen (z. B. `#ride/14`): „Danke für dieses Lichtermeer.“ mit Teilnehmern, Strecke, Stationen und Posten aus den Fahrtdaten.
+6. Zum Schluss die Abgrenzung (Abschnitt 8) ausdrücklich ansprechen.
+
+**Darstellung vor der Präsentation prüfen** (Profil → App und System → Darstellung): Auf älteren Beamer-PCs „Ausgewogen“ oder „Leistung“ wählen. Klänge sind aus und sollten nur bei passender Raumtechnik eingeschaltet werden. Für einen sachlichen Termin außerhalb der Weihnachtszeit die Saison „Klassisches Midnight Gold“ wählen.
 
 Kurzvorstellung (≈ 3 Min.) für den Einstieg, Ausführliche Vorführung (≈ 30 Min.) für Workshops. Vorbereitung siehe [Vorführung](Vorfuehrung.md).
 
@@ -62,7 +65,8 @@ Kurzvorstellung (≈ 3 Min.) für den Einstieg, Ausführliche Vorführung (≈ 3
 * Web-App (React, TypeScript), installierbar als PWA, offline nutzbar nach dem ersten Laden.
 * Alle Daten im Browser (localStorage), Versionierung und Migration der gespeicherten Daten.
 * Karten: Leaflet; online OpenStreetMap-Kacheln, offline eine eigene Grundkarte aus Natural Earth. Straßengenaue Routenabschnitte stammen aus vorberechneten OSRM-Verläufen auf OSM-Basis (ODbL).
-* Automatisierte Tests: Unit-Tests, vier Browser-Testläufe, Barrierefreiheit mit axe-core.
+* Automatisierte Tests: Unit-Tests, sieben Browser-Testläufe (darunter PWA-Aktualisierung mit zwei Builds und die 0.6.2-Darstellung), Barrierefreiheit mit axe-core.
+* Effekte passen sich dem Gerät an (fünf Stufen, Systemvorgabe „Bewegung reduzieren“ gilt immer); eigene Dialoge statt Browserdialoge.
 
 ## 8 · Abgrenzung: Demo und späteres Produktivsystem
 

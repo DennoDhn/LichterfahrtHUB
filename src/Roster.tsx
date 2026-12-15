@@ -778,7 +778,7 @@ function ConvoyStrip({
           </div>
           <div>
             <dt>Durchfahrt eines Punktes</dt>
-            <dd>≈ {c.passing.toFixed(1)} Min.</dd>
+            <dd>≈ {c.passing.toFixed(1).replace('.', ',')} Min.</dd>
           </div>
         </dl>
         <div className="convoy-gaps">

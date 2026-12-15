@@ -1,4 +1,4 @@
-# Architektur · 0.6.0 Platinum Presentation Edition
+# Architektur · 0.6.2 Christmas Signature Edition
 
 ## Datenfluss
 
@@ -48,6 +48,21 @@ Jedes Profil hat eigene Einstellungen, Favoriten und Radarziele. Der Nachrichten
 `main.tsx` lädt Veranstalter-Unterseiten, Teilnehmer und Konvoi, Assistent, Schichtplan, Leitstelle, Administration, Studio, QR-Generator und Leaflet über `React.lazy`. Das Veranstalterportal hat eine eigene Suspense-Grenze, damit die Seitenleiste beim Nachladen stehen bleibt. Der Service Worker speichert alle Chunks für den Offline-Betrieb.
 
 **Versionen und Aktualisierung (0.6.1).** `vite.config.js` legt zur Buildzeit Name, Edition, Version und Build-ID fest (`__APP_INFO__`, `version.json`). `cache.js` füllt `sw.template.js` mit der Build-ID und der Dateiliste: ein Cache `lh-<Build-ID>` je Build. Der neue Service Worker wartet nach der Installation; `src/release.ts` erkennt ihn, zeigt den Hinweis und schickt erst nach „Jetzt aktualisieren“ `activate-update`. Danach genau ein Neuladen (Sperre in `sessionStorage`). Vorher wird der Demo-Zustand gespeichert. Präsentation und offene Dialoge sperren die Übernahme. `src/install.ts` kapselt Erkennung und Anzeigeregeln (rein und unit-getestet), `src/Onboarding.tsx` die nachgeladenen Oberflächen. Hinweis-Einstellungen liegen unter `lichterhub-ui`, getrennt von `lichterhub-v3`.
+
+**Darstellungssysteme (0.6.2).** Getrennte Bausteine mit klarer Zuständigkeit:
+
+| System | Dateien | Aufgabe |
+|---|---|---|
+| Marke | `public/mark.svg`, `brand/`, `public/*.png`, `public/favicon.svg` | Bildmarke, App-Icons, Favicon |
+| Startbild | `app.html`, Vite-Plugin `launch` in `vite.config.js` | Intro-Grafik ruhend im HTML, Goldspur, Freigabe beim ersten Rendern (`releaseLaunch` in `main.tsx`), Hinweis nach 10 s |
+| Intro | `src/intro.svg`, `IntroArt` in `src/Signature.tsx` | Animierte Sequenz für Studio und „Intro ansehen“ |
+| Effekte und Saison | `src/effects.ts` | Stufe (`html[data-fx]`), Saison (`html[data-season]`), Sichtbarkeit, Haptik, Einstellungen in `lichterhub-fx` |
+| Klang | `src/sound.ts` | Web-Audio-Synthese, nur nach Einschalten |
+| Atmosphäre | `src/Atmosphere.tsx`, `src/christmas.css` | Hero-Ebenen, Lichterketten, Ereignisstimmung, Abschluss |
+| Bewegung | `src/motion.css`, Tokens in `src/signature.css` | Mikrointeraktionen, Seitenübergang, Stufenregeln |
+| Dialoge, Laden, Leer, Fehler | `src/Signature.tsx` | `ask`/`AskHost`, `Modal`, `Loader`, `Failure`, `Boundary`, `Empty` |
+
+`ask()` gibt ein Promise zurück und reiht Anfragen ein; `AskHost` zeigt genau einen Dialog. Jede Seite steht in einer `Boundary` mit eigener `Suspense`-Grenze, die Karte zusätzlich in `MapView` mit Platzhalter in Kartenhöhe. Die Atmosphäre wird im Leerlauf nach dem ersten Zeichnen eingehängt, damit sie den Start nicht belastet. Effekt-Einstellungen sind wie die Hinweis-Einstellungen von den Demodaten getrennt; ein Zurücksetzen der Demo ändert sie nicht.
 
 ## Simulation
 

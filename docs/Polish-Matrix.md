@@ -4,7 +4,7 @@ Stand 15.12.2026, Branch `develop/0.6.2`. Jede der 80 Maßnahmen aus dem Auftrag
 
 Status: **Implementiert** (neu in 0.6.2) · **Verbessert** (vorhanden, in 0.6.2 überarbeitet) · **Vorhanden, geprüft** (unverändert übernommen, in 0.6.2 geprüft) · **Bewusst reduziert** · **Nicht sinnvoll** · **Technisch blockiert**
 
-Übersicht: 44 implementiert · 14 verbessert · 15 vorhanden und geprüft · 7 bewusst reduziert · 0 nicht sinnvoll · 0 technisch blockiert.
+Übersicht: 46 implementiert · 17 verbessert · 12 vorhanden und geprüft · 5 bewusst reduziert · 0 nicht sinnvoll · 0 technisch blockiert (Summe 80).
 
 ## Markenidentität
 

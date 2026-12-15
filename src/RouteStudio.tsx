@@ -65,8 +65,8 @@ export function RouteStudio({
           {mode(draft)}
         </span>
         <span className="route-sum">
-          {draft.at(-1)!.km.toFixed(2)} km · {Math.ceil(draft.at(-1)!.min)} min · {draft.length} Punkte ·{' '}
-          {e.draftSpeed} km/h
+          {draft.at(-1)!.km.toFixed(2).replace('.', ',')} km · {Math.ceil(draft.at(-1)!.min)} min ·{' '}
+          {draft.length} Punkte · {e.draftSpeed} km/h
         </span>
         <span className="route-tools">
           {button('Route veröffentlichen', publish, 'gold')}
@@ -136,7 +136,7 @@ export function RouteStudio({
                   <span>
                     <b>{a.name || 'Ohne Namen'}</b>
                     <small>
-                      {hm(a.min)} · {a.km.toFixed(2)} km · {a.kind}
+                      {hm(a.min)} · {a.km.toFixed(2).replace('.', ',')} km · {a.kind}
                       {a.stop ? ' · Halt ' + a.stop + ' min' : ''}
                     </small>
                   </span>
