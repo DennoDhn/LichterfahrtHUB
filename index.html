@@ -3,18 +3,184 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#080f1c" />
+    <meta name="theme-color" content="#050a12" />
     <link rel="manifest" href="./app.webmanifest" />
-    <link rel="icon" href="./192.png" />
-    <link rel="apple-touch-icon" href="./192.png" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="./192.png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-title" content="LichterHUB" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <title>LichterfahrtHUB Deutschland</title>
-    <script type="module" crossorigin src="./assets/app-DgCEDTPA.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/app-B2TTnZgr.css">
+    <style>
+      /* Startbild: liegt über der App, bis sie zum ersten Mal gezeichnet ist. Keine Mindestdauer. */
+      #launch {
+        position: fixed;
+        inset: 0;
+        z-index: 2147483000;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 18px;
+        padding: 24px;
+        background:
+          radial-gradient(70% 45% at 50% 58%, #142338 0%, transparent 70%),
+          radial-gradient(40% 30% at 80% 20%, #4a102033 0%, transparent 70%), #050a12;
+        pointer-events: none;
+        transition:
+          opacity 0.26s cubic-bezier(0.3, 0.7, 0.3, 1),
+          visibility 0.26s;
+        font:
+          600 14px/1.4 system-ui,
+          sans-serif;
+        color: #94a3b8;
+      }
+      #launch .intro {
+        width: min(88vw, 540px);
+      }
+      /* Erst einblenden, wenn der Start spürbar dauert: bei schnellem Start kein Aufblitzen. */
+      #launch > * {
+        opacity: 0;
+        animation: launch-in 0.4s ease-out 0.35s forwards;
+      }
+      @keyframes launch-in {
+        to {
+          opacity: 1;
+        }
+      }
+      /* Goldspur als Ladeanzeige: nur transform, läuft im Compositor und blockiert den Start nicht. */
+      #launch i {
+        display: block;
+        width: min(60vw, 280px);
+        height: 2px;
+        overflow: hidden;
+        border-radius: 2px;
+        background: #eac77522;
+      }
+      #launch i:after {
+        content: '';
+        display: block;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, #ffe8b0, #eac775, transparent);
+        transform: translateX(-100%);
+        animation: launch-trail 1.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+      }
+      @keyframes launch-trail {
+        to {
+          transform: translateX(100%);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #launch i:after {
+          animation: none;
+          transform: none;
+          opacity: 0.6;
+        }
+      }
+      #launch.done {
+        opacity: 0;
+        visibility: hidden;
+      }
+      #launch p {
+        margin: 0;
+        min-height: 1.4em;
+        text-align: center;
+      }
+      #launch button {
+        display: none;
+        pointer-events: auto;
+        min-height: 44px;
+        padding: 0 22px;
+        border: 0;
+        border-radius: 12px;
+        background: #eac775;
+        color: #050a12;
+        font: inherit;
+        cursor: pointer;
+      }
+      #launch.slow button {
+        display: block;
+      }
+      #launch.slow {
+        pointer-events: auto;
+      }
+    </style>
+    <script type="module" crossorigin src="./assets/app-Qz1fUSCD.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/app-D3HwTFWI.css">
   </head>
-  <body style="margin: 0; background: #080f1c">
+  <body style="margin: 0; background: #050a12">
+    <div id="launch" aria-hidden="true">
+      <svg class="intro" viewBox="0 0 400 230" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<style>#launch .intro{display:block;overflow:visible}#launch .v,#launch .rd{fill:none;stroke:#eac775;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}#launch .rd{stroke:#a98136;stroke-width:1.2;opacity:.55}#launch .tr,#launch .up{fill:none;stroke:url(#ig);stroke-width:2.4;stroke-linecap:round}#launch .up{stroke-width:1.6}#launch .mir{opacity:.08}</style>
+<defs>
+<linearGradient id="ig" x1="0" x2="1"><stop offset="0" stop-color="#a98136" stop-opacity="0"/><stop offset=".55" stop-color="#ffe8b0"/><stop offset="1" stop-color="#eac775"/></linearGradient>
+<radialGradient id="ih"><stop offset="0" stop-color="#ffe8b0" stop-opacity=".55"/><stop offset="1" stop-color="#ffe8b0" stop-opacity="0"/></radialGradient>
+<linearGradient id="ib" x1="0" x2="1"><stop offset="0" stop-color="#ffe8b0" stop-opacity=".5"/><stop offset="1" stop-color="#ffe8b0" stop-opacity="0"/></linearGradient>
+</defs>
+<g aria-hidden="true">
+<circle class="lp" cx="44" cy="36" r="2.2" fill="#eac775" style="animation-delay:.05s"/>
+<circle class="lp" cx="92" cy="18" r="1.4" fill="#ffe8b0" style="animation-delay:.2s"/>
+<circle class="lp" cx="318" cy="26" r="2" fill="#eac775" style="animation-delay:.12s"/>
+<circle class="lp" cx="362" cy="58" r="1.3" fill="#b52d45" style="animation-delay:.3s"/>
+<circle class="lp" cx="24" cy="92" r="1.2" fill="#b52d45" style="animation-delay:.38s"/>
+<circle class="lp" cx="372" cy="104" r="1.8" fill="#ffe8b0" style="animation-delay:.45s"/>
+<circle class="lp" cx="140" cy="44" r="5" fill="url(#ih)" style="animation-delay:.25s"/>
+<circle class="lp" cx="268" cy="40" r="7" fill="url(#ih)" style="animation-delay:.4s"/>
+<path class="rd" d="M6 186Q200 178 394 185"/>
+<path class="tr" d="M6 186Q200 178 394 185"/>
+<g id="icv" class="cv" fill="none" stroke="#eac775" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+<g class="car" style="animation-delay:1.15s">
+<path class="v" d="M22 180v-7q0-3 3-4l9-2 8-7h22l8 7 5 1q3 1 3 4v8zM42 160l-6 7h34l-6-7"/>
+<circle class="v" cx="34" cy="181" r="5"/><circle class="v" cx="68" cy="181" r="5"/>
+<circle class="b tw" fill="#ffe8b0" stroke="none" cx="46" cy="158" r="1.5"/><circle class="r tw" fill="#b52d45" stroke="none" cx="53" cy="158" r="1.5"/><circle class="b tw" fill="#ffe8b0" stroke="none" cx="60" cy="158" r="1.5"/>
+</g>
+<g class="car" style="animation-delay:.95s">
+<path class="v" d="M92 180v-34h62v34zM154 180v-24h12l9 11v13z"/>
+<circle class="v" cx="106" cy="182" r="6"/><circle class="v" cx="162" cy="182" r="6"/>
+<circle class="b tw" fill="#ffe8b0" stroke="none" cx="98" cy="143" r="1.6"/><circle class="r tw" fill="#b52d45" stroke="none" cx="108" cy="143" r="1.6"/><circle class="b tw" fill="#ffe8b0" stroke="none" cx="118" cy="143" r="1.6"/><circle class="r tw" fill="#b52d45" stroke="none" cx="128" cy="143" r="1.6"/><circle class="b tw" fill="#ffe8b0" stroke="none" cx="138" cy="143" r="1.6"/><circle class="r tw" fill="#b52d45" stroke="none" cx="148" cy="143" r="1.6"/>
+<path d="M112 163l3 6 6 1-5 4 2 6-6-4-6 4 2-6-5-4 6-1z" fill="#eac775" stroke="none" opacity=".85"/>
+</g>
+<g class="car" style="animation-delay:.8s">
+<path class="v" d="M188 176h50M192 176v-14h42v14M234 172h12"/>
+<circle class="v" cx="205" cy="181" r="5"/><circle class="v" cx="221" cy="181" r="5"/>
+<circle class="b tw" fill="#ffe8b0" stroke="none" cx="196" cy="159" r="1.4"/><circle class="r tw" fill="#b52d45" stroke="none" cx="206" cy="159" r="1.4"/><circle class="b tw" fill="#ffe8b0" stroke="none" cx="216" cy="159" r="1.4"/><circle class="r tw" fill="#b52d45" stroke="none" cx="226" cy="159" r="1.4"/>
+</g>
+<g class="car" style="animation-delay:.6s">
+<path class="v" d="M250 172q0-14 14-14t14 14M254 158V133h22l3 25M251 133h29M279 158h27q4 0 4 4v8h-4M276 172h14M296 158v-9"/>
+<circle class="v" cx="264" cy="172" r="12"/><circle class="v" cx="264" cy="172" r="4"/><circle class="v" cx="299" cy="177" r="7"/>
+<circle class="b tw" fill="#ffe8b0" stroke="none" cx="254" cy="130" r="1.6"/><circle class="r tw" fill="#b52d45" stroke="none" cx="261" cy="130" r="1.6"/><circle class="b tw" fill="#ffe8b0" stroke="none" cx="268" cy="130" r="1.6"/><circle class="r tw" fill="#b52d45" stroke="none" cx="275" cy="130" r="1.6"/>
+<path d="M311 161l2 4 4 1-4 2-2 4-2-4-4-2 4-1z" fill="#ffe8b0" stroke="none"/>
+<path class="bm" d="M313 164l56-11v24z" fill="url(#ib)" stroke="none"/>
+</g>
+</g>
+<g class="mir" transform="translate(0 372) scale(1 -1)"><use href="#icv"/></g>
+<path class="up" d="M316 168C360 150 352 108 300 104H112"/>
+</g>
+<g class="lg">
+<text x="200" y="76" text-anchor="middle" font-family="Manrope Variable, Manrope, system-ui, sans-serif" font-size="34" font-weight="800" letter-spacing="-1" fill="#f8fafc">Lichterfahrt<tspan fill="#eac775">HUB</tspan></text>
+</g>
+<text class="de" x="200" y="96" text-anchor="middle" font-family="Manrope Variable, Manrope, system-ui, sans-serif" font-size="10" font-weight="700" letter-spacing="6" fill="#ffe8b0">DEUTSCHLAND</text>
+<text class="cl" x="200" y="214" text-anchor="middle" font-family="Manrope Variable, Manrope, system-ui, sans-serif" font-size="12" font-weight="600" fill="#cbd5e1">Wir bringen Deutschland zum Leuchten.</text>
+</svg>
+      <p></p>
+      <button onclick="location.reload()">Neu laden</button>
+    </div>
+    <script>
+      ;(function () {
+        var l = document.getElementById('launch'),
+          p = l.querySelector('p')
+        if (!navigator.onLine) p.textContent = 'Offline · gespeicherte Version wird geöffnet'
+        // Sicherheitsnetz: Wenn die App nach 10 Sekunden nicht steht, Hinweis und Neu laden anbieten.
+        setTimeout(function () {
+          if (!l.classList.contains('done')) {
+            l.classList.add('slow')
+            l.removeAttribute('aria-hidden')
+            p.setAttribute('role', 'alert')
+            p.textContent = 'Der Start dauert länger als üblich.'
+          }
+        }, 10000)
+      })()
+    </script>
     <div id="root"></div>
   </body>
 </html>
