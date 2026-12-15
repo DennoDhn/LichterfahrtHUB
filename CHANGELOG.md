@@ -25,6 +25,7 @@ Kein neues Fachmodul. Überarbeitet wurden Marke, Atmosphäre, Bewegung, Lade-, 
 
 ### Behoben
 * Modale Dialoge saßen auf gescrollten Seiten außerhalb des sichtbaren Bereichs (ältere Regel `dialog { position: relative }` in `style.css`). Jetzt `dialog:modal { position: fixed }`.
+* Kilometer und Minuten mit Dezimalpunkt („13.8 km“) zeigen jetzt das deutsche Komma („13,8 km“), an zehn Stellen.
 
 ### Tests
 * `tests/effects.test.ts` (7 Tests) und `tests/signature062.js` (17 Abläufe) neu. `tests/pwa.js` prüft die Update-Meldung. Alle Suiten nutzen statt Browserdialogen den Helfer `tests/ask.js`; `tests/workflows.js` scheitert, sobald ein Browserdialog erscheint.
