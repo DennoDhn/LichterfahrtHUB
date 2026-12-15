@@ -47,6 +47,41 @@ const benefits = [
   ],
 ] as const
 
+// Produktgeschichte: Perspektive, Kapitel, Fundstelle in der Demo (Standardschritt oder Szenario).
+const story: [string, string, string][] = [
+  ['Familie', 'Entdeckt die Lichterfahrt in ihrer Region', 'Schritt 1–2'],
+  ['Fahrzeughalter', 'Meldet den geschmückten Traktor an', 'Schritt 3–4'],
+  ['Veranstalter', 'Prüft und bestätigt die Anmeldung', 'Schritt 5–6'],
+  ['Fahrzeughalter', 'Erhält den Teilnehmerausweis mit QR-Code', 'Digitaler Teilnehmerausweis'],
+  ['Veranstalter', 'Teilt die Fahrzeuge in Gruppen ein', 'Konvoi-Designer'],
+  ['Veranstalter', 'Bereitet die Route vor und prüft sie', 'Routenplanung mit Prüfstatus'],
+  ['Einsatzleitung', 'Weist Streckenposten zu', 'Einsatzplanung'],
+  ['Alle', 'Die Lichterfahrt startet', 'Schritt 8–11'],
+  ['Teilnehmer', 'Eine Fahrzeugpanne wird gemeldet', 'Schritt 12'],
+  ['Leitstelle', 'Übernimmt und koordiniert den Vorfall', 'Schritt 13–15'],
+  ['Zuschauer', 'Sehen die aktualisierte Ankunft', 'Schritt 16–17'],
+  ['Leitstelle', 'Gibt die Strecke frei, die Fahrt geht weiter', 'Schritt 18–19'],
+  ['Alle', 'Die Veranstaltung endet erfolgreich', 'Schritt 20'],
+]
+const system: [string, string][] = [
+  [
+    'Website',
+    'Öffentliche Termine, Karte, Live-Verfolgung und Zuschauerhinweise. Ohne Anmeldung nutzbar.',
+  ],
+  [
+    'App für Teilnehmende und Helfer',
+    'Garage, Anmeldung, Teilnehmerausweis, Check-in und Streckenposten. Heute als installierbare Web-App (PWA).',
+  ],
+  [
+    'Organisationsplattform',
+    'Assistent, Teilnehmerverwaltung, Konvoi, Route, Einsatzplanung und Leitstelle. Mehrere Organisationen getrennt.',
+  ],
+  [
+    'Warum deutschlandweit gemeinsam',
+    'Zuschauer finden alle Fahrten an einem Ort, Teilnehmende pflegen ihr Fahrzeug einmal, Veranstalter nutzen dieselben Werkzeuge statt eigener Listen.',
+  ],
+]
+
 export function Studio({
   startTour,
   startScene,
@@ -114,6 +149,51 @@ export function Studio({
         <p className="hint">
           <ShieldAlert /> Jeder Start setzt die Beispieldaten in diesem Browser zurück. So beginnt jede
           Vorführung mit demselben, reproduzierbaren Stand.
+        </p>
+      </section>
+
+      <section aria-labelledby="story-title">
+        <h2 id="story-title">Eine Lichterfahrt in 13 Kapiteln</h2>
+        <p className="studio-lead">
+          Die Standardvorstellung erzählt eine zusammenhängende Fahrt aus mehreren Perspektiven. Jedes
+          Kapitel zeigt eine Funktion, die in der Demo tatsächlich ausgeführt wird.
+        </p>
+        <ol className="studio-story">
+          {story.map(([who, text, where], i) => {
+            const scene = scenes.findIndex((x) => x.title === where)
+            return (
+              <li key={text}>
+                <span className="no">{String(i + 1).padStart(2, '0')}</span>
+                <span>
+                  <small>{who}</small>
+                  <b>{text}</b>
+                </span>
+                {scene >= 0 ? (
+                  <button className="text" onClick={() => startScene(scene)}>
+                    Szenario „{where}“ <ChevronRight />
+                  </button>
+                ) : (
+                  <em>{where}</em>
+                )}
+              </li>
+            )
+          })}
+        </ol>
+      </section>
+
+      <section aria-labelledby="system-title">
+        <h2 id="system-title">Ein System für alle Beteiligten</h2>
+        <div className="studio-system">
+          {system.map(([title, text]) => (
+            <article key={title}>
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </article>
+          ))}
+        </div>
+        <p className="hint">
+          <ShieldAlert /> Alles läuft in dieser Demo lokal im Browser mit fiktiven Daten und simulierten
+          Positionen. Für einen echten Einsatz fehlen Server, Anmeldung, echte Ortung und Betriebskonzept.
         </p>
       </section>
 

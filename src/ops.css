@@ -1696,3 +1696,90 @@ p.need {
     flex-wrap: wrap;
   }
 }
+
+/* ---------- Präsentationsstudio: Produktgeschichte und Systemüberblick ---------- */
+.studio-lead {
+  color: var(--mg-silver);
+  max-width: 70ch;
+  margin: 0 0 var(--s4);
+}
+.studio-story {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+  gap: 1px;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  border: 1px solid var(--mg-line);
+  background: var(--mg-line);
+}
+.studio-story li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px var(--s3);
+  align-items: start;
+  padding: var(--s4);
+  background: var(--mg-deep);
+}
+.studio-story .no {
+  grid-row: span 2;
+  font: 700 22px/1 'Manrope Variable', sans-serif;
+  color: var(--mg-gold);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.studio-story li > span:nth-child(2) {
+  display: grid;
+  gap: 2px;
+}
+.studio-story small {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mg-champagne);
+  font-weight: 700;
+}
+.studio-story b {
+  color: var(--mg-white);
+  font-weight: 600;
+}
+.studio-story em,
+.studio-story .text {
+  grid-column: 2;
+  justify-self: start;
+  font-style: normal;
+  font-size: var(--t-xs);
+  color: var(--mg-silver);
+  padding: 0;
+  min-height: 0;
+}
+.studio-story .text {
+  color: var(--mg-champagne);
+}
+.studio-system {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: var(--s3);
+}
+.studio-system article {
+  padding: var(--s5);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--mg-line);
+  background: linear-gradient(160deg, var(--mg-surface), var(--mg-deep));
+}
+.studio-system article:last-child {
+  border-color: #eac77555;
+}
+.studio-system h3 {
+  margin: 0 0 var(--s2);
+  color: var(--mg-champagne);
+  font-size: var(--t-md);
+}
+.studio-system p {
+  margin: 0;
+  color: #d9e1ec;
+  font-size: var(--t-sm);
+  line-height: 1.55;
+}
