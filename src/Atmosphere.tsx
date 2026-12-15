@@ -1,6 +1,7 @@
 // Atmosphäre-System (0.6.2): rein dekorative Ebenen für die öffentliche Markenwelt.
 // Alles aria-hidden, pointer-events: none, nur transform/opacity-Animationen.
 // Welche Ebene läuft, entscheidet CSS an html[data-fx] und html[data-season] (christmas.css).
+import { useEffect, useState } from 'react'
 import { whenVisible } from './effects'
 
 /** Lichterkette als Bogen: Glühbirnen in Gold und Rubin, ruhiges Funkeln, kein Blinken. */
@@ -21,14 +22,15 @@ export function LightChain({ bulbs = 22, className = '' }: { bulbs?: number; cla
     >
       <path d="M0 6Q250 40 500 6T1000 6" fill="none" stroke="#a9813666" strokeWidth="1.2" />
       {pts.map(([x, y], i) => (
-        <circle
+        // Glühbirne mit weichem Hof (zweiter Kreis statt Filter: günstiger zu zeichnen)
+        <g
           key={i}
-          cx={x}
-          cy={y + 2}
-          r={2.6}
           className={i % 3 === 1 ? 'bulb ruby' : 'bulb'}
           style={{ animationDelay: ((i * 0.37) % 3).toFixed(2) + 's' }}
-        />
+        >
+          <circle cx={x} cy={y + 2} r={7} className="halo" />
+          <circle cx={x} cy={y + 2} r={2.6} />
+        </g>
       ))}
     </svg>
   )
@@ -36,6 +38,21 @@ export function LightChain({ bulbs = 22, className = '' }: { bulbs?: number; cla
 
 /** Hero-Atmosphäre: Lichtschleier, Bokeh, Rubinpunkte, feiner Schnee, nasse Straße. */
 export function HeroAtmosphere() {
+  // Erst nach dem ersten Zeichnen im Leerlauf einblenden: belastet den Start nicht.
+  const [on, setOn] = useState(false)
+  useEffect(() => {
+    const w = window as Window & {
+      requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number
+      cancelIdleCallback?: (id: number) => void
+    }
+    if (w.requestIdleCallback) {
+      const id = w.requestIdleCallback(() => setOn(true), { timeout: 2500 })
+      return () => w.cancelIdleCallback?.(id)
+    }
+    const t = setTimeout(() => setOn(true), 1200)
+    return () => clearTimeout(t)
+  }, [])
+  if (!on) return null
   return (
     <div className="atmo deco" aria-hidden="true" ref={whenVisible}>
       <div className="atmo-haze" />

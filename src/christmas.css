@@ -21,12 +21,13 @@ html[data-season='classic'] .xmas {
 }
 .light-chain .bulb {
   fill: var(--mg-champagne-light);
-  filter: drop-shadow(0 0 3px #ffe8b0aa);
   animation: chain-glow 3.2s ease-in-out infinite alternate;
 }
 .light-chain .bulb.ruby {
   fill: var(--xm-festive);
-  filter: drop-shadow(0 0 3px #b52d4599);
+}
+.light-chain .halo {
+  opacity: 0.22;
 }
 @keyframes chain-glow {
   from {
@@ -45,6 +46,7 @@ html[data-season='classic'] .xmas {
 
 /* ---------- Hero-Atmosphäre ---------- */
 .atmo {
+  animation: atmo-in 1.2s var(--ease-std) both;
   position: absolute;
   inset: 0;
   z-index: -1;
@@ -55,6 +57,11 @@ html[data-season='classic'] .xmas {
 .atmo > * {
   position: absolute;
   pointer-events: none;
+}
+@keyframes atmo-in {
+  from {
+    opacity: 0;
+  }
 }
 /* Warmer Lichtschleier rechts oben, kühle Tiefe unten; statisch. */
 .atmo-haze {

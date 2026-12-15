@@ -37,10 +37,44 @@
       #launch .intro {
         width: min(88vw, 540px);
       }
-      #launch .intro .lg,
-      #launch .intro .de {
-        animation-delay: 0.05s !important;
-        animation-duration: 0.45s !important;
+      /* Erst einblenden, wenn der Start spürbar dauert: bei schnellem Start kein Aufblitzen. */
+      #launch > * {
+        opacity: 0;
+        animation: launch-in 0.4s ease-out 0.35s forwards;
+      }
+      @keyframes launch-in {
+        to {
+          opacity: 1;
+        }
+      }
+      /* Goldspur als Ladeanzeige: nur transform, läuft im Compositor und blockiert den Start nicht. */
+      #launch i {
+        display: block;
+        width: min(60vw, 280px);
+        height: 2px;
+        overflow: hidden;
+        border-radius: 2px;
+        background: #eac77522;
+      }
+      #launch i:after {
+        content: '';
+        display: block;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, #ffe8b0, #eac775, transparent);
+        transform: translateX(-100%);
+        animation: launch-trail 1.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+      }
+      @keyframes launch-trail {
+        to {
+          transform: translateX(100%);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #launch i:after {
+          animation: none;
+          transform: none;
+          opacity: 0.6;
+        }
       }
       #launch.done {
         opacity: 0;
@@ -80,29 +114,8 @@
     <script>
       ;(function () {
         var l = document.getElementById('launch'),
-          s = l.querySelector('svg'),
-          p = l.querySelector('p'),
-          h = location.hash
-        try {
-          // Zweiter Start in derselben Sitzung oder reduzierte Bewegung: ruhiges Logo ohne Sequenz.
-          if (
-            sessionStorage.getItem('lh-launch') ||
-            matchMedia('(prefers-reduced-motion: reduce)').matches
-          )
-            s.setAttribute('class', 'intro still')
-          sessionStorage.setItem('lh-launch', '1')
-        } catch (e) {}
+          p = l.querySelector('p')
         if (!navigator.onLine) p.textContent = 'Offline · gespeicherte Version wird geöffnet'
-        // Startseite: Bühnenbild sofort anfordern, nicht erst nach dem Rendern.
-        if (!h || /^#home/.test(h)) {
-          var m = matchMedia('(max-width: 700px)').matches,
-            k = document.createElement('link')
-          k.rel = 'preload'
-          k.as = 'image'
-          k.href = m ? './night-mobile.webp' : './hero.webp'
-          k.setAttribute('fetchpriority', 'high')
-          document.head.appendChild(k)
-        }
         // Sicherheitsnetz: Wenn die App nach 10 Sekunden nicht steht, Hinweis und Neu laden anbieten.
         setTimeout(function () {
           if (!l.classList.contains('done')) {

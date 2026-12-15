@@ -23,6 +23,16 @@ const info = {
   date: built.toISOString(),
 }
 
+// Statische Darstellung der Intro-Grafik im Startbild (Endzustand, keine Bewegung).
+const launchCss = [
+  '#launch .intro{display:block;overflow:visible}',
+  '#launch .v,#launch .rd{fill:none;stroke:#eac775;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}',
+  '#launch .rd{stroke:#a98136;stroke-width:1.2;opacity:.55}',
+  '#launch .tr,#launch .up{fill:none;stroke:url(#ig);stroke-width:2.4;stroke-linecap:round}',
+  '#launch .up{stroke-width:1.6}',
+  '#launch .mir{opacity:.13}',
+].join('')
+
 export default {
   define: { __APP_INFO__: JSON.stringify(info) },
   build: { rollupOptions: { input: 'app.html' } },
@@ -36,7 +46,10 @@ export default {
           readFileSync('src/intro.svg', 'utf8')
             .trim()
             // Im Startbild rein dekorativ: keine Rolle, kein zugänglicher Name.
-            .replace(/ role="img" aria-label="[^"]*"/, ' aria-hidden="true" focusable="false"'),
+            .replace(/ role="img" aria-label="[^"]*"/, ' aria-hidden="true" focusable="false"')
+            // Ruhend und ohne die Animationsregeln der Grafik: Deren Universalselektoren
+            // (.intro.still *) verteuerten das erste Rendern der App messbar (TBT).
+            .replace(/<style>[\s\S]*?<\/style>/, `<style>${launchCss}</style>`),
         )
       },
     },
