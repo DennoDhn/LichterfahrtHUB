@@ -90,7 +90,7 @@ Die Geräteabläufe 4 bis 12 laufen in **Chromium** mit fremdem User-Agent, View
 
 ### Bildlauf
 
-BILDLAUF_PLATZHALTER
+`tests/visual.js` in acht Breiten (320, 360, 390, 430, 768, 1024, 1280, 1440) unter `/LichterfahrtHUB/`: 280 Aufnahmen (30 Ansichten und 5 Dialoge je Breite), kein Überlauf, keine Laufzeitfehler. Willkommen, Installationsanleitungen (iPhone, Android, In-App, Desktop), Update-Hinweis und Systembereich wurden zusätzlich aus `tests/pwa.js` aufgenommen (`SHOTS=Ordner`) und durchgesehen. Dabei fielen drei Mängel auf, die behoben und erneut geprüft wurden: Der Update-Hinweis war mobil durch eine ältere `aside`-Regel nach links verschoben. Der Untertitel im goldenen Knopf hatte zu wenig Kontrast. Der Kopf der Installationsanleitung brauchte Abstand zum Text.
 
 ### Leistung
 
@@ -102,7 +102,29 @@ BILDLAUF_PLATZHALTER
 
 Das Einstiegsbundle wächst um 2,2 KB gzip: Erkennung, Update-Steuerung und Anzeigeregeln müssen beim Start laufen, damit kein `beforeinstallprompt` verloren geht. Die Oberflächen liegen im nachgeladenen Chunk.
 
-LEISTUNG_PLATZHALTER
+Lighthouse 12 (lokal, Chromium, Startseite unter `/LichterfahrtHUB/`, gzip-Server, Standarddrosselung). 0.6.0 und 0.6.1 wurden abwechselnd im selben Durchgang gemessen:
+
+| | 0.6.0 | 0.6.1 |
+|---|---|---|
+| Mobil Performance | 93 / 98 | 91 / 93 / 97 / 92 |
+| Mobil FCP | 1,7 s | 1,9–2,1 s |
+| Mobil LCP | 1,8–1,9 s | 2,2–3,0 s |
+| Desktop Performance | – | 100 |
+| Barrierefreiheit / Best Practices | 100 / 100 | 100 / 100 |
+
+Die mobile Bewertung liegt im Mittel etwa vier Punkte niedriger. Lighthouse startet mit leerem Profil und misst daher den Erstbesuch mit Willkommensfenster, dessen Chunk nachgeladen wird. Dazu kommen 3,4 KB gzip mehr JS und CSS beim Start. Die Streuung zwischen Läufen ist ähnlich groß wie der Unterschied. Eine Messung der Live-Seite war nicht möglich.
+
+## Ansichten
+
+Aufnahmen aus `tests/pwa.js` (Chromium, simulierte Geräte):
+
+| Willkommen 390 px | iPhone | Android mit Systemdialog | In-App-Browser |
+|---|---|---|---|
+| ![Willkommen](vergleich061/willkommen-390.jpg) | ![iPhone](vergleich061/install-iphone.jpg) | ![Android](vergleich061/install-android.jpg) | ![In-App](vergleich061/install-inapp.jpg) |
+
+| Update-Hinweis | Systembereich | Desktop |
+|---|---|---|
+| ![Update](vergleich061/update-hinweis.jpg) | ![System](vergleich061/systembereich.jpg) | ![Desktop](vergleich061/install-desktop.jpg) |
 
 ## Bekannte Grenzen
 
